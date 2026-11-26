@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add pills with hints</title>
+<link rel="stylesheet" href="../styles/n8n-tokens.css?v=1">
+<!--
+  CLICKABLE PROTOTYPE, simulated data. The Add tool / Add workflow / Add channel pills show a few icons of what is
+  underneath, so the options are visible without opening anything. Three hint styles to compare (switch at the top).
+  Built from the n8n design system (Geist, tokens, pills at 450 weight, popover).
+-->
+<style>
+  @font-face { font-family: Geist; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../styles/fonts/Geist-Variable.woff2') format('woff2'); }
+  :root { --font-family: Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; --font-weight--regular: 450; --focus--border-width: 2px; --focus--border-color: var(--color--neutral-black, #000); --focus--outline-color: var(--color--black-alpha-200, rgba(0,0,0,.2)); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-weight: var(--font-weight--regular); font-family: var(--font-family); font-size: var(--font-size--sm); color: var(--text-color); background: var(--color--neutral-200); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  svg { display: block; flex: none; }
+  .ico { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+  @keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+  /* ---------- browser tab strip (prototype chrome, not product) ---------- */
+  .tabstrip { height: 36px; flex: none; display: flex; align-items: flex-end; gap: 4px; padding: 6px 10px 0; background: var(--color--neutral-200); }
+  .btab { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 8px 8px 0 0; font-size: var(--font-size--2xs); color: var(--text-color--subtle); cursor: pointer; max-width: 220px; white-space: nowrap; }
+  .btab.is-active { background: var(--background--surface); color: var(--text-color); cursor: default; }
+  .btab:not(.is-active):hover { background: rgba(255,255,255,.5); }
+  .tabstrip[hidden] { display: none; }
+  .btab[hidden] { display: none; }
+  .btab svg { width: 12px; height: 12px; }
+
+  .view { flex: 1; min-height: 0; display: none; background: var(--background--surface); }
+  .view.is-on { display: flex; }
+
+  /* ---------- N8nButton ---------- */
+  .n8n-button { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing--3xs); height: var(--height--md); padding: 0 var(--spacing--xs); border: 0; border-radius: var(--radius--full); font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: 1; white-space: nowrap; }
+  .n8n-button--small { height: var(--height--sm); font-size: var(--font-size--xs); }
+  .n8n-button--primary { background: var(--color--primary); color: var(--text-color--inverse); box-shadow: inset 0 0 0 1px var(--color--primary); }
+  .n8n-button--primary:hover { background: color-mix(in srgb, var(--color--primary), #fff 10%); }
+  .n8n-button--secondary { background: var(--background--surface); color: var(--text-color); box-shadow: inset 0 0 0 1px var(--border-color), var(--shadow--xs); }
+  .n8n-button--secondary:hover { background: color-mix(in srgb, var(--background--surface), #000 5%); }
+  .n8n-button--tertiary:hover { background: var(--background--hover); }
+  .n8n-button[disabled] { opacity: .5; cursor: default; }
+  .n8n-button:focus-visible, .chip:focus-visible, .rbtn:focus-visible { outline: var(--focus--border-width) solid var(--focus--outline-color); }
+  .iconbtn { width: var(--height--md); height: var(--height--md); border-radius: var(--radius--xs); display: inline-flex; align-items: center; justify-content: center; color: var(--text-color); }
+  .iconbtn:hover { background: var(--background--hover); }
+  .iconbtn svg { width: 16px; height: 16px; }
+  .iconbtn .bi { width: 16px; height: 16px; }
+
+  /* ================= BUILDER ================= */
+  .rail { width: 56px; flex: none; border-right: 1px solid var(--border-color--subtle); display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 4px; }
+  .rail .iconbtn { width: 32px; height: 32px; }
+  .rail .iconbtn .bi { width: 16px; height: 16px; }
+  .rail .on { background: var(--background--hover); }
+  .rail .sep { width: 24px; height: 1px; background: var(--border-color--subtle); margin: 8px 0; }
+  .rail .grow { flex: 1; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: #7c3aed; color: #fff; font-size: var(--font-size--3xs); font-weight: var(--font-weight--medium); display: flex; align-items: center; justify-content: center; }
+
+  .bmain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 52px; flex: none; display: flex; align-items: center; gap: var(--spacing--2xs); padding: 0 20px 0 20px; border-bottom: 1px solid var(--border-color--subtle); }
+  .crumb { display: flex; align-items: center; gap: var(--spacing--2xs); font-size: var(--font-size--sm); color: var(--text-color--subtle); }
+  .crumb b { font-weight: var(--font-weight--medium); color: var(--text-color); display: inline-flex; align-items: center; gap: 4px; }
+  .topbar .grow { flex: 1; }
+  .status { font-size: var(--font-size--2xs); color: var(--text-color--subtle); display: none; align-items: center; gap: 6px; margin-right: 4px; }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--color--green-600, #2f9e5f); }
+  
+  .split { display: inline-flex; }
+  .split #publish, .split .split-main { border-radius: var(--radius--full) 0 0 var(--radius--full); }
+  .split .split-more { border-radius: 0 var(--radius--full) var(--radius--full) 0; padding: 0 var(--spacing--2xs); margin-left: -1px; }
+
+  .bbody { flex: 1; min-height: 0; display: flex; }
+  .assist { width: 400px; flex: none; border-right: 1px solid var(--border-color--subtle); display: flex; flex-direction: column; }
+  .assist-head { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; font-size: var(--font-size--sm); }
+  .assist-head .grow { flex: 1; }
+  .assist-body { flex: 1; padding: 20px 16px; overflow: auto; }
+  .assist h3 { margin: 0 0 2px; font-size: var(--font-size--md); font-weight: var(--font-weight--medium); line-height: var(--line-height--lg); }
+  .assist .sub { margin: 0 0 18px; font-size: var(--font-size--sm); color: var(--text-color--subtle); }
+  .tpl { display: flex; gap: 12px; align-items: center; padding: 8px 0; }
+  .tpl .sq { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .tpl b { display: block; font-weight: var(--font-weight--medium); font-size: var(--font-size--sm); }
+  .tpl span { display: block; font-size: var(--font-size--xs); color: var(--text-color--subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 290px; }
+  .asbox { margin: 12px; border: 1px solid var(--color--neutral-800); border-radius: 16px; height: 120px; padding: 14px 14px 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .asin { flex: 1; width: 100%; border: 0; outline: 0; resize: none; background: none; font: inherit; font-size: var(--font-size--sm); line-height: var(--line-height--xl); color: var(--text-color); padding: 0; }
+  .asin::placeholder { color: var(--text-color--subtler); }
+  .asbox .row { display: flex; align-items: center; gap: 8px; }
+  .asbox .grow { flex: 1; }
+  .send { width: 32px; height: 32px; border-radius: 50%; background: var(--color--neutral-300); color: #fff; display: flex; align-items: center; justify-content: center; }
+
+  .config { flex: 1; min-width: 0; overflow: auto; background: var(--color--neutral-100); padding: 28px 32px 120px; }
+  .config-col { max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--spacing--sm); }
+  .card { background: var(--background--surface); border: 1px solid var(--border-color--subtle); border-radius: var(--radius--xs); padding: var(--spacing--sm) var(--spacing--md) var(--spacing--sm); }
+  .card h4 { margin: 0; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
+  .card .desc { margin: 2px 0 var(--spacing--xs); font-size: var(--font-size--sm); color: var(--text-color--subtle); }
+  .req { color: var(--color--danger, #e5484d); }
+  .ta { display: block; width: 100%; resize: vertical; font: inherit; outline: 0; color: var(--text-color); border: 0; box-shadow: inset 0 0 0 1px var(--border-color); border-radius: var(--radius--xs); padding: var(--spacing--xs); font-size: var(--font-size--sm); line-height: var(--line-height--md); min-height: 76px; }
+  .ta::placeholder { color: var(--text-color--subtler); }
+  .ta:hover { box-shadow: inset 0 0 0 1px var(--border-color--strong); }
+  .ta:focus { box-shadow: inset 0 0 0 1px var(--focus--border-color); outline: var(--focus--border-width) solid var(--focus--outline-color); }
+  .ghost-add { display: inline-flex; align-items: center; gap: var(--spacing--3xs); height: var(--height--md); padding: 0 var(--spacing--2xs); margin-left: calc(-1 * var(--spacing--2xs)); border-radius: var(--radius--xs); font-size: var(--font-size--sm); font-weight: 450; color: var(--text-color--subtle); }
+  .ghost-add:hover { background: var(--background--hover); color: var(--text-color); }
+  .ghost-add svg { width: 14px; height: 14px; }
+
+  /* Channels row: label, chips, "+" */
+  .trow { display: flex; align-items: center; gap: var(--spacing--2xs); min-height: var(--height--lg); flex-wrap: wrap; }
+  .tlabel { width: 84px; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+  .chwrap { position: relative; display: inline-flex; }
+  /* pills: white, 1px border, 450 weight, same as the Human Approval pages */
+  .chip { display: inline-flex; align-items: center; gap: var(--spacing--2xs); height: var(--height--md); padding: 0 var(--spacing--xs); border: 1px solid var(--border-color); border-radius: var(--radius--full); background: var(--background--surface); font-size: var(--font-size--xs); font-weight: 450; color: var(--text-color); white-space: nowrap; }
+  .chip svg { width: 14px; height: 14px; }
+  .chip.suggest { border-style: dashed; color: var(--text-color--subtle); }
+  .chip.suggest:hover, .chwrap:hover .chip.suggest { border-color: var(--border-color--strong); color: var(--text-color); background: var(--background--hover); }
+  .chip .tag { font-size: var(--font-size--3xs); color: var(--text-color--subtler); margin-left: 2px; }
+  .added .chip.suggest { display: none; }
+  .chip.live { display: none; }
+  .added .chip.live { display: inline-flex; }
+  .live .dot, .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color--green-600, #2f9e5f); display: none; }
+  .published .chip .dot { display: block; }
+
+  /* popover: hover on the Chat pill. A padding bridge keeps it open while the pointer moves into it. */
+  .pop { position: absolute; left: -8px; top: 100%; padding-top: 8px; z-index: 20; display: none; }
+  .chwrap:hover .pop, .chwrap.pinned .pop { display: block; }
+  .pop-card { display: block; width: 304px; background: var(--background--surface); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--border-color), 0 8px 24px rgba(0,0,0,.10); padding: var(--spacing--xs); animation: rise .16s ease both; }
+  .pop-title { display: flex; align-items: center; gap: 6px; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
+  .pop-title svg { width: 14px; height: 14px; color: var(--color--neutral-600); }
+  .pop-body { margin: 4px 0 var(--spacing--xs); font-size: var(--font-size--2xs); line-height: var(--line-height--xl); color: var(--text-color--subtle); }
+  .pop-foot { display: flex; gap: var(--spacing--2xs); align-items: center; }
+  .pop .a-pre, .pop .a-post { display: none; }
+  .pop .a-sug { display: inline-flex; }
+  .added .pop .a-sug { display: none; }
+  .added .pop .a-pre { display: inline-flex; }
+  .published .pop .a-pre { display: none; }
+  .published .pop .a-post { display: inline-flex; }
+  .pop p.a-sug, .pop p.a-pre, .pop p.a-post { display: none; }
+  .pop-body .a-sug, .pop-body .a-pre, .pop-body .a-post { display: none; }
+  .pop-body .a-sug { display: inline; } .added .pop-body .a-sug { display: none; }
+  .added .pop-body .a-pre { display: inline; } .published .pop-body .a-pre { display: none; }
+  .published .pop-body .a-post { display: inline; }
+  .ext svg { width: 12px; height: 12px; }
+  .pop-title .a-sug { display: inline; } .added .pop-title .a-sug { display: none; }
+  .added .pop-title .a-pre { display: inline; } .published .pop-title .a-pre { display: none; }
+  .published .pop-title .a-post { display: inline; }
+
+  /* toast */
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--color--neutral-900, #161616); color: #fff; border-radius: var(--radius--xs); padding: 10px 14px; font-size: var(--font-size--xs); display: none; align-items: center; gap: 12px; z-index: 60; animation: rise .2s ease both; }
+  .toast.on { display: flex; }
+  .toast button { color: #fff; text-decoration: underline; font-size: var(--font-size--xs); display: inline-flex; gap: 4px; align-items: center; }
+  .toast svg { width: 12px; height: 12px; }
+
+  /* ================= FULL-PAGE CHAT: no app chrome, just the conversation ================= */
+  .cmain { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; background: var(--color--neutral-100); }
+  .chead { height: 52px; flex: none; display: flex; align-items: center; gap: var(--spacing--2xs); padding: 0 20px; z-index: 5; }
+  .chead .grow { flex: 1; }
+  .vsep { width: 1px; height: 16px; background: var(--border-color); }
+  .hwrap { position: relative; }
+  .hist { display: none; position: absolute; left: 0; top: 100%; margin-top: 4px; width: 280px; background: var(--background--surface); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--border-color), 0 8px 24px rgba(0,0,0,.10); padding: var(--spacing--4xs); z-index: 30; animation: rise .16s ease both; }
+  .hist.on { display: block; }
+  .hist-label { display: block; padding: 6px 8px; font-size: var(--font-size--2xs); color: var(--text-color--subtler); }
+  .hist-item { display: block; width: 100%; text-align: left; height: 32px; padding: 0 8px; border-radius: var(--radius--xs); font-size: var(--font-size--sm); }
+  .hist-item:hover { background: var(--background--hover); }
+  .cscroll { flex: 1; overflow: auto; padding: 8px 32px 24px; }
+  .ccol { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .cmain.empty { justify-content: center; }
+  .cmain.empty .chead { position: absolute; top: 0; left: 0; right: 0; }
+  .cmain.empty .cscroll { flex: none; overflow: visible; padding-bottom: 8px; }
+  .hello { display: flex; align-items: center; gap: 12px; text-align: left; animation: rise .3s ease both; }
+  .hq h3 { margin: 0 0 2px; font-size: var(--font-size--md); font-weight: var(--font-weight--medium); line-height: var(--line-height--lg); }
+  .hq p { margin: 0; font-size: var(--font-size--sm); line-height: var(--line-height--md); color: var(--text-color--subtle); }
+  .avsq { flex: none; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #f6a54c 0%, #e8467c 55%, #35b37a 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+  .avsq svg { width: 24px; height: 24px; }
+  .hello h2.unused { margin: 0; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
+  .starters { display: flex; flex-wrap: wrap; gap: var(--spacing--2xs); justify-content: center; margin-top: 16px; }
+  .m { animation: rise .25s ease both; display: flex; flex-direction: column; gap: 8px; }
+  .m.user { align-self: flex-end; max-width: 80%; background: var(--color--neutral-200); border-radius: 16px; padding: 10px 14px; font-size: var(--font-size--sm); line-height: var(--line-height--xl); }
+  .m.agent { max-width: 100%; font-size: var(--font-size--sm); line-height: var(--line-height--xl); }
+  .m.agent .who { display: flex; align-items: center; gap: 8px; font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); }
+  .m.agent .who svg { width: 14px; height: 14px; }
+  .m.agent p { margin: 0; }
+  .m.agent ul { margin: 0; padding-left: 18px; }
+  .m.agent li { margin-bottom: 4px; }
+  .step { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: var(--height--md); padding: 0 var(--spacing--xs); border: 1px solid var(--border-color--subtle); border-radius: var(--radius--full); background: var(--background--surface); font-size: var(--font-size--xs); color: var(--text-color--subtle); font-weight: 450; }
+  .step .spin { width: 6px; height: 6px; border-radius: 50%; background: var(--color--neutral-500); animation: blink 1s infinite; }
+  .step.ok .spin { animation: none; background: var(--color--green-600, #2f9e5f); }
+  .composer-wrap { flex: none; padding: 0 32px 24px; }
+  .cmain.empty .composer-wrap { padding-bottom: 0; }
+  .composer { max-width: 720px; margin: 0 auto; border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 12px 10px 16px; box-shadow: var(--shadow--xs); background: var(--background--surface); position: relative; z-index: 1; }
+  .composer:focus-within { border-color: var(--color--neutral-800); }
+  .composer textarea { width: 100%; border: 0; outline: 0; resize: none; font: inherit; font-size: var(--font-size--sm); line-height: var(--line-height--xl); background: none; color: var(--text-color); height: 44px; padding: 0; }
+  .composer .row { display: flex; align-items: center; gap: 8px; margin-left: -8px; }
+  .composer .grow { flex: 1; }
+  .send { width: 32px; height: 32px; border-radius: 50%; background: var(--color--neutral-300); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .send.on { background: var(--color--neutral-900, #161616); cursor: pointer; }
+  .project { max-width: 720px; margin: -12px auto 0; padding: 18px 16px 6px; border-radius: 0 0 16px 16px; background: var(--color--neutral-200); display: flex; align-items: center; gap: 6px; font-size: var(--font-size--xs); color: var(--text-color); }
+  .fine { text-align: center; font-size: var(--font-size--3xs); color: var(--text-color--subtler); margin-top: 10px; }
+
+  /* ================= n8n Chat modal: N8nDialog + N8nCallout + N8nInput values ================= */
+  .backdrop { position: fixed; inset: 0; background: rgba(20,20,22,.28); display: none; align-items: center; justify-content: center; z-index: 40; }
+  .backdrop.on { display: flex; }
+  .modal { width: 540px; max-width: calc(100% - 32px); background: var(--background--surface); border-radius: var(--radius--lg); padding: calc(var(--spacing--md) + 2px); outline: 1px solid var(--border-color); box-shadow: 0 8px 8px rgba(0,0,0,.1), 0 32px 32px rgba(0,0,0,.1), 0 64px 64px rgba(0,0,0,.06); animation: rise .18s ease both; }
+  .modal-head { display: flex; align-items: center; margin: 0 0 var(--spacing--sm); }
+  .modal-title { font-size: var(--font-size--lg); line-height: var(--line-height--xl); font-weight: var(--font-weight--medium); color: var(--color--neutral-900); flex: 1; }
+  .callout { display: flex; gap: var(--spacing--xs); align-items: flex-start; border: 1px solid var(--color--neutral-200); border-radius: var(--radius--3xs); padding: var(--spacing--xs); margin: 0 0 var(--spacing--sm); line-height: var(--line-height--xl); }
+  .callout svg { color: var(--icon-color); margin-top: 1px; }
+  .callout span { font-size: var(--font-size--2xs); line-height: var(--line-height--xl); color: var(--color--neutral-700); }
+  .field-label { font-size: var(--font-size--sm); line-height: var(--line-height--md); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--2xs); }
+  .field-label .opt { font-weight: var(--font-weight--regular); color: var(--text-color--subtler); }
+  .hint { margin: 0 0 var(--spacing--xs); font-size: var(--font-size--2xs); line-height: var(--line-height--xl); color: var(--text-color--subtler); }
+  .textarea { display: block; width: 100%; min-height: 76px; resize: vertical; border: 0; border-radius: var(--radius--xs); background: #fff; box-shadow: inset 0 0 0 1px var(--border-color); padding: var(--spacing--xs); font: inherit; font-size: var(--font-size--sm); line-height: var(--line-height--md); color: var(--text-color); }
+  .textarea:hover { box-shadow: inset 0 0 0 1px var(--border-color--strong); }
+  .textarea:focus { outline: var(--focus--border-width) solid var(--focus--outline-color); box-shadow: inset 0 0 0 1px var(--focus--border-color); }
+  .textarea::placeholder { color: var(--text-color--subtler); }
+  .actions { display: flex; align-items: center; gap: var(--spacing--2xs); margin-top: calc(var(--spacing--md) + 2px); }
+  .spacer { flex: 1; }
+  .talknote { display: inline; }
+  .tn-yes { display: none; } body.hasinstr .tn-yes { display: inline-flex; }
+  .published .talknote { display: none; }
+  .pop .pubcta { display: none; }
+  body.added.hasinstr:not(.published) .pop .pubcta { display: inline-flex; }
+  body.hasinstr .pop .tip.a-pre { display: none; }
+  .published .talknote { display: none; }
+  #talklink { pointer-events: none; opacity: .5; }
+  .published #talklink { pointer-events: auto; opacity: 1; }
+  .only-pub { display: none; }
+  .published .only-pub { display: inline-flex; }
+
+  .bi { display: block; flex: none; }
+  .sec { padding: var(--spacing--sm) var(--spacing--md); }
+  .aghead { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+  .aghead h2 { margin: 0; font-size: var(--font-size--2xl); font-weight: var(--font-weight--medium); line-height: var(--line-height--sm); }
+  .aghead .grow { flex: 1; }
+  .aghead .avsq { width: 40px; height: 40px; border-radius: 12px; margin: 0; background: linear-gradient(135deg, #f6a54c 0%, #e8467c 55%, #7c6fe0 100%); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .aghead .avsq svg { width: 20px; height: 20px; }
+  .btabs { display: flex; border-bottom: 1px solid var(--border-color--subtle); margin-top: 4px; }
+  .bt { display: inline-flex; align-items: center; padding: 0 16px; height: 40px; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .bt.on { color: var(--text-color); border-bottom-color: var(--color--primary); }
+  .msel { display: flex; align-items: center; justify-content: space-between; height: var(--height--lg); padding: 0 var(--spacing--xs); border-radius: var(--radius--xs); box-shadow: inset 0 0 0 1px var(--border-color); font-size: var(--font-size--sm); }
+  .msel b { font-weight: var(--font-weight--medium); } .msel i { font-style: normal; color: var(--text-color--subtle); margin-left: 6px; }
+  /* ================= AGENTS LIST ================= */
+  .lmain { flex: 1; min-width: 0; overflow: auto; background: var(--color--neutral-100); padding: 28px 32px; }
+  .lcol { max-width: 1200px; margin: 0 auto; }
+  .lhead { display: flex; align-items: flex-start; justify-content: space-between; }
+  .lhead h1 { margin: 0; font-size: var(--font-size--2xl); font-weight: var(--font-weight--medium); line-height: var(--line-height--sm); }
+  .lhead p { margin: 4px 0 0; font-size: var(--font-size--sm); color: var(--text-color--subtle); }
+  .lhead .split .n8n-button { background: #ff91ac; box-shadow: none; color: var(--text-color); }
+  .ltabs { display: flex; margin-top: 20px; border-bottom: 1px solid var(--border-color--subtle); }
+  .lt { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; height: 40px; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .lt.on { color: var(--text-color); border-bottom-color: var(--color--primary); }
+  .prev { font-size: var(--font-size--3xs); font-weight: 450; border: 1px dashed var(--border-color--strong); border-radius: var(--radius--xs); padding: 1px 6px; color: var(--text-color--subtle); }
+  .lbar { display: flex; align-items: center; gap: var(--spacing--2xs); margin: 16px 0; }
+  .lbar .grow { flex: 1; }
+  .proj { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size--sm); }
+  .search, .sort { display: inline-flex; align-items: center; gap: 8px; height: var(--height--md); padding: 0 var(--spacing--xs); border-radius: var(--radius--xs); background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color); font-size: var(--font-size--xs); color: var(--text-color--subtler); }
+  .search { width: 220px; } .sort { color: var(--text-color); gap: 24px; }
+  .lrow { display: flex; align-items: center; gap: 2px; min-height: var(--height--4xl, 64px); padding: 0 16px; background: var(--background--surface); border: 1px solid var(--border-color--subtle); border-radius: var(--radius--xs); cursor: pointer; }
+  .lrow:hover { border-color: var(--border-color--strong); }
+  .lrow b { display: block; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+  .lrow span#lmeta { display: block; font-size: var(--font-size--2xs); color: var(--text-color--subtle); margin-top: 2px; }
+  .lrow .grow { flex: 1; }
+  #chatlink a { opacity: .4; pointer-events: none; }
+  .published #chatlink a { opacity: 1; pointer-events: auto; }
+  .lnote { font-size: var(--font-size--2xs); color: var(--text-color--subtler); margin: 12px 2px; }
+  .published .lnote { display: none; }
+  .tip { position: relative; display: inline-flex; }
+  .tip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--color--neutral-900, #161616); color: #fff; font-size: var(--font-size--2xs); padding: 4px 8px; border-radius: var(--radius--3xs); opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .tip:hover::after { opacity: 1; }
+  .tip[data-tip=""]::after { display: none; }
+  .tipb::after { bottom: auto; top: calc(100% + 6px); left: auto; right: 0; transform: none; }
+
+  .req { color: var(--color--danger, #e5484d); }
+  .input { display: block; width: 100%; height: var(--height--lg); border: 0; border-radius: var(--radius--xs); background: #fff; box-shadow: inset 0 0 0 1px var(--border-color); padding: 0 var(--spacing--xs); font: inherit; font-size: var(--font-size--sm); color: var(--text-color); }
+  .input:hover { box-shadow: inset 0 0 0 1px var(--border-color--strong); }
+  .input:focus { outline: var(--focus--border-width) solid var(--focus--outline-color); box-shadow: inset 0 0 0 1px var(--focus--border-color); }
+  .count { font-size: var(--font-size--2xs); color: var(--text-color--subtler); text-align: right; margin: 4px 0 var(--spacing--sm); }
+  /* N8nExternalLink, inline */
+  a.ext-link, a.iconbtn { color: inherit; text-decoration: none; }
+  a.ext-link { text-decoration: underline; }
+  .ext-link { font-size: var(--font-size--2xs); display: inline-flex; align-items: center; gap: var(--spacing--4xs); padding: var(--spacing--5xs) var(--spacing--4xs); margin: calc(-1 * var(--spacing--5xs)) calc(-1 * var(--spacing--4xs)); border: 0; background: none; border-radius: var(--radius--3xs); font: inherit; font-size: var(--font-size--2xs); color: var(--color--neutral-700); text-decoration: underline; cursor: pointer; }
+  .ext-link svg { color: var(--color--neutral-600); }
+  .ext-link.off { opacity: .5; cursor: default; pointer-events: none; }
+  .pop a.a-post { display: none; text-decoration: none; }
+  .published .pop a.a-post { display: inline-flex; }
+  .ext-link:hover { color: var(--color--primary); background: var(--color--neutral-150); }
+  /* Channels modal: cards, name, description (two lines max), Connect */
+  .modal.wide { width: 880px; max-height: calc(100vh - 48px); overflow: auto; }
+  .chgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing--xs); }
+  .chcard { display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--border-color--subtle); border-radius: var(--radius--xs); padding: var(--spacing--sm); background: var(--background--surface); }
+  .chcard:hover { border-color: var(--border-color); }
+  .chic { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin-bottom: var(--spacing--xs); }
+  .chic-chat { border-radius: var(--radius--xs); background: var(--color--neutral-100); box-shadow: inset 0 0 0 1px var(--border-color--subtle); color: var(--text-color); }
+  .chname2 { font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
+  .chdesc { margin: 2px 0 var(--spacing--sm); font-size: var(--font-size--2xs); line-height: var(--line-height--xl); color: var(--text-color--subtle); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.5em * 1); }
+  .chcard .n8n-button { margin-top: auto; }
+  .chcard .n8n-button[disabled] { opacity: 1; color: var(--text-color--subtle); }
+  .restart { position: fixed; right: 14px; bottom: 12px; font-size: var(--font-size--2xs); color: var(--text-color--subtler); text-decoration: underline; z-index: 50; }
+
+  /* ================= Add pills with hints ================= */
+  .protobar { flex: none; height: 44px; display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--color--neutral-200); font-size: var(--font-size--2xs); color: var(--text-color--subtle); }
+  .seg { display: inline-flex; padding: 2px; border-radius: var(--radius--full); background: var(--color--neutral-300, #e3e3e3); }
+  .seg button { height: 26px; padding: 0 12px; border-radius: var(--radius--full); font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); }
+  .seg button.on { background: var(--background--surface); color: var(--text-color); box-shadow: var(--shadow--xs); }
+  .arow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing--2xs); position: relative; }
+  .pwrap { position: relative; display: inline-flex; }
+  .addpill { display: inline-flex; align-items: center; gap: 6px; height: var(--height--md); padding: 0 6px 0 8px; border: 0; border-radius: var(--radius--full); background: transparent; font-size: var(--font-size--sm); font-weight: 450; color: var(--text-color--subtle); white-space: nowrap; }
+  .addpill:hover, .pwrap.open .addpill { background: var(--background--hover); color: var(--text-color); }
+  .addpill:focus-visible { outline: var(--focus--border-width) solid var(--focus--outline-color); }
+  .addpill .plus { width: 14px; height: 14px; color: currentColor; }
+  .addpill.plain { padding-right: 12px; }
+  .hints { display: inline-flex; align-items: center; margin-left: 2px; padding-left: 8px; border-left: 1px solid var(--border-color--subtle); height: 16px; line-height: 0; }
+  .hnt { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color--subtle); border: 0; color: var(--color--neutral-700); transition: margin .16s ease, transform .16s ease; position: relative; }
+  .hnt + .hnt { margin-left: -5px; box-shadow: inset 0 0 0 1px var(--border-color--subtle), -2px 0 0 0 var(--background--surface); }
+  .hnt img { width: 12px; height: 12px; object-fit: contain; }
+  .hnt svg { width: 12px; height: 12px; }
+  /* B: icons lead, plus trails */
+  .v-b .addpill { padding: 0 8px 0 6px; }
+  .v-b .addpill .plus { order: 3; margin-left: 0; }
+  .v-b .hints { order: -1; border-left: 0; padding-left: 0; margin-left: 0; }
+  .v-b .addpill.plain { padding: 0 12px 0 10px; }
+  .v-b .addpill.plain .plus { order: -1; }
+  /* C: tight stack that fans out on hover */
+  .v-c .hnt + .hnt { margin-left: -9px; }
+  .v-c .pwrap:hover .hnt + .hnt, .v-c .pwrap.open .hnt + .hnt { margin-left: 3px; box-shadow: inset 0 0 0 1px var(--border-color--subtle); }
+  .v-c .pwrap:hover .hints, .v-c .pwrap.open .hints { }
+  .v-a .pwrap:hover .hnt, .v-b .pwrap:hover .hnt { transform: translateY(-1px); }
+
+  /* picker */
+  .picker { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; width: 296px; display: none; background: var(--background--surface); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--border-color), 0 8px 24px rgba(0,0,0,.10); padding: 6px; animation: rise .14s ease both; }
+  .pwrap.open .picker { display: block; }
+  .picker .pin { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; margin-bottom: 4px; border-radius: var(--radius--xs); box-shadow: inset 0 0 0 1px var(--border-color); color: var(--text-color--subtler); }
+  .picker .pin input { border: 0; outline: 0; flex: 1; font: inherit; font-size: var(--font-size--xs); color: var(--text-color); background: none; }
+  .picker .pin svg { width: 14px; height: 14px; }
+  .picker .plabel { display: block; padding: 6px 8px 4px; font-size: var(--font-size--3xs); color: var(--text-color--subtler); }
+  .popt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 6px 8px; border-radius: var(--radius--xs); }
+  .popt:hover { background: var(--background--hover); }
+  .popt .lg { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color--subtle); flex: none; color: var(--color--neutral-700); }
+  .popt .lg img { width: 14px; height: 14px; object-fit: contain; }
+  .popt .lg svg { width: 14px; height: 14px; }
+  .popt b { display: block; font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
+  .popt small { display: block; font-size: var(--font-size--2xs); color: var(--text-color--subtle); line-height: var(--line-height--md); }
+  .popt[hidden] { display: none; }
+  /* added items */
+  .got { display: inline-flex; align-items: center; gap: 6px; height: var(--height--md); padding: 0 4px 0 8px; border: 1px solid var(--border-color); border-radius: var(--radius--full); background: var(--background--surface); font-size: var(--font-size--sm); animation: rise .18s ease both; }
+  .got img { width: 14px; height: 14px; }
+  .got svg { width: 14px; height: 14px; }
+  .got .x { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: var(--text-color--subtler); }
+  .got .x:hover { background: var(--background--hover); color: var(--text-color); }
+  .got .x svg { width: 10px; height: 10px; }
+  .sub-label { margin: 12px 0 6px; font-size: var(--font-size--2xs); color: var(--text-color--subtle); }
+  /* ---- layout matched to the real builder screenshot ---- */
+  .rail { display: none; }
+  .topbar { height: 44px; padding: 0 16px; }
+  .crumb .pi { display: inline-flex; color: var(--color--neutral-700); }
+  .crumb .pi svg { width: 16px; height: 16px; }
+  .assist { width: clamp(300px, 30%, 420px); }
+  .assist-head { height: 40px; padding: 0 8px 0 14px; }
+  .assist-body { padding: 16px 14px; }
+  .tpl > div { min-width: 0; flex: 1; }
+  .tpl .sq { width: 40px; height: 40px; flex: none; }
+  .tpl span { max-width: none; }
+  .send { background: #f7b8cb; }
+  .config { background: var(--color--neutral-50, #fafafa); padding: 32px 32px 140px; }
+  .config-col { max-width: 600px; }
+  .aghead { margin-top: 0; }
+  .aghead .avsq { box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+  .bt.on { border-bottom-color: var(--color--neutral-900, #161616); }
+  .msel img { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+  .protobar { position: fixed; right: 20px; bottom: 16px; z-index: 50; height: 40px; padding: 0 8px 0 16px; border-radius: var(--radius--full); background: var(--background--surface); box-shadow: 0 0 0 1px var(--border-color), 0 6px 18px rgba(0,0,0,.10); }
+  .picker { max-height: 340px; overflow: auto; }
+  .arow.stack { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .arow .pwrap .addpill { margin-left: calc(-1 * var(--spacing--2xs)); }
+  .arow .gots { display: flex; flex-wrap: wrap; gap: var(--spacing--2xs); margin-bottom: 4px; }
+  .card-act { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--border-color--subtle); background: var(--background--surface); }
+  .card-act:hover { background: var(--background--hover); }
+  .card-act svg { width: 16px; height: 16px; }
+  .wsrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .wsel { display: inline-flex; align-items: center; gap: 8px; height: var(--height--lg); padding: 0 12px 0 16px; border-radius: var(--radius--full); box-shadow: inset 0 0 0 1px var(--border-color); font-size: var(--font-size--sm); font-weight: 450; background: var(--background--surface); }
+  .wsel:hover { background: var(--background--hover); }
+    .arow .gots { order: 0; }
+  #chatsug .pop-body { display: block; }
+  .chip .tag { font-size: var(--font-size--3xs); color: var(--text-color--subtler); margin-left: 2px; }
+  .chrow { display: flex; align-items: center; gap: var(--spacing--2xs); flex-wrap: wrap; }
+  .chrow .chwrap, .chrow .pwrap { order: 0; }
+  .arow .chrow .pwrap .addpill { margin-left: 0; }
+  .addpill.iconsonly { padding: 0 8px; }
+  .addpill.iconsonly .hints { border-left: 0; padding-left: 0; margin-left: 0; }
+  .ptxt { margin-left: 2px; padding-left: 8px; border-left: 1px solid var(--border-color--subtle); font-size: var(--font-size--2xs); color: var(--text-color--subtler); line-height: 16px; }
+  .no-agents .pwrap[data-kind=sub-agent] .hints { display: none; }
+  .no-agents .pwrap[data-kind=sub-agent] .popt { display: none; }
+  .pwrap[data-kind=sub-agent] .empty-note { display: none; padding: 10px 8px; font-size: var(--font-size--2xs); color: var(--text-color--subtle); }
+  .no-agents .pwrap[data-kind=sub-agent] .empty-note { display: block; }
+  .no-agents .pwrap[data-kind=sub-agent] .plabel { display: none; }
+  .pwrap.open .tip::after { display: none; }
+  /* hint icons: muted but still colourful: they say "you can add", not "already added". Full colour on hover. */
+  .hints .hnt > * { filter: saturate(.6); opacity: .6; transition: filter .15s ease, opacity .15s ease; }
+  .addpill:hover .hints .hnt > *, .pwrap.open .hints .hnt > * { filter: none; opacity: 1; }
+</style>
+</head>
+<body class="v-a">
+<div class="protobar"><span>Hint style</span><span class="seg" id="seg"><button class="on" data-v="v-a">Trailing</button><button data-v="v-b">Leading</button><button data-v="v-c">Fanned</button></span><span style="padding-right:6px">Prototype control</span></div>
+
+
+<!-- ================= BUILDER ================= -->
+<div class="view is-on" id="view-builder">
+  <div class="rail">
+    <button class="iconbtn" aria-label="Create"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8.75 7.25h6.5v1.5h-6.5v6.5h-1.5v-6.5H.75v-1.5h6.5V.75h1.5z"/></svg></button>
+    <button class="iconbtn" aria-label="Search"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M7.589.75a5.66 5.66 0 0 1 5.661 5.661V7.59a5.63 5.63 0 0 1-1.165 3.435l3.225 3.226-1.06 1.06-3.226-3.225A5.63 5.63 0 0 1 7.59 13.25H6.41A5.66 5.66 0 0 1 .75 7.589V6.41A5.66 5.66 0 0 1 6.411.75zM6.41 2.25a4.16 4.16 0 0 0-4.16 4.161V7.59a4.16 4.16 0 0 0 4.161 4.161H7.59a4.16 4.16 0 0 0 4.161-4.161V6.41a4.16 4.16 0 0 0-4.162-4.16z"/></svg></button>
+    <button class="iconbtn" aria-label="Sidebar"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M15.5 14.75H.5V1.25h15zm-9.25-1.5H14V2.75H6.25zm-4.25 0h2.75V2.75H2z"/></svg></button>
+    <div class="sep"></div>
+    <button class="iconbtn" aria-label="New chat"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 2.092A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.349 3.8l.235.12.911.454-.705.736L3.61 14H8.5a5.5 5.5 0 0 0 5.408-4.5h1.52a7 7 0 0 1-6.928 6H.09l1.218-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 6-6.928zm6.25 1.158h3v1.5h-3v3h-1.5v-3h-3v-1.5h3v-3h1.5z"/></svg></button>
+    <button class="iconbtn" aria-label="Overview"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="m8.375.6 6.5 3.75.375.216V14.75H.75V4.566l.375-.215L7.625.6 8 .384zM2.25 5.434v7.817h5v-5.5h1.5v5.5h5V5.433L8 2.115z"/></svg></button>
+    <button class="iconbtn on" aria-label="Personal"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11.25 1A3.75 3.75 0 0 1 15 4.75V15H3.25v-3.25H.393l.41-1.028 1.683-4.207A2.875 2.875 0 0 1 3.625 1zm-8.643 9.25H4.75v3.25h8.75v-3.25H8.25v-3a.5.5 0 0 0-.5-.5H4.008zM3.625 2.5a1.375 1.375 0 0 0 0 2.75H7.75a2 2 0 0 1 2 2v1.5h3.75v-4a2.25 2.25 0 0 0-2.25-2.25z"/></svg></button>
+    <div class="grow"></div>
+    <button class="iconbtn" aria-label="Templates"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M7 15H1V9h6zm8 0H9V9h6zM2.5 13.5h3v-3h-3zm8 0h3v-3h-3zM7 7H1V1h6zm8 0H9V1h6zM2.5 5.5h3v-3h-3zm8 0h3v-3h-3z"/></svg></button>
+    <button class="iconbtn" aria-label="Insights"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2.5 13.5H15V15H1V1h1.5zM6.75 11h-1.5V6.25h1.5zm3.75 0H9V1h1.5zm3.75 0h-1.5V3.75h1.5z"/></svg></button>
+    <button class="iconbtn" aria-label="Settings"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6.25 5.25h3.5V.5H11a4.75 4.75 0 0 1 4.75 4.75V6a4.75 4.75 0 0 1-3.5 4.582V15.5h-8.5v-4.918A4.75 4.75 0 0 1 .25 6v-.75A4.75 4.75 0 0 1 5 .5h1.25zm5 1.5h-6.5V2.01a3.25 3.25 0 0 0-3 3.24V6a3.25 3.25 0 0 0 2.843 3.224l.657.082V14h5.5V9.306l.657-.082A3.25 3.25 0 0 0 14.25 6v-.75a3.25 3.25 0 0 0-3-3.24z"/></svg></button>
+    <div class="avatar">MA</div>
+  </div>
+
+  <div class="bmain">
+    <div class="topbar">
+      <div class="crumb"><span class="pi"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11.25 1A3.75 3.75 0 0 1 15 4.75V15H3.25v-3.25H.393l.41-1.028 1.683-4.207A2.875 2.875 0 0 1 3.625 1zm-8.643 9.25H4.75v3.25h8.75v-3.25H8.25v-3a.5.5 0 0 0-.5-.5H4.008zM3.625 2.5a1.375 1.375 0 0 0 0 2.75H7.75a2 2 0 0 1 2 2v1.5h3.75v-4a2.25 2.25 0 0 0-2.25-2.25z"/></svg></span><span>Personal</span><span>/</span><b id="agentname">Untitled <svg class="ico" width="12" height="12" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></b></div>
+      <button class="iconbtn" aria-label="More"><svg class="ico" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="12.5" cy="8" r=".6"/></svg></button>
+      <div class="grow"></div>
+      <button class="iconbtn" aria-label="Help"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.3-.8.6-.8 1.2M8 11.3v.01"/></svg></button>
+      <span class="status"><i></i>Published</span>
+      <div class="split">
+        <span class="tip tipb" id="pubtip" data-tip="Add the agent instructions first"><button class="n8n-button n8n-button--secondary" id="publish" disabled>Publish</button></span>
+        <button class="n8n-button n8n-button--secondary split-more" aria-label="Versions"><svg class="ico" width="14" height="14" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+      </div>
+    </div>
+
+    <div class="bbody">
+      <div class="assist">
+        <div class="assist-head">
+          <svg class="ico" width="16" height="16" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.5 3v3h3M8 5v3.2l2 1.3"/></svg>
+          <span>Chat history</span><span class="grow"></span>
+          <button class="iconbtn" aria-label="New"><svg class="bi " width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 2.092A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.349 3.8l.235.12.911.454-.705.736L3.61 14H8.5a5.5 5.5 0 0 0 5.408-4.5h1.52a7 7 0 0 1-6.928 6H.09l1.218-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 6-6.928zm6.25 1.158h3v1.5h-3v3h-1.5v-3h-3v-1.5h3v-3h1.5z"/></svg></button>
+          <button class="iconbtn" aria-label="Close"><svg class="ico" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="assist-body">
+          <h3>What should your agent do?</h3>
+          <p class="sub">Tell me the job. I'll handle the setup.</p>
+          <div class="tpl"><div class="sq" style="background:linear-gradient(135deg,#f6a54c,#e0742b)"><svg class="ico" width="22" height="22" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2"/></svg></div><div><b>Morning news brief</b><span>Sends a daily summary of today's top headlines</span></div></div>
+          <div class="tpl"><div class="sq" style="background:linear-gradient(135deg,#6366f1,#4338ca)"><svg class="ico" width="22" height="22" viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg></div><div><b>Process incoming emails</b><span>Reads new emails and updates your calendar</span></div></div>
+          <div class="tpl"><div class="sq" style="background:linear-gradient(135deg,#6cbf6c,#2f8f6a)"><svg class="ico" width="22" height="22" viewBox="0 0 16 16"><path d="M3 3h6v4H3zM7 9h6v4H7z"/></svg></div><div><b>Qualify new leads</b><span>Scores and routes new leads from your forms</span></div></div>
+          <div class="tpl"><div class="sq" style="background:linear-gradient(135deg,#59b7a6,#2f8d86)"><svg class="ico" width="22" height="22" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v2.5M10.5 2v2.5"/></svg></div><div><b>Propose meeting times</b><span>Finds open calendar slots and suggests them</span></div></div>
+        </div>
+        <div class="asbox">
+          <textarea class="asin" placeholder="Build me an agent for daily news briefs"></textarea>
+          <div class="row">
+            <button class="iconbtn" aria-label="Add"><svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+            <span class="grow"></span>
+            <button class="iconbtn" aria-label="Voice"><svg class="ico" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="7" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></button>
+            <span class="send"><svg class="ico" width="16" height="16" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="config" id="config">
+        <div class="config-col">
+          <div class="aghead">
+            <div class="avsq big"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.75 4.5H15V15h-1.5V6h-11v9H1V4.5h6.25V.25h1.5zm-1 6.25h-1.5v-3h1.5zm4 0h-1.5v-3h1.5z"/></svg></div>
+            <h2>Untitled</h2>
+            <span class="grow"></span>
+            <button class="n8n-button n8n-button--secondary n8n-button--small"><svg class="bi " width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M14.25 2h-3v1.772c2.32.741 4 2.912 4 5.478v.5A5.75 5.75 0 0 1 9.5 15.5h-3A5.75 5.75 0 0 1 .75 9.75v-.5a5.75 5.75 0 0 1 4-5.478V2h-3V.5h12.5zM2.28 10.25A4.25 4.25 0 0 0 6.5 14h3a4.25 4.25 0 0 0 4.22-3.75zm3.97-5.287-.6.122A4.25 4.25 0 0 0 2.28 8.75h11.44a4.25 4.25 0 0 0-3.37-3.665l-.6-.122V2h-3.5z"/></svg>Test agent</button>
+          </div>
+          <div class="btabs"><span class="bt on">Build</span><span class="bt">Knowledge</span><span class="bt">Sessions</span><span class="bt">Settings</span></div>
+          <div class="card" style="padding:0">
+            <div class="sec">
+              <h4>Model <span class="req">*</span></h4>
+              <p class="desc">What model this agent uses</p>
+              <div class="msel"><span><img src="icons/openai.svg" alt=""><b>GPT-6.1 Terra</b> <i>OpenAI account</i></span><svg class="ico" width="14" height="14" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></div>
+              <div class="callout" id="modelnote" style="margin:12px 0 0"><svg class="ico" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.2V11M8 5v.01"/></svg><span><b>Default model selected</b> A sensible default has been chosen for you. You can change it anytime.</span><button class="iconbtn" style="margin:-6px -6px -6px auto;width:24px;height:24px" aria-label="Dismiss"><svg class="ico" width="14" height="14" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
+                          </div>
+            <div class="sec" style="border-top:1px solid var(--border-color--subtle)">
+            <h4>Instructions <span class="req">*</span></h4>
+            <p class="desc">What this agent should do</p>
+            <textarea class="ta" id="instr" placeholder="Summarize new tickets in the Customer Support Slack channel."></textarea>
+            </div>
+          </div>
+                    <div class="card">
+            <h4>Skills</h4>
+            <p class="desc">How this agent handles specific tasks</p>
+            <div class="arow" data-row="skill"><button class="ghost-add"><svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Add skill</button></div>
+          </div>
+
+          <div class="card" style="position:relative">
+            <h4>Triggers</h4>
+            <p class="desc">Where and when this agent runs</p>
+            <button class="card-act" aria-label="Test agent"><svg class="bi " width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M14.25 2h-3v1.772c2.32.741 4 2.912 4 5.478v.5A5.75 5.75 0 0 1 9.5 15.5h-3A5.75 5.75 0 0 1 .75 9.75v-.5a5.75 5.75 0 0 1 4-5.478V2h-3V.5h12.5zM2.28 10.25A4.25 4.25 0 0 0 6.5 14h3a4.25 4.25 0 0 0 4.22-3.75zm3.97-5.287-.6.122A4.25 4.25 0 0 0 2.28 8.75h11.44a4.25 4.25 0 0 0-3.37-3.665l-.6-.122V2h-3.5z"/></svg></button>
+            <div class="arow stack" data-row="trig"><div class="chrow"><span class="chwrap" id="chatsug">
+              <button class="chip suggest" aria-label="Add Chat as a channel"><svg class="bi" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8.5.5a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H.09l1.219-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 7-7zM7.5 2A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.35 3.8l.235.12.911.454-.705.736L3.609 14H8.5A5.5 5.5 0 0 0 14 8.5v-1A5.5 5.5 0 0 0 8.5 2z"/></svg>Chat<span class="tag">Suggested</span></button>
+              <span class="pop"><span class="pop-card" role="tooltip">
+                <span class="pop-title"><svg class="bi" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8.5.5a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H.09l1.219-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 7-7zM7.5 2A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.35 3.8l.235.12.911.454-.705.736L3.609 14H8.5A5.5 5.5 0 0 0 14 8.5v-1A5.5 5.5 0 0 0 8.5 2z"/></svg>Talk to your agent in Chat</span>
+                <span class="pop-body" style="display:block">Open a full page from the builder and talk to this agent, no setup needed.</span>
+                <span class="pop-foot"><button class="n8n-button n8n-button--secondary n8n-button--small" id="addchat">Add Chat</button></span>
+              </span></span>
+            </span><span class="pwrap" data-kind="channel">
+              <span class="tip" data-tip="Add channel: Slack, Telegram, Discord and more"><button class="addpill iconsonly" aria-label="Add channel" aria-haspopup="true"><svg class="ico plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span class="hints"><span class="hnt"><img src="icons/slack.svg" alt=""></span><span class="hnt"><img src="icons/telegram.svg" alt=""></span><span class="hnt"><img src="icons/discord.svg" alt=""></span></span></button></span>
+              <span class="picker" role="menu"><span class="pin"><svg class="ico" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input placeholder="Search channels" aria-label="Search"></span><span class="plabel">Channels</span><button class="popt" data-kind="channel" data-key="chat" data-name="Chat"><span class="lg"><svg class="bi" viewBox="0 0 16 16" fill="currentColor"><path d="M8.5.5a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H.09l1.219-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 7-7zM7.5 2A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.35 3.8l.235.12.911.454-.705.736L3.609 14H8.5A5.5 5.5 0 0 0 14 8.5v-1A5.5 5.5 0 0 0 8.5 2z"/></svg></span><span><b>Chat</b><small>Talk to this agent in a page of its own</small></span></button><button class="popt" data-kind="channel" data-key="slack" data-name="Slack"><span class="lg"><img src="icons/slack.svg" alt=""></span><span><b>Slack</b><small>Let your team message the agent</small></span></button><button class="popt" data-kind="channel" data-key="telegram" data-name="Telegram"><span class="lg"><img src="icons/telegram.svg" alt=""></span><span><b>Telegram</b><small>Talk to the agent from a bot</small></span></button><button class="popt" data-kind="channel" data-key="discord" data-name="Discord"><span class="lg"><img src="icons/discord.svg" alt=""></span><span><b>Discord</b><small>Use the agent in a server</small></span></button><button class="popt" data-kind="channel" data-key="teams" data-name="Microsoft Teams"><span class="lg"><img src="icons/teams.svg" alt=""></span><span><b>Microsoft Teams</b><small>Use the agent in Teams</small></span></button></span>
+            </span></div><span class="pwrap" data-kind="schedule">
+              <span class="tip" data-tip="Every day, every week, or your own schedule"><button class="addpill plain" aria-haspopup="true"><svg class="ico plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Add schedule</button></span>
+              <span class="picker" role="menu"><span class="pin"><svg class="ico" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input placeholder="Search schedules" aria-label="Search"></span><span class="plabel">Schedules</span><button class="popt" data-kind="schedule" data-key="hour" data-name="Every hour"><span class="lg"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.4 1.4"/></svg></span><span><b>Every hour</b><small>Run at the start of each hour</small></span></button><button class="popt" data-kind="schedule" data-key="day" data-name="Every day"><span class="lg"><svg class="ico" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg></span><span><b>Every day</b><small>Run once a day, at a time you pick</small></span></button><button class="popt" data-kind="schedule" data-key="week" data-name="Every week"><span class="lg"><svg class="ico" viewBox="0 0 16 16"><path d="M3 7V6a2 2 0 0 1 2-2h8M11 2l2 2-2 2M13 9v1a2 2 0 0 1-2 2H3M5 14l-2-2 2-2"/></svg></span><span><b>Every week</b><small>Run on the days you pick</small></span></button><button class="popt" data-kind="schedule" data-key="cron" data-name="Custom"><span class="lg"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.4 1.4"/></svg></span><span><b>Custom</b><small>Use your own cron expression</small></span></button></span>
+            </span></div>
+          </div>
+
+          <div class="card" style="padding:0">
+            <div class="sec">
+              <h4>Capabilities</h4>
+              <p class="desc">What this agent can do and how it does it</p>
+              <div class="arow stack" data-row="cap"><span class="pwrap" data-kind="tool">
+              <span class="tip" data-tip="Gmail, Slack, Notion, Google Sheets and more"><button class="addpill" aria-haspopup="true"><svg class="ico plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Add tool<span class="hints"><span class="hnt"><img src="icons/gmail.svg" alt=""></span><span class="hnt"><img src="icons/slack.svg" alt=""></span><span class="hnt"><img src="icons/notion.svg" alt=""></span><span class="hnt"><img src="icons/googleSheets.svg" alt=""></span></span></button></span>
+              <span class="picker" role="menu"><span class="pin"><svg class="ico" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input placeholder="Search tools" aria-label="Search"></span><span class="plabel">Tools</span><button class="popt" data-kind="tool" data-key="gmail" data-name="Gmail"><span class="lg"><img src="icons/gmail.svg" alt=""></span><span><b>Gmail</b><small>Send and read email</small></span></button><button class="popt" data-kind="tool" data-key="slack" data-name="Slack"><span class="lg"><img src="icons/slack.svg" alt=""></span><span><b>Slack</b><small>Post and read messages</small></span></button><button class="popt" data-kind="tool" data-key="notion" data-name="Notion"><span class="lg"><img src="icons/notion.svg" alt=""></span><span><b>Notion</b><small>Read and write pages</small></span></button><button class="popt" data-kind="tool" data-key="sheets" data-name="Google Sheets"><span class="lg"><img src="icons/googleSheets.svg" alt=""></span><span><b>Google Sheets</b><small>Read and update rows</small></span></button><button class="popt" data-kind="tool" data-key="github" data-name="GitHub"><span class="lg"><img src="icons/github.svg" alt=""></span><span><b>GitHub</b><small>Issues and pull requests</small></span></button><button class="popt" data-kind="tool" data-key="linear" data-name="Linear"><span class="lg"><img src="icons/linear.svg" alt=""></span><span><b>Linear</b><small>Create and update issues</small></span></button><button class="popt" data-kind="tool" data-key="http" data-name="HTTP Request"><span class="lg"><img src="icons/httprequest.svg" alt=""></span><span><b>HTTP Request</b><small>Call any API</small></span></button><button class="popt" data-kind="tool" data-key="code" data-name="Code"><span class="lg"><img src="icons/code.svg" alt=""></span><span><b>Code</b><small>Run JavaScript</small></span></button></span>
+            </span><span class="pwrap" data-kind="workflow">
+              <span class="tip" data-tip=""><button class="addpill plain" aria-haspopup="true"><svg class="ico plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Add workflow</button></span>
+              <span class="picker" role="menu"><span class="pin"><svg class="ico" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input placeholder="Search workflows" aria-label="Search"></span><span class="plabel">Workflows</span><button class="popt" data-kind="workflow" data-key="w1" data-name="Qualify new leads"><span class="lg"><svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="4" height="4" rx="1"/><rect x="10" y="9.5" width="4" height="4" rx="1"/><path d="M6 4.5h2.5a1.5 1.5 0 0 1 1.5 1.5v3.5"/></svg></span><span><b>Qualify new leads</b><small>Personal · Active</small></span></button><button class="popt" data-kind="workflow" data-key="w2" data-name="Daily news brief"><span class="lg"><svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="4" height="4" rx="1"/><rect x="10" y="9.5" width="4" height="4" rx="1"/><path d="M6 4.5h2.5a1.5 1.5 0 0 1 1.5 1.5v3.5"/></svg></span><span><b>Daily news brief</b><small>Personal · Active</small></span></button><button class="popt" data-kind="workflow" data-key="w3" data-name="Sync CRM contacts"><span class="lg"><svg class="ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="4" height="4" rx="1"/><rect x="10" y="9.5" width="4" height="4" rx="1"/><path d="M6 4.5h2.5a1.5 1.5 0 0 1 1.5 1.5v3.5"/></svg></span><span><b>Sync CRM contacts</b><small>Personal · Inactive</small></span></button></span>
+            </span><span class="pwrap" data-kind="sub-agent">
+              <span class="tip" data-tip=""><button class="addpill plain" aria-haspopup="true"><svg class="ico plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Add sub-agent</button></span>
+              <span class="picker" role="menu"><span class="pin"><svg class="ico" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input placeholder="Search sub-agents" aria-label="Search"></span><span class="empty-note">No other agents in this project yet.</span><span class="plabel">Sub-agents</span><button class="popt" data-kind="sub-agent" data-key="a1" data-name="Research agent"><span class="lg"><svg class="ico" viewBox="0 0 16 16" style="color:#e0742b"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg></span><span><b>Research agent</b><small>Finds and summarises sources</small></span></button><button class="popt" data-kind="sub-agent" data-key="a2" data-name="Support triage"><span class="lg"><svg class="ico" viewBox="0 0 16 16" style="color:#6a5ae0"><path d="M2.5 9.5 4 3.5h8l1.5 6v3h-11zM2.5 9.5h3l1 1.5h3l1-1.5h4"/></svg></span><span><b>Support triage</b><small>Sorts and routes new tickets</small></span></button><button class="popt" data-kind="sub-agent" data-key="a3" data-name="Content writer"><span class="lg"><svg class="ico" viewBox="0 0 16 16" style="color:#2f8d86"><path d="m3 13 .7-2.8 6.9-6.9a1.4 1.4 0 0 1 2 2l-6.9 6.9z"/></svg></span><span><b>Content writer</b><small>Drafts posts and replies</small></span></button></span>
+            </span></div>
+            </div>
+            <div class="sec wsrow" style="border-top:1px solid var(--border-color--subtle)">
+              <div><h4>Web search</h4><p class="desc" style="margin:2px 0 0">Let the model search the web when it needs up-to-date information</p></div>
+              <button class="wsel" id="websel"><span>Off</span><svg class="ico" width="14" height="14" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const X = '<svg class="ico" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  document.body.classList.remove('v-a', 'v-b', 'v-c'); document.body.classList.add(b.dataset.v);
+});
+function closeAll() { document.querySelectorAll('.pwrap.open').forEach(w => w.classList.remove('open')); }
+document.querySelectorAll('.pwrap[data-kind] .addpill').forEach(btn => btn.addEventListener('click', e => {
+  e.stopPropagation();
+  const w = btn.closest('.pwrap'), was = w.classList.contains('open');
+  closeAll();
+  if (!was) { w.classList.add('open'); const i = w.querySelector('input'); i.value = ''; filter(w, ''); setTimeout(() => i.focus(), 0); }
+}));
+document.querySelectorAll('.picker input').forEach(i => i.addEventListener('input', () => filter(i.closest('.pwrap'), i.value)));
+function filter(w, q) { q = q.trim().toLowerCase(); w.querySelectorAll('.popt').forEach(o => o.hidden = q && !o.dataset.name.toLowerCase().includes(q)); }
+document.addEventListener('click', e => { if (!e.target.closest('.picker')) closeAll(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+document.querySelectorAll('.popt').forEach(o => o.addEventListener('click', () => {
+  const w = o.closest('.pwrap'), row = w.closest('.arow');
+  const chip = document.createElement('span'); chip.className = 'got' + (o.dataset.key === 'chat' ? ' is-chat' : '');
+  chip.innerHTML = o.querySelector('.lg').innerHTML + '<span>' + o.dataset.name + '</span><button class="x" aria-label="Remove">' + X + '</button>';
+  chip.querySelector('.x').onclick = () => { const bx = chip.parentNode; chip.remove(); if (!bx.children.length) bx.remove(); o.hidden = false; };
+  if (o.dataset.kind === 'channel') { const cr = row.querySelector('.chrow'); cr.insertBefore(chip, cr.querySelector('.pwrap')); o.hidden = true; closeAll(); return; }
+  let box = row.querySelector('.gots'); if (!box) { box = document.createElement('div'); box.className = 'gots'; row.insertBefore(box, row.firstChild); }
+  box.appendChild(chip);
+  o.hidden = true; closeAll();
+}));
+document.querySelectorAll('#modelnote button').forEach(b => b.onclick = () => b.parentNode.remove());
+const ws = document.getElementById('websel'); ws.onclick = () => { const sp = ws.querySelector('span'); sp.textContent = sp.textContent === 'Off' ? 'On' : 'Off'; };
+
+const chatSug = document.getElementById('chatsug');
+const chatOpt = () => document.querySelector('.popt[data-key=chat]');
+document.getElementById('addchat').onclick = () => { chatOpt().click(); };
+chatSug.querySelector('.chip').onclick = () => { chatOpt().click(); };
+document.querySelectorAll('.popt[data-key=chat]').forEach(o => o.addEventListener('click', () => { chatSug.style.display = 'none'; }));
+new MutationObserver(() => {
+  if (!document.querySelector('.got [data-chat], .got.is-chat')) chatSug.style.display = '';
+}).observe(document.querySelector('[data-row=trig]'), { childList: true, subtree: true });
+</script>
+</body>
+</html>

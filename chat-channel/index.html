@@ -292,9 +292,31 @@
   .chic-chat { border-radius: var(--radius--xs); background: var(--color--neutral-100); box-shadow: inset 0 0 0 1px var(--border-color--subtle); color: var(--text-color); }
   .chname2 { font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
   .chdesc { margin: 2px 0 var(--spacing--sm); font-size: var(--font-size--2xs); line-height: var(--line-height--xl); color: var(--text-color--subtle); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.5em * 1); }
+  .chdesc:has(+ .chneed) { margin-bottom: var(--spacing--3xs); }
+  .chneed { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 var(--spacing--sm); font-size: var(--font-size--2xs); line-height: var(--line-height--xl); color: var(--text-color--subtler); }
+  .chneed svg { width: 12px; height: 12px; margin-top: 4.5px; flex: none; }
   .chcard .n8n-button { margin-top: auto; }
-  .chcard .n8n-button[disabled] { opacity: 1; color: var(--text-color--subtle); }
+  .chcard .n8n-button[hidden], .chstatus[hidden], .chmenu[hidden] { display: none; }
+  /* connected state, from AgentChannelListItem: no border, a green check and the status in small regular text */
+  .chstatus { position: relative; margin-top: auto; margin-left: calc(-1 * var(--spacing--3xs)); }
+  .chtrig { display: inline-flex; align-items: center; gap: var(--spacing--3xs); padding: var(--spacing--4xs) var(--spacing--3xs); border: 0; border-radius: var(--radius--2xs); background: none; color: var(--color--text--tint-1, var(--text-color--subtle)); font: inherit; font-size: var(--font-size--2xs); font-weight: var(--font-weight--regular); white-space: nowrap; cursor: pointer; }
+  .chtrig:hover { background: var(--background--hover); }
+  .chok { display: inline-flex; flex: none; color: var(--color--success, var(--color--green-600, #2f9e5f)); }
+  .chmenu { position: absolute; left: 0; bottom: calc(100% + var(--spacing--4xs)); min-width: 180px; padding: var(--spacing--4xs); border-radius: var(--radius); background: var(--background--surface); box-shadow: 0 0 0 1px var(--border-color), 0 8px 24px rgba(0,0,0,.10); z-index: 5; }
+  .chmenu button { display: flex; width: 100%; padding: 6px var(--spacing--2xs); border-radius: var(--radius--2xs); font-size: var(--font-size--xs); text-align: left; }
+  .chmenu button:hover { background: var(--background--hover); }
   .restart { position: fixed; right: 14px; bottom: 12px; font-size: var(--font-size--2xs); color: var(--text-color--subtler); text-decoration: underline; z-index: 50; }
+  /* "+" with channel icons, no label */
+  .plusicons { display: inline-flex; align-items: center; gap: 6px; height: var(--height--md); padding: 0 8px; border-radius: var(--radius--full); color: var(--text-color--subtle); }
+  .plusicons:hover { background: var(--background--hover); color: var(--text-color); }
+  .plusicons .plus { width: 14px; height: 14px; }
+  .plusicons .hints { display: inline-flex; align-items: center; line-height: 0; }
+  .hnt { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color--subtle); }
+  .hnt + .hnt { margin-left: -5px; box-shadow: inset 0 0 0 1px var(--border-color--subtle), -2px 0 0 0 var(--background--surface); }
+  .hnt img { width: 12px; height: 12px; object-fit: contain; }
+  /* hint icons: muted but still colourful: they say "you can add", not "already added". Full colour on hover. */
+  .hints .hnt > * { filter: saturate(.6); opacity: .6; transition: filter .15s ease, opacity .15s ease; }
+  .plusicons:hover .hints .hnt > * { filter: none; opacity: 1; }
 </style>
 </head>
 <body class="">
@@ -412,7 +434,7 @@
                   </span>
                 </span></span>
               </span>
-              <button class="iconbtn" aria-label="Add channel" onclick="openChannels()"><svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+              <span class="tip" data-tip="Add channel: Slack, Telegram, Discord and more"><button class="plusicons" aria-label="Add channel" onclick="openChannels()"><svg class="ico plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span class="hints"><span class="hnt"><img src="icons/slack.svg" alt=""></span><span class="hnt"><img src="icons/telegram.svg" alt=""></span><span class="hnt"><img src="icons/discord.svg" alt=""></span></span></button></span>
             </div>
             <button class="ghost-add" style="margin-top:6px"><svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Add schedule</button>
           </div>
@@ -496,41 +518,54 @@
         <div class="chname2">Chat</div>
         <div class="chdesc">Talk to this agent right from n8n, in a page of its own. No setup needed.</div>
         <button class="n8n-button n8n-button--secondary" id="chatconnect" onclick="connectChat()">Connect</button>
+        <div class="chstatus" id="chatavail" hidden>
+          <button class="chtrig" id="chattrig" type="button" onclick="toggleChatMenu(event)" data-testid="agent-channel-connected-trigger"><span class="chok"><svg class="ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></span>Available</button>
+          <div class="chmenu" id="chatmenu" hidden>
+            <button type="button" onclick="editChat()">Edit</button>
+            <button type="button" onclick="unavailChat()">Make unavailable</button>
+          </div>
+        </div>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/slack.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Slack</div>
-        <div class="chdesc">Let your team message the agent in channels and DMs, and approve actions there.</div>
+        <div class="chdesc">Let your team message the agent in channels and DMs, and approve actions.</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs permission to install apps or admin approval.</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/telegram.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Telegram</div>
         <div class="chdesc">Chat with the agent from the Telegram app, wherever you are.</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs a Telegram account to set up a bot.</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/linear.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Linear</div>
         <div class="chdesc">Assign issues to the agent, or mention it in a comment to get it started.</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs admin access to your Linear workspace.</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/discord.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Discord</div>
         <div class="chdesc">Add the agent to your Discord server for community support and updates.</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs the Manage Server permissions.</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/teams.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Microsoft Teams</div>
         <div class="chdesc">Bring the agent into Teams chats and channels across your organisation.</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs a work account and an Azure subscription.</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/webhook.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Webhook</div>
         <div class="chdesc">Call the agent from any app or script with a simple HTTP request.</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs requests in OpenAI’s Responses format.</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
     </div>
@@ -581,7 +616,7 @@
   function render(edited) {
     if (edited && st.published) st.dirty = true;
     var instr = hasInstr();
-    var cb = $('chatconnect'); cb.textContent = st.added ? 'Connected' : 'Connect'; cb.disabled = st.added;
+    $('chatconnect').hidden = st.added; $('chatavail').hidden = !st.added; $('chatmenu').hidden = true;
     body.classList.toggle('added', st.added);
     body.classList.toggle('hasinstr', hasInstr());
     body.classList.toggle('published', st.added && st.published);   // Chat is live
@@ -599,6 +634,11 @@
     $('chatwrap').classList.add('pinned');
     setTimeout(function () { $('chatwrap').classList.remove('pinned'); }, 2600);
   }
+  /* connected channel, as in the product: a check and the status, and a menu behind it */
+  function toggleChatMenu(e) { e.stopPropagation(); $('chatmenu').hidden = !$('chatmenu').hidden; }
+  function editChat() { $('chatmenu').hidden = true; closeChannels(); openModal(); }
+  function unavailChat() { $('chatmenu').hidden = true; makeUnavailable(); }
+  document.addEventListener('click', function () { var m = $('chatmenu'); if (m) m.hidden = true; });
   function openChannels() { $('chmodal').classList.add('on'); }
   function closeChannels() { $('chmodal').classList.remove('on'); }
   function connectChat() { if (!st.added) { closeChannels(); addChat(); } }
