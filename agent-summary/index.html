@@ -615,6 +615,12 @@
   .entry .ei { display: flex; align-items: center; justify-content: center; width: 14px; color: var(--color--text--tint-1, var(--text-color--subtle)); }
   .entry .et { flex: 1; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--lg); }
   .entry .ei:empty { display: none; }
+  /* entry point in the top bar: the same pill as Finish setup */
+  .tentry { display: none; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; margin-right: 4px; border-radius: var(--radius--full); background: #efe9ff; color: #5427b4; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); white-space: nowrap; }
+  .tentry:hover { background: #e6dcff; }
+  .tentry svg { width: 14px; height: 14px; color: #7c4fe0; }
+  body.entry-top .tentry { display: inline-flex; }
+  body.entry-top .entry { display: none; }
   .pulse { animation: cardpulse 1.4s ease-out both; }
   @keyframes cardpulse { 0% { box-shadow: 0 0 0 0 rgba(22,22,22,.55); } 30% { box-shadow: 0 0 0 4px rgba(22,22,22,.25); } 100% { box-shadow: 0 0 0 4px rgba(22,22,22,0); } }
 
@@ -667,6 +673,8 @@
 <div class="pbar">
   <span class="lbl">Agent state</span>
   <span class="seg" id="seg"><button class="on" data-s="good">All good</button><button data-s="attn">Needs attention</button></span>
+  <span class="lbl">Entry point</span>
+  <span class="seg" id="seg3"><button class="on" data-e="tab">In Build tab</button><button data-e="top">In top bar</button></span>
   <span class="grow"></span>
   <button class="play" id="reset"><svg viewBox="0 0 12 12" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"><path d="M10 6a4 4 0 1 1-1.2-2.85M10 1.8v2.2H7.8"/></svg>Restart</button>
 </div>
@@ -695,7 +703,7 @@
       <div class="grow"></div>
       
       <span class="status"><i></i>Published</span>
-      <button class="iconbtn" aria-label="Help"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.3-.8.6-.8 1.2M8 11.3v.01"/></svg></button>
+      <button class="tentry" id="topentry"></button><button class="iconbtn" aria-label="Help"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.5 1.7c-.5.3-.8.6-.8 1.2M8 11.3v.01"/></svg></button>
       <div class="split">
         <button class="n8n-button n8n-button--secondary pubbtn" id="publish">Publish</button>
         <button class="n8n-button n8n-button--secondary split-more" aria-label="Versions"><svg class="ico" width="14" height="14" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
@@ -815,12 +823,16 @@
   }
 
   /* ---------- entry point, top of the Build tab ---------- */
+  var ALERT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
   function renderEntry() {
     var n = open().length;
+    $('#topentry').innerHTML = n ? ALERT + n + (n === 1 ? ' thing needs' : ' things need') + ' attention' : AIO14 + 'Summarise';
     if (n) { $('#ei').innerHTML = '<i class="sdot bad"></i>'; $('#et').textContent = n + (n === 1 ? ' thing needs' : ' things need') + ' your attention'; $('#eb').textContent = 'View'; }
     else { $('#ei').innerHTML = ''; $('#et').textContent = 'What can this agent do?'; $('#eb').innerHTML = AIO + 'Summarise'; }
   }
-  $('#eb').onclick = function () { openAssistant(); if (open().length) showAttention(); else runSummary(); };
+  function entryClick() { openAssistant(); if (open().length) showAttention(); else runSummary(); }
+  $('#eb').onclick = entryClick;
+  $('#topentry').onclick = entryClick;
   function openAssistant() { document.body.classList.remove('noassist'); }
   $('#closeassist').onclick = function () { document.body.classList.add('noassist'); };
 
@@ -1028,6 +1040,9 @@
   /* ---------- prototype bar ---------- */
   $$('#seg button').forEach(function (b) {
     b.onclick = function () { $$('#seg button').forEach(function (x) { x.classList.toggle('on', x === b); }); reset(b.dataset.s); };
+  });
+  $$('#seg3 button').forEach(function (b) {
+    b.onclick = function () { $$('#seg3 button').forEach(function (x) { x.classList.toggle('on', x === b); }); document.body.classList.toggle('entry-top', b.dataset.e === 'top'); };
   });
   $('#reset').onclick = function () { reset($('#seg .on').dataset.s); };
 

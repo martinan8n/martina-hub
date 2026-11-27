@@ -516,56 +516,56 @@
       <div class="chcard">
         <span class="chic chic-chat"><svg class="bi" width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8.5.5a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H.09l1.219-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 7-7zM7.5 2A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.35 3.8l.235.12.911.454-.705.736L3.609 14H8.5A5.5 5.5 0 0 0 14 8.5v-1A5.5 5.5 0 0 0 8.5 2z"/></svg></span>
         <div class="chname2">Chat</div>
-        <div class="chdesc">Talk to this agent right from n8n, in a page of its own. No setup needed.</div>
+        <div class="chdesc">Talk to this agent right from n8n, in a page of its own. No setup needed</div>
         <button class="n8n-button n8n-button--secondary" id="chatconnect" onclick="connectChat()">Connect</button>
         <div class="chstatus" id="chatavail" hidden>
-          <button class="chtrig" id="chattrig" type="button" onclick="toggleChatMenu(event)" data-testid="agent-channel-connected-trigger"><span class="chok"><svg class="ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></span>Available</button>
+          <button class="chtrig" id="chattrig" type="button" onclick="toggleChatMenu(event)" data-testid="agent-channel-connected-trigger"><span class="chok"><svg class="ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></span>Connected</button>
           <div class="chmenu" id="chatmenu" hidden>
             <button type="button" onclick="editChat()">Edit</button>
-            <button type="button" onclick="unavailChat()">Make unavailable</button>
+            <button type="button" onclick="unavailChat()">Disconnect</button>
           </div>
         </div>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/slack.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Slack</div>
-        <div class="chdesc">Let your team message the agent in channels and DMs, and approve actions.</div>
-        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs permission to install apps or admin approval.</span></div>
+        <div class="chdesc">Let your team message the agent in channels and DMs, and approve actions</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs permission to install apps or admin approval</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/telegram.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Telegram</div>
-        <div class="chdesc">Chat with the agent from the Telegram app, wherever you are.</div>
-        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs a Telegram account to set up a bot.</span></div>
+        <div class="chdesc">Chat with the agent from the Telegram app, wherever you are</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs a Telegram account to set up a bot</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/linear.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Linear</div>
-        <div class="chdesc">Assign issues to the agent, or mention it in a comment to get it started.</div>
-        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs admin access to your Linear workspace.</span></div>
+        <div class="chdesc">Assign issues to the agent, or mention it in a comment to get it started</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs admin access to your Linear workspace</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/discord.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Discord</div>
-        <div class="chdesc">Add the agent to your Discord server for community support and updates.</div>
-        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs the Manage Server permissions.</span></div>
+        <div class="chdesc">Add the agent to your Discord server for community support and updates</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs the Manage Server permissions</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/teams.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Microsoft Teams</div>
-        <div class="chdesc">Bring the agent into Teams chats and channels across your organisation.</div>
-        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs a work account and an Azure subscription.</span></div>
+        <div class="chdesc">Bring the agent into Teams chats and channels across your organisation</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs a work account and an Azure subscription</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
       <div class="chcard">
         <span class="chic"><img src="icons/webhook.svg" alt="" width="28" height="28"></span>
         <div class="chname2">Webhook</div>
-        <div class="chdesc">Call the agent from any app or script with a simple HTTP request.</div>
-        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs requests in OpenAI’s Responses format.</span></div>
+        <div class="chdesc">Call the agent from any app or script with a simple HTTP request</div>
+        <div class="chneed"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><span>Needs requests in OpenAI’s Responses format</span></div>
         <button class="n8n-button n8n-button--secondary" onclick="this.blur()">Connect</button>
       </div>
     </div>
