@@ -621,13 +621,15 @@
   .tentry svg { width: 14px; height: 14px; color: #7c4fe0; }
   body.entry-top .tentry { display: inline-flex; }
   body.entry-top .entry { display: none; }
+  /* third option: no banner and no top-bar pill, the assistant offers it in the chat */
+  body.entry-chat .entry, body.entry-chat .tentry { display: none; }
   .pulse { animation: cardpulse 1.4s ease-out both; }
   @keyframes cardpulse { 0% { box-shadow: 0 0 0 0 rgba(22,22,22,.55); } 30% { box-shadow: 0 0 0 4px rgba(22,22,22,.25); } 100% { box-shadow: 0 0 0 4px rgba(22,22,22,0); } }
 
   /* the structured card, shared by the summary and by needs attention */
   .sc { border: var(--border); border-radius: var(--radius--lg); background: var(--background--surface); overflow: hidden; animation: rise .22s ease both; }
   .sc-h { padding: var(--spacing--xs) var(--spacing--xs) var(--spacing--3xs); }
-  .sc-t { margin: 0; font-size: var(--font-size--md); font-weight: var(--font-weight--medium); line-height: var(--line-height--lg); }
+  .sc-t { margin: 0; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--xl); }
   .sc-g { padding: var(--spacing--3xs) var(--spacing--xs) 0; font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); }
   .sc-row { display: grid; grid-template-columns: 124px 1fr; gap: var(--spacing--xs); padding: var(--spacing--2xs) var(--spacing--xs); border-top: 1px solid var(--border-color--subtle); }
   .sc-h + .sc-row, .sc-g + .sc-row { border-top: 0; }
@@ -645,7 +647,7 @@
   .a-ic .sdot.run { background: var(--background--surface); }
   .a-row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: var(--spacing--xs); padding: var(--spacing--2xs) var(--spacing--xs); border-top: 1px solid var(--border-color--subtle); }
   .sc-g + .a-row { border-top: 0; }
-  .a-x b { display: block; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); line-height: var(--line-height--xl); }
+  .a-x b { display: block; font-size: var(--font-size--sm); font-weight: var(--font-weight--regular); line-height: var(--line-height--xl); }
   .a-x span { display: block; font-size: var(--font-size--2xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); }
   .a-row.done .a-x b { color: var(--text-color--subtle); font-weight: var(--font-weight--regular); }
   .a-row .okt { font-size: var(--font-size--xs); color: var(--text-color--subtle); }
@@ -674,7 +676,7 @@
   <span class="lbl">Agent state</span>
   <span class="seg" id="seg"><button class="on" data-s="good">All good</button><button data-s="attn">Needs attention</button></span>
   <span class="lbl">Entry point</span>
-  <span class="seg" id="seg3"><button class="on" data-e="tab">In Build tab</button><button data-e="top">In top bar</button></span>
+  <span class="seg" id="seg3"><button class="on" data-e="tab">In Build tab</button><button data-e="top">In top bar</button><button data-e="chat">In chat</button></span>
   <span class="grow"></span>
   <button class="play" id="reset"><svg viewBox="0 0 12 12" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"><path d="M10 6a4 4 0 1 1-1.2-2.85M10 1.8v2.2H7.8"/></svg>Restart</button>
 </div>
@@ -811,7 +813,7 @@
       skip: {}, rows: null, issues: kind === 'attn' ? ISSUES.map(function (i) { var o = {}; for (var k in i) o[k] = i[k]; o.status = 'open'; return o; }) : [] };
     stream.innerHTML = '';
     document.body.classList.remove('noassist', 'is-pub');
-    paintConfig(); renderEntry();
+    paintConfig(); renderEntry(); offerInChat();
   }
   function open() { return S.issues.filter(function (i) { return i.status !== 'done'; }); }
   function paintConfig() {
@@ -829,6 +831,19 @@
     $('#topentry').innerHTML = n ? ALERT + n + (n === 1 ? ' thing needs' : ' things need') + ' attention' : AIO14 + 'Summarise';
     if (n) { $('#ei').innerHTML = '<i class="sdot bad"></i>'; $('#et').textContent = n + (n === 1 ? ' thing needs' : ' things need') + ' your attention'; $('#eb').textContent = 'View'; }
     else { $('#ei').innerHTML = ''; $('#et').textContent = 'What can this agent do?'; $('#eb').innerHTML = AIO + 'Summarise'; }
+  }
+  /* entry in the chat: the assistant writes first, with one button, and the config stays untouched */
+  function offerInChat() {
+    if (!document.body.classList.contains('entry-chat')) return;
+    var n = open().length;
+    wait(900).then(function () {
+      say(n
+        ? 'I found ' + n + (n === 1 ? ' thing' : ' things') + ' on Support digest that ' + (n === 1 ? 'needs' : 'need') + ' your attention. Want me to go through ' + (n === 1 ? 'it' : 'them') + '?'
+        : 'Want a quick overview of Support digest? I can tell you what it does and what is left to set up.');
+      var b = el('<button class="n8n-button n8n-button--secondary n8n-button--small" style="align-self:flex-start">' + (n ? 'Show what needs attention' : 'Summarise agent') + '</button>');
+      b.onclick = function () { b.remove(); if (n) showAttention(); else runSummary(); };
+      add(b);
+    }).catch(noop);
   }
   function entryClick() { openAssistant(); if (open().length) showAttention(); else runSummary(); }
   $('#eb').onclick = entryClick;
@@ -1042,7 +1057,7 @@
     b.onclick = function () { $$('#seg button').forEach(function (x) { x.classList.toggle('on', x === b); }); reset(b.dataset.s); };
   });
   $$('#seg3 button').forEach(function (b) {
-    b.onclick = function () { $$('#seg3 button').forEach(function (x) { x.classList.toggle('on', x === b); }); document.body.classList.toggle('entry-top', b.dataset.e === 'top'); };
+    b.onclick = function () { $$('#seg3 button').forEach(function (x) { x.classList.toggle('on', x === b); }); document.body.classList.toggle('entry-top', b.dataset.e === 'top'); document.body.classList.toggle('entry-chat', b.dataset.e === 'chat'); reset($('#seg .on').dataset.s); };
   });
   $('#reset').onclick = function () { reset($('#seg .on').dataset.s); };
 
