@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly budget modal</title>
+<link rel="stylesheet" href="styles/n8n-tokens.css?v=1">
+<style>
+  /* Same components and values as human-review/v2.html (N8nDialog, N8nSettingsRow, N8nSwitch, N8nSelect, N8nInput, N8nButton),
+     laid out with the pattern from Bob's Guardrail modal: header divider, a container card for the main choice
+     (header row + tinted body), full-width dividers between sections, footer divider. */
+  @font-face { font-family: Geist; font-style: normal; font-weight: 100 900; font-display: swap; src: url('styles/fonts/Geist-Variable.woff2') format('woff2'); }
+  :root { --font-family: Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; --switch-bg: var(--color--neutral-400); }
+  html, body { margin: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: var(--font-family); background: var(--color--neutral-100); color: var(--text-color); font-size: var(--font-size--sm); }
+  .page { max-width: 1600px; margin: 0 auto; padding: 32px 32px 96px; }
+  h1 { font-size: var(--font-size--2xl); font-weight: var(--font-weight--medium); margin: 0 0 6px; }
+  .lede { font-size: var(--font-size--sm); line-height: var(--line-height--xl); color: var(--text-color--subtle); max-width: 760px; margin: 0 0 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 40px; align-items: start; }
+  .frame-label { font-size: var(--font-size--2xs); color: var(--text-color--subtler); margin: 0 0 8px; }
+  .shot { background: #9a9a9a; border-radius: 4px; padding: 28px 34px; display: flex; justify-content: center; }
+
+  /* N8nDialog */
+  .dialog { width: 100%; max-width: 480px; border-radius: var(--radius--lg); background: var(--background--surface); outline: 1px solid var(--border-color); box-shadow: 0 8px 8px rgba(0,0,0,.1), 0 32px 32px rgba(0,0,0,.1); display: flex; flex-direction: column; }
+  .d-head { display: flex; align-items: center; padding: var(--spacing--sm) var(--spacing--md); border-bottom: 1px solid var(--border-color--subtle); }
+  .d-title { margin: 0; font-size: var(--font-size--lg); line-height: var(--line-height--xl); font-weight: var(--font-weight--medium); color: var(--color--neutral-900); }
+  .d-close { margin-left: auto; width: var(--spacing--lg); height: var(--spacing--lg); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius--xs); color: var(--text-color--subtle); }
+  .sec { padding: var(--spacing--md); display: flex; flex-direction: column; gap: var(--spacing--sm); }
+  .sec + .sec { border-top: 1px solid var(--border-color--subtle); }   /* full-width dividers between sections */
+  .d-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing--2xs); padding: var(--spacing--sm) var(--spacing--md); border-top: 1px solid var(--border-color--subtle); }
+
+  /* field label / caption (14 medium, 12 regular) */
+  .lbl { font-size: var(--font-size--sm); line-height: var(--line-height--md); font-weight: var(--font-weight--medium); color: var(--text-color); }
+  .req { color: var(--color--danger, #e5484d); }
+  .cap { font-size: var(--font-size--2xs); line-height: var(--line-height--xl); color: var(--text-color--subtler); }
+  .field { display: flex; flex-direction: column; gap: var(--spacing--2xs); }
+
+  /* N8nInput medium 32px with prefix and suffix text */
+  .inp-row { display: flex; align-items: center; gap: var(--spacing--xs); }
+  .inp { flex: 1; display: flex; align-items: center; gap: var(--spacing--2xs); height: var(--height--md); padding: 0 var(--spacing--xs); border-radius: var(--radius--xs); box-shadow: 0 0 0 1px var(--border-color); background: var(--background--surface); font-size: var(--font-size--sm); }
+  .inp .pre { color: var(--text-color--subtler); }
+  .suffix { font-size: var(--font-size--sm); color: var(--text-color--subtle); white-space: nowrap; }
+
+  /* settings row with switch (like "Run on all tools") */
+  .row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); }
+  .row .txt { display: flex; flex-direction: column; gap: var(--spacing--5xs); }
+  .sw { position: relative; width: 32px; height: 16px; border-radius: 8px; background: var(--switch-bg); flex: none; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 6px; background: #fff; }
+  .sw.on { background: var(--background--brand); }
+  .sw.on::after { left: 18px; }
+
+  /* N8nSlider, size large (default), values copied from Slider.vue */
+  .ns { display: flex; flex-direction: column; gap: var(--spacing--4xs); }
+  .ns-head { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing--2xs); font-size: var(--font-size--xs); font-weight: var(--font-weight--bold); }
+  .ns-head .l { color: var(--text-color--subtle); }
+  .ns-head .v { margin-inline-start: auto; color: var(--color--neutral-900); font-variant-numeric: tabular-nums; }
+  .ns-track { position: relative; height: var(--height--lg); border-radius: var(--radius--2xs); border: 1px solid var(--border-color); background: var(--background--subtle); overflow: hidden; cursor: pointer; touch-action: none; }
+  .ns-control { position: absolute; inset: 0; container-type: size; border-radius: inherit; overflow: hidden; }
+  .ns-fill { position: relative; min-width: 100cqh; height: 100%; background: color-mix(in oklch, var(--background--subtle), black 8%); border-top-right-radius: var(--radius--3xs); border-bottom-right-radius: var(--radius--3xs); z-index: 2; }
+  .ns-fill::after { content: ""; position: absolute; inset-inline-end: 1px; inset-block: 1px; aspect-ratio: 1; border-radius: var(--radius--3xs); background: var(--background--surface); box-shadow: var(--shadow--xs); outline: 1px solid transparent; transition: outline-color .15s ease-out; }
+  .ns-fill::before { content: "\22EE"; position: absolute; z-index: 3; inset-inline-end: 1px; inset-block: 1px; aspect-ratio: 1; display: grid; place-items: center; font-size: var(--font-size--md); font-weight: var(--font-weight--bold); color: var(--text-color--disabled); }
+  .ns-marks { position: absolute; inset: 0 5%; z-index: 1; opacity: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); place-items: center; transition: opacity .15s ease-out; }
+  .ns-marks i { width: var(--spacing--4xs); height: var(--spacing--4xs); border-radius: 50%; background: var(--border-color); }
+  .ns-track:hover .ns-marks { opacity: 1; }
+  .ns-track:hover .ns-fill::after { outline-color: var(--border-color); }
+
+  /* container card: header row + tinted body (Bob's "Guardrail type" block) */
+  .box { border: 1px solid var(--border-color--subtle); border-radius: var(--radius--sm); overflow: hidden; }
+  .box-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); padding: var(--spacing--xs) var(--spacing--sm); min-height: 56px; }
+  .box-body { background: var(--background--subtle, var(--color--neutral-50)); border-top: 1px solid var(--border-color--subtle); padding: var(--spacing--sm); display: flex; flex-direction: column; gap: var(--spacing--2xs); }
+
+  /* N8nSelect medium */
+  .sel { display: inline-flex; align-items: center; gap: var(--spacing--2xs); height: var(--height--md); padding: 0 var(--spacing--xs); border-radius: var(--radius--xs); background: var(--background--surface); box-shadow: 0 0 0 1px var(--border-color); font-size: var(--font-size--sm); color: var(--text-color); }
+  .sel.full { width: 100%; }
+  .sel .t { flex: 1; white-space: nowrap; }
+  .sel.ph .t { color: var(--text-color--subtler); }
+  .sel svg { color: var(--icon-color); flex: none; }
+
+  /* N8nButton medium */
+  .btn { height: var(--height--md); padding: 0 var(--spacing--xs); border-radius: var(--radius--full); font: inherit; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); border: 1px solid var(--color--neutral-300); background: var(--background--surface); color: var(--text-color); display: inline-flex; align-items: center; gap: var(--spacing--3xs); }
+  .btn.primary { background: #1f1f1f; border-color: #1f1f1f; color: #fff; }
+
+  .notes { margin-top: 40px; max-width: 900px; border: 1px dashed var(--color--neutral-400); border-radius: 12px; padding: 18px 22px; background: #fff; }
+  .notes h3 { margin: 0 0 8px; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+  .notes li { font-size: var(--font-size--sm); line-height: var(--line-height--xl); color: var(--text-color--subtle); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Monthly budget modal</h1>
+  <p class="lede">Budget alert off, cloud with email, cloud with a workflow, and self-hosted.</p>
+
+  <div class="grid">
+<div><div class="frame-label">1. Alert off (default)</div><div class="shot"><div class="dialog">
+<div class="d-head"><h4 class="d-title">Edit monthly budget</h4><span class="d-close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+<div class="sec"><div class="field"><span class="lbl">Monthly budget <span class="req">*</span></span>
+<div class="inp-row"><div class="inp"><span class="pre">$</span><span>10</span></div><span class="suffix">per month</span></div>
+<span class="cap">The agent stops when this budget is reached.</span></div></div><div class="sec"><div class="row"><div class="txt"><span class="lbl">Budget alert</span><span class="cap">Get notified before the budget runs out.</span></div><span class="sw"></span></div></div>
+<div class="d-foot"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div></div></div><div><div class="frame-label">2. Cloud: alert on, send by email</div><div class="shot"><div class="dialog">
+<div class="d-head"><h4 class="d-title">Edit monthly budget</h4><span class="d-close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+<div class="sec"><div class="field"><span class="lbl">Monthly budget <span class="req">*</span></span>
+<div class="inp-row"><div class="inp"><span class="pre">$</span><span>10</span></div><span class="suffix">per month</span></div>
+<span class="cap">The agent stops when this budget is reached.</span></div></div><div class="sec"><div class="row"><div class="txt"><span class="lbl">Budget alert</span><span class="cap">Get notified before the budget runs out.</span></div><span class="sw on"></span></div><div class="ns" data-ns><div class="ns-head"><span class="l">Alert at</span><span class="v">80% of budget ($8)</span></div><div class="ns-track"><div class="ns-control" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="ns-fill" style="width:80%"></div><div class="ns-marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="box"><div class="box-head"><span class="lbl">Send alert to <span class="req">*</span></span><span class="sel" style="min-width:160px"><span class="t">Email</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="box-body"><span class="cap" style="color:var(--text-color--subtle)">We email you when spending reaches 80% of the budget. This only notifies you. The agent keeps running.</span></div></div></div>
+<div class="d-foot"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div></div></div><div><div class="frame-label">3. Cloud: alert on, send to a workflow</div><div class="shot"><div class="dialog">
+<div class="d-head"><h4 class="d-title">Edit monthly budget</h4><span class="d-close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+<div class="sec"><div class="field"><span class="lbl">Monthly budget <span class="req">*</span></span>
+<div class="inp-row"><div class="inp"><span class="pre">$</span><span>10</span></div><span class="suffix">per month</span></div>
+<span class="cap">The agent stops when this budget is reached.</span></div></div><div class="sec"><div class="row"><div class="txt"><span class="lbl">Budget alert</span><span class="cap">Get notified before the budget runs out.</span></div><span class="sw on"></span></div><div class="ns" data-ns><div class="ns-head"><span class="l">Alert at</span><span class="v">80% of budget ($8)</span></div><div class="ns-track"><div class="ns-control" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="ns-fill" style="width:80%"></div><div class="ns-marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="box"><div class="box-head"><span class="lbl">Send alert to <span class="req">*</span></span><span class="sel" style="min-width:160px"><span class="t">Workflow</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="box-body"><span class="lbl">Workflow <span class="req">*</span></span><span class="sel full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h4a2 2 0 0 1 2 2v6"/></svg><span class="t">Budget alert to Slack</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="cap">This only notifies you. The agent keeps running.</span></div></div></div>
+<div class="d-foot"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div></div></div><div><div class="frame-label">4. Self-hosted: workflow only, no select</div><div class="shot"><div class="dialog">
+<div class="d-head"><h4 class="d-title">Edit monthly budget</h4><span class="d-close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+<div class="sec"><div class="field"><span class="lbl">Monthly budget <span class="req">*</span></span>
+<div class="inp-row"><div class="inp"><span class="pre">$</span><span>10</span></div><span class="suffix">per month</span></div>
+<span class="cap">The agent stops when this budget is reached.</span></div></div><div class="sec"><div class="row"><div class="txt"><span class="lbl">Budget alert</span><span class="cap">Get notified before the budget runs out.</span></div><span class="sw on"></span></div><div class="ns" data-ns><div class="ns-head"><span class="l">Alert at</span><span class="v">80% of budget ($8)</span></div><div class="ns-track"><div class="ns-control" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="ns-fill" style="width:80%"></div><div class="ns-marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="box"><div class="box-head"><span class="lbl">Send alert to <span class="req">*</span></span><span class="sel ph" style="min-width:200px"><span class="t">Choose workflow</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="box-body"><span class="cap">The workflow receives the agent, the budget and what it has spent so far. This only notifies you. The agent keeps running.</span></div></div></div>
+<div class="d-foot"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div></div></div>
+  </div>
+
+</div>
+<script>
+document.querySelectorAll('[data-ns]').forEach(function (w) {
+  var t = w.querySelector('.ns-track'), f = w.querySelector('.ns-fill'), v = w.querySelector('.v'), c = w.querySelector('.ns-control');
+  function set(p) { p = Math.max(0, Math.min(100, Math.round(p))); f.style.width = p + '%'; v.textContent = p + '% of budget ($' + (p / 10).toFixed(p % 10 ? 1 : 0) + ')'; c.setAttribute('aria-valuenow', p); }
+  function at(e) { var b = t.getBoundingClientRect(); set((e.clientX - b.left) / b.width * 100); }
+  t.addEventListener('pointerdown', function (e) { t.setPointerCapture(e.pointerId); at(e); });
+  t.addEventListener('pointermove', function (e) { if (t.hasPointerCapture(e.pointerId)) at(e); });
+  c.addEventListener('keydown', function (e) { var n = +c.getAttribute('aria-valuenow'); if (e.key === 'ArrowRight') set(n + 1); if (e.key === 'ArrowLeft') set(n - 1); });
+});
+</script>
+</body>
+</html>
