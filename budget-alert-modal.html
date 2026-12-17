@@ -52,9 +52,9 @@
 
   /* N8nSlider, size large (default), values copied from Slider.vue */
   .ns { display: flex; flex-direction: column; gap: var(--spacing--4xs); }
-  .ns-head { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing--2xs); font-size: var(--font-size--xs); font-weight: var(--font-weight--bold); }
-  .ns-head .l { color: var(--text-color--subtle); }
-  .ns-head .v { margin-inline-start: auto; color: var(--color--neutral-900); font-variant-numeric: tabular-nums; }
+  .ns-head { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing--2xs); font-size: var(--font-size--sm); line-height: var(--line-height--md); }
+  .ns-head .l { font-weight: var(--font-weight--medium); color: var(--text-color); }   /* same as the other field labels (14 medium) */
+  .ns-head .v { margin-inline-start: auto; font-weight: var(--font-weight--regular); color: var(--text-color); font-variant-numeric: tabular-nums; }
   .ns-track { position: relative; height: var(--height--lg); border-radius: var(--radius--2xs); border: 1px solid var(--border-color); background: var(--background--subtle); overflow: hidden; cursor: pointer; touch-action: none; }
   .ns-control { position: absolute; inset: 0; container-type: size; border-radius: inherit; overflow: hidden; }
   .ns-fill { position: relative; min-width: 100cqh; height: 100%; background: color-mix(in oklch, var(--background--subtle), black 8%); border-top-right-radius: var(--radius--3xs); border-bottom-right-radius: var(--radius--3xs); z-index: 2; }
