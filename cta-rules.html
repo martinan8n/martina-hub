@@ -663,9 +663,9 @@ function buildEX() { return {
 
 'i-secrets': { t: 'Settings › External secrets',
   a: page(ssidebar('External secrets'), settingsMain({ title: 'External secrets', sub: 'Use secrets from your vault in credentials.', act: B('Add secrets vault', 'brand', { icon: 'plus' }), body: vaultCards(false) })),
-  ac: 'A plus on this create button, none on Create workflow. Icon-only buttons have no tooltip.',
+  ac: 'The header button has a plus icon, while Create workflow on other pages has none. Each vault row has three icon-only buttons: open the docs, sync, and more actions.',
   b: page(ssidebar('External secrets'), settingsMain({ title: 'External secrets', sub: 'Use secrets from your vault in credentials.', act: B('Create secrets vault', 'brand'), body: vaultCards(true) })),
-  bc: 'No plus. Docs keeps its external-link icon. Every icon-only button has a tooltip.' },
+  bc: 'Three changes. The header button drops the plus, like every other create button. The docs button gets a label, Docs, and keeps the external-link icon because it opens a page outside n8n. The buttons that stay icon-only show a tooltip on hover, here More actions. The label also changes from Add to Create, following rule 6.' },
 
 'v-plus': { t: 'Sidebar + menu',
   a: page(sidebar('Overview', { plusOn: true, extra: menu(['New workflow', 'New agent', 'New credential', 'New folder', 'New variable', 'New data table', 'New project'], 'left:110px;top:40px;min-width:180px') }), overview({ body: wfList })),
