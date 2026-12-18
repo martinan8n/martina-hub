@@ -403,7 +403,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
       <hr>
       <p>To answer it: a PostHog A/B test on one create button.</p>
     </div>
-    <div class="exs" data-exs="i-secrets"></div>
+    <div class="exs" data-exs="i-menu i-secrets"></div>
   </div>
 </section>
 
@@ -622,10 +622,13 @@ function buildEX() { return {
   bc: 'Uninstall stays in the menu, after a divider. With packages installed, Install is the page\'s pink button.' },
 'wf-create': { t: 'Overview › Workflows, create menu open',
   a: page(sidebar(), overview({ open: true, menu: menu(['Create agent', 'Create credential', 'Create variable', 'Create folder', 'Create data table'], 'right:0;top:40px;min-width:190px'), body: wfList })),
-  ac: 'Create folder lives in the Create menu; only 3% of visitors use it. Items are text only.',
+  ac: 'Create folder lives in the Create menu; only 3% of visitors use it.',
+  same: 'No change to where Create folder lives. It stays in the menu. Icons for this menu are proposed under rule 5.' },
+'i-menu': { t: 'Overview › Workflows, create menu open',
+  a: page(sidebar(), overview({ open: true, menu: menu(['Create agent', 'Create credential', 'Create variable', 'Create folder', 'Create data table'], 'right:0;top:40px;min-width:190px'), body: wfList })),
+  ac: 'Menu items are text only.',
   b: page(sidebar(), overview({ open: true, menu: menu([{ t: 'Create agent', i: 'bot' }, { t: 'Create credential', i: 'keyround' }, { t: 'Create variable', i: 'variable' }, { t: 'Create data table', i: 'table' }, '-', { t: 'Create folder', i: 'folder' }], 'right:0;top:40px;min-width:200px'), body: wfList })),
-  bc: 'Create folder stays in the menu. Each item gets the icon of what it creates, like the DS ActionDropdown with icons; folder sits after a divider because it organises rather than creates a resource.' },
-
+  bc: 'Each item shows the icon of what it creates, like the DS ActionDropdown with icons. Folder sits last, after a divider, because it organises rather than creates. The sidebar + menu uses the same icons (rule 6).' },
 'm-folder': { t: 'Delete folder',
   a: page(sidebar(), overview({ body: wfList }), dlg('Delete \'Q4 reports\'', 'This folder contains 4 workflows. What should happen to them?', B('Delete', 'solid'))),
   ac: 'Only a dark Delete button, no Cancel.',
