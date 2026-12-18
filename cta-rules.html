@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTA rules</title>
+<link rel="stylesheet" href="styles/ds-tokens.css?v=1">
+<style>
+@font-face { font-family: Geist; font-style: normal; font-weight: 100 900; font-display: swap; src: url('styles/fonts/Geist-Variable.woff2') format('woff2'); }
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; font-family: var(--font-family); font-weight: var(--font-weight--regular); font-size: var(--font-size--sm); line-height: var(--line-height--lg); color: var(--text-color); background: var(--color--neutral-50); -webkit-font-smoothing: antialiased; }
+p { margin: 0; }
+svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.i.s14 { width: 14px; height: 14px; }
+svg.i.s40 { width: 40px; height: 40px; stroke-width: 1.5; }
+
+/* ---------- page chrome ---------- */
+.top { position: sticky; top: 0; z-index: 20; background: var(--background--surface); border-bottom: var(--border); }
+.top-in { max-width: 1480px; margin: 0 auto; padding: 0 var(--spacing--xl); display: flex; align-items: center; gap: var(--spacing--lg); }
+.tabs { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs a { display: block; padding: 0 var(--spacing--sm); height: 48px; line-height: 48px; color: var(--text-color--subtle); text-decoration: none; font-weight: var(--font-weight--medium); font-size: var(--font-size--sm); white-space: nowrap; border-bottom: 2px solid transparent; }
+.tabs a:hover { color: var(--text-color); }
+.tabs a.on { color: var(--color--primary); border-bottom-color: var(--color--primary); }
+.wrap { max-width: 1480px; margin: 0 auto; padding: var(--spacing--2xl) var(--spacing--xl) var(--spacing--4xl); }
+.page-h { display: flex; flex-direction: column; gap: var(--spacing--2xs); max-width: 60rem; margin-bottom: var(--spacing--2xl); }
+.page-h h1 { margin: 0; font-size: var(--font-size--2xl); font-weight: var(--font-weight--medium); letter-spacing: -0.01em; line-height: var(--line-height--md); }
+.page-h p { color: var(--text-color--subtle); font-size: var(--font-size--md); }
+
+section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl); border-top: var(--border); }
+.rule-h { display: flex; align-items: baseline; gap: var(--spacing--xs); margin-bottom: var(--spacing--2xs); flex-wrap: wrap; }
+.rule-h h2 { margin: 0; font-size: var(--font-size--xl); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
+.rule-n { color: var(--text-color--subtler); font-size: var(--font-size--xl); font-weight: var(--font-weight--regular); }
+.rule-lead { color: var(--text-color--subtle); font-size: var(--font-size--md); max-width: 60rem; margin-bottom: var(--spacing--lg); }
+
+.grid3 { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing--lg); align-items: start; }
+.col-h { display: flex; align-items: center; gap: var(--spacing--2xs); font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); margin-bottom: var(--spacing--xs); height: 24px; }
+.stack { display: flex; flex-direction: column; gap: var(--spacing--md); }
+.cap { font-size: var(--font-size--2xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); }
+.cap + .shot, .shot + .cap { margin-top: 0; }
+.shotwrap { display: flex; flex-direction: column; gap: var(--spacing--2xs); }
+
+/* evidence panel */
+.ev { background: var(--background--surface); border: var(--border); border-radius: var(--radius--sm); padding: var(--spacing--md); display: flex; flex-direction: column; gap: var(--spacing--sm); position: sticky; top: 64px; }
+.ev h3 { margin: 0; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+.ev p { font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); }
+.ev .big { font-size: var(--font-size--2xl); font-weight: var(--font-weight--regular); color: var(--text-color); line-height: 1.1; letter-spacing: -0.01em; }
+.ev .big small { font-size: var(--font-size--xs); color: var(--text-color--subtle); letter-spacing: 0; margin-left: 4px; }
+.ev hr { border: 0; border-top: var(--border); margin: 0; }
+.ev ul { margin: 0; padding-left: 1.1em; font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); display: flex; flex-direction: column; gap: 2px; }
+.ev q { quotes: "\201C" "\201D"; color: var(--text-color); }
+.t { width: 100%; border-collapse: collapse; font-size: var(--font-size--xs); font-variant-numeric: tabular-nums; }
+.t th { text-align: left; font-weight: var(--font-weight--medium); color: var(--text-color--subtle); font-size: var(--font-size--2xs); padding: 0 var(--spacing--2xs) var(--spacing--3xs) 0; border-bottom: var(--border); }
+.t td { padding: var(--spacing--3xs) var(--spacing--2xs) var(--spacing--3xs) 0; border-bottom: 1px solid var(--border-color--subtle); vertical-align: top; }
+.t tr:last-child td { border-bottom: 0; }
+.t .r, .t th.r { text-align: right; padding-right: 0; }
+.t .hi { color: var(--text-color); font-weight: var(--font-weight--medium); }
+.t .mut { color: var(--text-color--subtle); }
+
+/* ---------- mock screen frame ---------- */
+.shot { background: var(--color--neutral-50); border: var(--border); border-radius: var(--radius--sm); overflow: hidden; position: relative; }
+.shot.white { background: var(--background--surface); }
+.shot.dim { background: color-mix(in srgb, var(--color--neutral-900) 18%, var(--color--neutral-50)); padding: var(--spacing--lg); display: flex; justify-content: center; }
+.app { padding: var(--spacing--lg); display: flex; flex-direction: column; gap: var(--spacing--md); }
+.app-h { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); min-height: 36px; }
+.app-h .ttl { font-size: var(--font-size--xl); font-weight: var(--font-weight--regular); line-height: var(--line-height--md); }
+.app-h .act { display: flex; gap: var(--spacing--2xs); align-items: center; }
+.app-sub { font-size: var(--font-size--sm); color: var(--text-color--subtle); margin-top: -12px; }
+.mark { position: absolute; pointer-events: none; border: 2px solid var(--color--red-500); border-radius: var(--radius--sm); }
+.mark-lbl { position: absolute; pointer-events: none; background: var(--color--red-500); color: var(--color--neutral-white); font-size: var(--font-size--3xs); font-weight: var(--font-weight--medium); padding: 1px 6px; border-radius: var(--radius--3xs); white-space: nowrap; }
+.flag { outline: 2px solid var(--color--red-500); outline-offset: 3px; }
+.good { border-color: var(--color--green-600); }
+.mark-lbl.good { background: var(--color--green-600); }
+
+/* ---------- N8nButton ---------- */
+.btn { appearance: none; border: 0; font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing--3xs); white-space: nowrap; cursor: pointer; font-weight: var(--font-weight--medium); line-height: 1; border-radius: var(--radius--full); height: var(--height--md); padding: 0 var(--spacing--xs); font-size: var(--font-size--sm); background: transparent; color: var(--text-color); text-decoration: none; }
+.btn:hover { background: var(--background--hover); }
+.btn.sm { height: var(--height--sm); font-size: var(--font-size--xs); padding: 0 var(--spacing--xs); }
+.btn.xs { height: var(--height--xs); font-size: var(--font-size--2xs); padding: 0 var(--spacing--2xs); }
+.btn.lg { height: var(--height--lg); padding: 0 var(--spacing--sm); }
+.btn.solid { background: var(--color--primary); color: var(--text-color--inverse); box-shadow: inset 0 0 0 1px var(--color--primary); }
+.btn.solid:hover { background: color-mix(in srgb, var(--color--primary), var(--color--neutral-white) 10%); }
+.btn.brand { background: var(--background--brand); color: var(--color--neutral-black); box-shadow: inset 0 0 0 1px var(--background--brand), var(--shadow--xs); }
+.btn.brand:hover { background: var(--background--brand--hover); }
+.btn.outline { background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color), var(--shadow--xs); }
+.btn.outline:hover { background: color-mix(in srgb, var(--background--surface), var(--color--neutral-black) 5%); }
+.btn.destructive { background: var(--color--red-500); color: var(--color--neutral-white); box-shadow: inset 0 0 0 1px var(--color--red-500), 0 1px 3px 0 var(--color--black-alpha-100); }
+.btn.icon { width: var(--height--md); padding: 0; }
+.btn.sm.icon { width: var(--height--sm); }
+.btn.xs.icon { width: var(--height--xs); }
+.btn.full { width: 100%; }
+.link { color: var(--text-color); text-decoration: underline; text-underline-offset: 2px; font-weight: var(--font-weight--medium); cursor: pointer; }
+.split { display: inline-flex; }
+.split .btn:first-child { border-radius: var(--radius--full) 0 0 var(--radius--full); padding-right: var(--spacing--2xs); }
+.split .btn:last-child { border-radius: 0 var(--radius--full) var(--radius--full) 0; width: 28px; padding: 0 6px 0 4px; box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color--neutral-black) 15%, transparent), var(--shadow--xs); }
+
+/* ---------- N8nBadge ---------- */
+.badge { display: inline-flex; align-items: center; gap: var(--spacing--4xs); height: var(--height--xs); padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); white-space: nowrap; background: var(--color--neutral-200); color: var(--text-color--subtle); border: 1px solid transparent; }
+.badge.success { background: var(--color--green-200); color: var(--color--green-900); }
+.badge.warning { background: var(--color--yellow-200); color: var(--color--yellow-900); }
+.badge.info { background: var(--color--blue-200); color: var(--color--blue-900); }
+.badge.secondary { background: var(--color--purple-200); color: var(--color--purple-900); }
+.badge.danger { background: var(--color--red-200); color: var(--color--red-900); }
+.badge.outline { background: transparent; border-color: var(--border-color); color: var(--text-color); }
+.badge.subtle { background: var(--background--surface); border-color: var(--border-color); box-shadow: var(--shadow--xs); }
+
+/* ---------- N8nCallout / Notice ---------- */
+.callout { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--xs); font-size: var(--font-size--2xs); line-height: var(--line-height--xl); padding: var(--spacing--xs); border: 1px solid var(--callout--border-color--info); background: var(--callout--color--background--info); color: var(--callout--color--text--info); border-radius: var(--radius); }
+.callout .msg { display: flex; align-items: center; gap: var(--spacing--xs); min-width: 0; }
+.callout .msg svg { color: var(--callout--icon-color--info); }
+.callout.warning { border-color: var(--callout--border-color--warning); background: var(--callout--color--background--warning); color: var(--callout--color--text--warning); }
+.callout.warning .msg svg { color: var(--callout--icon-color--warning); }
+.callout .link { color: inherit; }
+
+/* ---------- N8nEmptyState ---------- */
+.empty { border: 2px dashed var(--border-color); border-radius: var(--radius--lg); display: flex; flex-direction: column; align-items: center; gap: var(--spacing--md); padding: var(--spacing--2xl) var(--spacing--xl); text-align: center; }
+.empty.noborder { border-color: transparent; }
+.empty .txt { display: flex; flex-direction: column; gap: var(--spacing--2xs); max-width: 28rem; }
+.empty .hd { font-size: var(--font-size--xl); line-height: var(--line-height--md); }
+.empty .ds { color: var(--text-color--subtle); font-size: var(--font-size--sm); }
+.empty .ico { color: var(--text-color--subtler); }
+.iconcards { display: flex; align-items: flex-end; gap: 6px; }
+.iconcards span { width: 28px; height: 28px; border-radius: var(--radius--2xs); background: var(--background--surface); border: var(--border); box-shadow: var(--shadow--xs); display: grid; place-items: center; color: var(--text-color--subtle); }
+.iconcards span:nth-child(1) { transform: rotate(-8deg); }
+.iconcards span:nth-child(2) { width: 34px; height: 34px; margin-bottom: 4px; color: var(--text-color); }
+.iconcards span:nth-child(3) { transform: rotate(8deg); }
+
+/* ---------- tables, cards, menus ---------- */
+.dt { background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); overflow: hidden; font-size: var(--font-size--sm); }
+.dt .tr { display: grid; align-items: center; min-height: 44px; padding: 0 var(--spacing--sm); gap: var(--spacing--sm); border-top: var(--border); }
+.dt .tr:first-child { border-top: 0; }
+.dt .th { min-height: 36px; background: var(--background--subtle); color: var(--text-color--subtle); font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); }
+.dt .mono { font-family: var(--font-family--monospace); font-size: var(--font-size--xs); color: var(--text-color--subtle); }
+.dt .mut { color: var(--text-color--subtle); font-size: var(--font-size--xs); }
+.dt .end { display: flex; justify-content: flex-end; gap: var(--spacing--4xs); align-items: center; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.card { background: var(--background--surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow--xs); padding: var(--spacing--sm); display: flex; align-items: center; gap: var(--spacing--sm); }
+.card .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.card .ti { font-weight: var(--font-weight--medium); }
+.card .mt { font-size: var(--font-size--xs); color: var(--text-color--subtle); }
+.card .ap { display: flex; gap: var(--spacing--2xs); align-items: center; }
+.pkg { width: 32px; height: 32px; border-radius: var(--radius--2xs); background: var(--background--subtle); display: grid; place-items: center; color: var(--text-color--subtle); flex: none; }
+.menu { position: absolute; z-index: 5; min-width: 180px; background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); box-shadow: var(--shadow--md); padding: var(--spacing--4xs); display: flex; flex-direction: column; }
+.menu .mi { display: flex; align-items: center; gap: var(--spacing--2xs); height: 32px; padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); font-size: var(--font-size--sm); color: var(--text-color); white-space: nowrap; }
+.menu .mi.hov { background: var(--background--hover); }
+.menu .mi.red { color: var(--color--red-600); }
+.menu .sep { height: 1px; background: var(--border-color); margin: var(--spacing--4xs) 0; }
+.menu .mh { font-size: var(--font-size--2xs); color: var(--text-color--subtle); padding: var(--spacing--3xs) var(--spacing--2xs) 2px; font-weight: var(--font-weight--medium); }
+.tip { position: absolute; z-index: 5; background: var(--color--neutral-900); color: var(--color--neutral-white); font-size: var(--font-size--2xs); padding: 4px 8px; border-radius: var(--radius--2xs); white-space: nowrap; }
+.rel { position: relative; }
+
+/* ---------- N8nDialog ---------- */
+.dlg { width: 100%; max-width: 400px; background: var(--background--surface); border-radius: var(--radius--lg); outline: 1px solid var(--border-color); box-shadow: 0 8px 8px var(--color--black-alpha-100), 0 32px 32px var(--color--black-alpha-100); padding: var(--spacing--md); display: flex; flex-direction: column; gap: var(--spacing--2xs); }
+.dlg.wide { max-width: 480px; }
+.dlg .dh { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); }
+.dlg .dt2 { font-size: var(--font-size--lg); font-weight: var(--font-weight--medium); line-height: var(--line-height--xl); }
+.dlg .dd { font-size: var(--font-size--sm); color: var(--text-color--subtle); }
+.dlg .df { display: flex; justify-content: flex-end; gap: var(--spacing--2xs); margin-top: var(--spacing--md); align-items: center; }
+.dlg .df .lft { margin-right: auto; }
+.dlg .body { display: flex; flex-direction: column; gap: var(--spacing--sm); margin-top: var(--spacing--2xs); }
+.xbtn { width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--radius--2xs); color: var(--text-color--subtle); }
+
+/* ---------- inputs, settings ---------- */
+.fld { display: flex; flex-direction: column; gap: var(--spacing--3xs); }
+.fld label { font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+.inp { height: var(--height--md); border-radius: var(--radius--xs); background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color); padding: 0 var(--spacing--xs); display: flex; align-items: center; justify-content: space-between; font-size: var(--font-size--sm); color: var(--text-color); min-width: 0; }
+.inp.ph { color: var(--text-color--subtler); }
+.inp.chg { box-shadow: inset 0 0 0 1px var(--border-color--strong); }
+.sgroup { background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); }
+.srow { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); min-height: 64px; padding: var(--spacing--xs) var(--spacing--sm); border-top: var(--border); }
+.srow:first-child { border-top: 0; }
+.srow .l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.srow .l b { font-weight: var(--font-weight--medium); font-size: var(--font-size--sm); display: flex; align-items: center; gap: var(--spacing--2xs); }
+.srow .l span { font-size: var(--font-size--sm); color: var(--text-color--subtler); }
+.srow .r { flex: none; display: flex; gap: var(--spacing--2xs); align-items: center; }
+.srow .inp { width: 180px; }
+.ssec { display: flex; flex-direction: column; gap: var(--spacing--xs); }
+.ssec-h { display: flex; flex-direction: column; gap: 2px; }
+.ssec-h b { font-size: var(--font-size--md); font-weight: var(--font-weight--regular); }
+.ssec-h span { font-size: var(--font-size--2xs); color: var(--text-color--subtle); }
+.sw { width: 32px; height: 18px; border-radius: 48px; background: var(--color--neutral-300); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--color--neutral-white); box-shadow: var(--shadow--xs); }
+.sw.on { background: var(--background--brand); }
+.sw.on::after { left: 16px; }
+.savebar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); padding: var(--spacing--xs); background: var(--background--surface); border: 1px solid var(--border-color--subtle); border-radius: var(--radius--sm); box-shadow: var(--shadow--xl); }
+.savebar .st { display: flex; align-items: center; gap: var(--spacing--2xs); font-size: var(--font-size--sm); color: var(--text-color--subtle); }
+.savebar .st i { width: 8px; height: 8px; border-radius: 50%; background: var(--color--yellow-500, var(--color--warning)); display: inline-block; }
+.formbox { background: var(--background--surface); border: var(--border); border-radius: var(--radius--sm); padding: var(--spacing--lg); display: flex; flex-direction: column; gap: var(--spacing--sm); width: 100%; max-width: 320px; margin: 0 auto; box-shadow: var(--shadow--xs); }
+.formbox .fh { font-size: var(--font-size--lg); font-weight: var(--font-weight--medium); text-align: center; }
+
+/* sidebar plus menu */
+.side { width: 220px; background: var(--background--surface); border-right: var(--border); padding: var(--spacing--xs); display: flex; flex-direction: column; gap: 2px; font-size: var(--font-size--sm); }
+.side .sh { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 var(--spacing--2xs); margin-bottom: var(--spacing--2xs); }
+.side .si { height: 32px; display: flex; align-items: center; gap: var(--spacing--2xs); padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); color: var(--text-color--subtle); }
+.logo { width: 20px; height: 20px; border-radius: 5px; background: var(--background--brand); }
+
+.btnrow { display: flex; flex-wrap: wrap; gap: var(--spacing--2xs); align-items: center; }
+.lbl-grid { display: grid; grid-template-columns: auto 1fr; gap: var(--spacing--xs) var(--spacing--sm); align-items: center; }
+.lbl-grid .k { font-size: var(--font-size--2xs); color: var(--text-color--subtle); }
+.x { text-decoration: line-through; text-decoration-color: var(--color--red-500); }
+
+/* summary */
+.sum { background: var(--background--surface); border: var(--border); border-radius: var(--radius--sm); overflow: hidden; }
+.sum .row { display: grid; grid-template-columns: 40px minmax(160px, 220px) minmax(0, 1fr) 170px; gap: var(--spacing--sm); padding: var(--spacing--xs) var(--spacing--md); border-top: var(--border); align-items: center; font-size: var(--font-size--sm); }
+.sum .row:first-child { border-top: 0; background: var(--background--subtle); font-size: var(--font-size--2xs); color: var(--text-color--subtle); font-weight: var(--font-weight--medium); }
+.sum .row a { color: var(--text-color); text-decoration: none; font-weight: var(--font-weight--medium); }
+.sum .row a:hover { text-decoration: underline; }
+.sum .n { color: var(--text-color--subtler); }
+.sum .d { color: var(--text-color--subtle); }
+
+@media (max-width: 1200px) {
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .grid3 > .ev-col { grid-column: 1 / -1; }
+  .ev { position: static; }
+}
+@media (max-width: 760px) {
+  .wrap, .top-in { padding-left: 16px; padding-right: 16px; }
+  .grid3 { grid-template-columns: 1fr; }
+  .sum .row { grid-template-columns: 28px 1fr; }
+  .sum .row > :nth-child(3), .sum .row > :nth-child(4) { grid-column: 2; }
+  .sum .row:first-child { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="top-in">
+  <nav class="tabs" id="tabs">
+    <a href="#summary" class="on">Summary</a>
+    <a href="#empty">Empty states</a>
+    <a href="#rows">Row and card actions</a>
+    <a href="#modals">Modals</a>
+    <a href="#forms">Forms</a>
+    <a href="#icons">Icons in buttons</a>
+    <a href="#verbs">Create, Add, New</a>
+    <a href="#upgrade">Upgrade and callouts</a>
+    <a href="#tracking">Tracking gaps</a>
+  </nav>
+</div></div>
+
+<main class="wrap">
+
+<header class="page-h" id="summary">
+  <h1>Button rules: what the data says</h1>
+  <p>Telemetry from 17 Nov to 17 Dec 2026, n8n staff excluded, counted as people, not clicks. Code from n8n master on 18 Dec. Components from the n8n design system.</p>
+</header>
+
+<div class="sum">
+  <div class="row"><span>#</span><span>Rule</span><span>Proposal</span><span>Based on</span></div>
+  <div class="row"><span class="n">1</span><a href="#empty">Empty states</a><span class="d">One main button in the middle. The header button appears with the first item.</span><span><span class="badge success">Click data</span></span></div>
+  <div class="row"><span class="n">2</span><a href="#rows">Row and card actions</a><span class="d">An action leaves the ⋯ menu only if about 10% of the page's visitors use it and it isn't destructive.</span><span><span class="badge success">Click data</span></span></div>
+  <div class="row"><span class="n">3</span><a href="#modals">Modals</a><span class="d">Cancel outline, one solid button on the right. Delete is Cancel plus red. Save lives in the footer.</span><span><span class="badge">Code consistency</span></span></div>
+  <div class="row"><span class="n">4</span><a href="#forms">Forms</a><span class="d">Settings forms use the save bar. Toggles save straight away.</span><span><span class="badge">DS guidance</span></span></div>
+  <div class="row"><span class="n">5</span><a href="#icons">Icons in buttons</a><span class="d">No icon on text buttons, except chevron for menus, external link and bin.</span><span><span class="badge warning">Needs an A/B test</span></span></div>
+  <div class="row"><span class="n">6</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span><span><span class="badge">Code consistency</span></span></div>
+  <div class="row"><span class="n">7</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style.</span><span><span class="badge success">Click data</span></span></div>
+  <div class="row"><span class="n">8</span><a href="#tracking">Tracking gaps</a><span class="d">Track both buttons wherever a rule depends on data.</span><span><span class="badge warning">Owner needed</span></span></div>
+</div>
+
+<!-- ============================================================ 1 EMPTY STATES -->
+<section class="rule" id="empty">
+  <div class="rule-h"><span class="rule-n">1</span><h2>Empty states</h2></div>
+  <p class="rule-lead">While a page is empty, show one main button in the middle and hide the header button. When the first item exists, the main button moves to the top right.</p>
+
+  <div class="grid3">
+    <div class="ev-col">
+      <div class="col-h">Evidence</div>
+      <div class="ev">
+        <h3>First button used by people new to the page</h3>
+        <div class="big">3 of 4<small>pages favour the middle button</small></div>
+        <table class="t">
+          <tr><th>Page</th><th class="r">Middle</th><th class="r">Header</th><th class="r">Middle</th></tr>
+          <tr><td>Community nodes</td><td class="r">7,187</td><td class="r">2,475</td><td class="r hi">74%</td></tr>
+          <tr><td>Workflows</td><td class="r">158,758</td><td class="r">92,575</td><td class="r hi">63%</td></tr>
+          <tr><td>Variables</td><td class="r">1,640</td><td class="r">1,470</td><td class="r hi">53%</td></tr>
+          <tr><td>Credentials</td><td class="r">29,292</td><td class="r">39,740</td><td class="r hi">42%</td></tr>
+        </table>
+        <ul>
+          <li>Variables and Community nodes are the cleanest: both buttons are tracked as clicks.</li>
+          <li>Workflows leans towards the middle: the header is counted at creation.</li>
+          <li>Credentials leans towards the header: some of those people already had credentials, so their page wasn't empty.</li>
+        </ul>
+        <hr>
+        <p>Can't be compared yet: Agents, API keys, Data tables, Log streaming, Secrets, Preferences, Collections.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Today</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Variables</span><span class="act"><button class="btn brand flag">Create variable</button></span></div>
+              <div class="empty">
+                <div class="iconcards"><span><svg class="i s14" data-i="key"></svg></span><span><svg class="i" data-i="braces"></svg></span><span><svg class="i s14" data-i="lock"></svg></span></div>
+                <div class="txt"><div class="hd">Create your first variable</div><div class="ds">Variables store values you reuse across workflows.</div></div>
+                <button class="btn lg brand flag">Create variable</button>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Empty: two buttons for the same action, both competing as the main one.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Proposed</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Variables</span><span class="act"></span></div>
+              <div class="empty">
+                <div class="iconcards"><span><svg class="i s14" data-i="key"></svg></span><span><svg class="i" data-i="braces"></svg></span><span><svg class="i s14" data-i="lock"></svg></span></div>
+                <div class="txt"><div class="hd">Create your first variable</div><div class="ds">Variables store values you reuse across workflows.</div></div>
+                <button class="btn lg brand">Create variable</button>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Empty: one main button, in the middle.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Variables</span><span class="act"><button class="btn brand">Create variable</button></span></div>
+              <div class="dt">
+                <div class="tr th" style="grid-template-columns:1.2fr 1.4fr 1fr 32px"><span>Key</span><span>Value</span><span>Usage</span><span></span></div>
+                <div class="tr" style="grid-template-columns:1.2fr 1.4fr 1fr 32px"><span>API_BASE_URL</span><span class="mono">https://api.acme.io</span><span class="mono">$vars.API_BASE_URL</span><span class="end"><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></span></div>
+                <div class="tr" style="grid-template-columns:1.2fr 1.4fr 1fr 32px"><span>SLACK_CHANNEL</span><span class="mono">#alerts</span><span class="mono">$vars.SLACK_CHANNEL</span><span class="end"><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></span></div>
+                <div class="tr" style="grid-template-columns:1.2fr 1.4fr 1fr 32px"><span>RETRY_LIMIT</span><span class="mono">3</span><span class="mono">$vars.RETRY_LIMIT</span><span class="end"><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></span></div>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Filled: the main button moves to the top right. Row actions stay in the ⋯ menu.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot white">
+            <div class="app">
+              <div class="ssec">
+                <div class="ssec-h"><b>Skills</b><span>Reusable instructions your agents can load.</span></div>
+                <div class="empty" style="padding:var(--spacing--xl) var(--spacing--lg)">
+                  <div class="txt"><div class="hd" style="font-size:var(--font-size--md)">No skills yet</div><div class="ds">Add a skill to give agents instructions they can reuse.</div></div>
+                  <button class="btn outline">Add skill</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Empty section inside a page that already has a main action: outline button, not pink.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 ROW ACTIONS -->
+<section class="rule" id="rows">
+  <div class="rule-h"><span class="rule-n">2</span><h2>Row and card actions</h2></div>
+  <p class="rule-lead">Row and card actions stay in the ⋯ menu. An action comes out of the menu as a ghost button only if about 10% of the page's visitors use it and it isn't destructive.</p>
+
+  <div class="grid3">
+    <div class="ev-col">
+      <div class="col-h">Evidence</div>
+      <div class="ev">
+        <h3>People who used each action, as a share of page visitors</h3>
+        <table class="t">
+          <tr><th>Action</th><th class="r">People</th><th class="r">Share</th></tr>
+          <tr><td>Retry execution</td><td class="r">28,408</td><td class="r hi">14–20%</td></tr>
+          <tr><td>Delete API key</td><td class="r">13,331</td><td class="r hi">24%<span class="mut"> of creators</span></td></tr>
+          <tr><td>Uninstall community node</td><td class="r">2,013</td><td class="r hi">4.4%</td></tr>
+          <tr><td>Create folder</td><td class="r">28,497</td><td class="r hi">~3%</td></tr>
+        </table>
+        <ul>
+          <li>Retry passes the bar, so it shows on the row.</li>
+          <li>Delete API key is used often but it's destructive, so it stays in the menu.</li>
+          <li>Uninstall and Create folder are below 5%, so they stay in the menu. Create folder is 12% of people who created a workflow from the header.</li>
+        </ul>
+        <hr>
+        <p>The 10% bar is a suggestion. It needs the team's agreement.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Today</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app" style="padding-bottom:96px">
+              <div class="app-h"><span class="ttl">Executions</span></div>
+              <div class="dt">
+                <div class="tr th" style="grid-template-columns:1.4fr 1fr .9fr 64px"><span>Workflow</span><span>Status</span><span>Started</span><span></span></div>
+                <div class="tr" style="grid-template-columns:1.4fr 1fr .9fr 64px"><span>Sync CRM leads</span><span><i class="dot" style="background:var(--color--red-500)"></i>Failed</span><span class="mut">2 min ago</span><span class="end rel"><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></span></div>
+                <div class="tr" style="grid-template-columns:1.4fr 1fr .9fr 64px"><span>Daily report</span><span><i class="dot" style="background:var(--color--green-600)"></i>Done</span><span class="mut">1 h ago</span><span class="end"><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></span></div>
+              </div>
+            </div>
+            <div class="menu" style="right:30px;top:148px">
+              <div class="mi">Retry with current workflow</div>
+              <div class="mi">Retry with original workflow</div>
+              <div class="sep"></div>
+              <div class="mi">Delete</div>
+            </div>
+          </div>
+          <p class="cap">Retry, used by up to 1 in 5 visitors, needs two clicks.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Community nodes</span><span class="act"><button class="btn brand">Install</button></span></div>
+              <div class="card"><div class="pkg"><svg class="i" data-i="package"></svg></div><div class="body"><span class="ti">n8n-nodes-browserless</span><span class="mt">Browserless · v2.1.0</span></div><div class="ap"><button class="btn sm ghost icon flag" aria-label="Uninstall"><svg class="i" data-i="trash"></svg></button><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></div></div>
+            </div>
+          </div>
+          <p class="cap">The draft rule pulled Uninstall out of the menu. Only 4.4% of visitors use it.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Proposed</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Executions</span></div>
+              <div class="dt">
+                <div class="tr th" style="grid-template-columns:1.4fr 1fr .9fr 108px"><span>Workflow</span><span>Status</span><span>Started</span><span></span></div>
+                <div class="tr" style="grid-template-columns:1.4fr 1fr .9fr 108px"><span>Sync CRM leads</span><span><i class="dot" style="background:var(--color--red-500)"></i>Failed</span><span class="mut">2 min ago</span><span class="end"><button class="btn sm ghost"><svg class="i s14" data-i="retry"></svg>Retry</button><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></span></div>
+                <div class="tr" style="grid-template-columns:1.4fr 1fr .9fr 108px"><span>Daily report</span><span><i class="dot" style="background:var(--color--green-600)"></i>Done</span><span class="mut">1 h ago</span><span class="end"><button class="btn sm ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button></span></div>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Retry is a ghost button on failed rows. The other options stay in the menu.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app" style="padding-bottom:120px">
+              <div class="app-h"><span class="ttl">Community nodes</span><span class="act"><button class="btn brand">Install</button></span></div>
+              <div class="card"><div class="pkg"><svg class="i" data-i="package"></svg></div><div class="body"><span class="ti">n8n-nodes-browserless</span><span class="mt">Browserless · v2.1.0</span></div><div class="ap rel"><button class="btn sm ghost icon" aria-label="Actions" style="background:var(--background--active)"><svg class="i" data-i="dots"></svg></button></div></div>
+            </div>
+            <div class="menu" style="right:26px;top:122px">
+              <div class="mi">View details</div>
+              <div class="mi">Check for updates</div>
+              <div class="sep"></div>
+              <div class="mi red"><svg class="i s14" data-i="trash"></svg>Uninstall</div>
+            </div>
+          </div>
+          <p class="cap">Uninstall stays in the menu, last, in red.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app" style="padding-bottom:150px">
+              <div class="app-h"><span class="ttl">Workflows</span><span class="act"><span class="split"><button class="btn brand">Create workflow</button><button class="btn brand" aria-label="More create options"><svg class="i s14" data-i="chev"></svg></button></span></span></div>
+            </div>
+            <div class="menu" style="right:24px;top:66px">
+              <div class="mi"><svg class="i s14" data-i="folder"></svg>Create folder</div>
+              <div class="mi"><svg class="i s14" data-i="download"></svg>Import from file</div>
+            </div>
+          </div>
+          <p class="cap">Create folder stays in the Create menu, next to the main button.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 MODALS -->
+<section class="rule" id="modals">
+  <div class="rule-h"><span class="rule-n">3</span><h2>Modals</h2></div>
+  <p class="rule-lead">Buttons sit bottom right: Cancel outline, then one solid button. Delete confirmations are Cancel plus a red Delete. Save always lives in the footer. No pink in modals.</p>
+
+  <div class="grid3">
+    <div class="ev-col">
+      <div class="col-h">Evidence</div>
+      <div class="ev">
+        <h3>What the code does today</h3>
+        <div class="big">~50 of 59<small>modals already follow the footer rule</small></div>
+        <table class="t">
+          <tr><th>Inconsistency</th><th class="r">Where</th></tr>
+          <tr><td>Delete confirmation in 4 forms</td><td class="r mut">folders, users, projects, old confirms</td></tr>
+          <tr><td>Cancel is ghost</td><td class="r mut">~8 modals</td></tr>
+          <tr><td>Save in the header</td><td class="r mut">credential, log streaming, secrets, resolvers</td></tr>
+          <tr><td>Two solid buttons</td><td class="r mut">workflow sharing</td></tr>
+          <tr><td>Red only in a message box</td><td class="r mut">2 places</td></tr>
+        </table>
+        <ul>
+          <li>The DS AlertDialog already ships Cancel outline plus a destructive button.</li>
+          <li>Pink is never used in modals today.</li>
+        </ul>
+        <hr>
+        <p>No click data separates modal layouts. This rule rests on consistency.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Today</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg">
+              <div class="dh"><span class="dt2">Delete folder?</span></div>
+              <div class="dd">The folder and its 4 workflows will be deleted.</div>
+              <div class="df"><button class="btn ghost">Cancel</button><button class="btn solid">Delete</button></div>
+            </div>
+          </div>
+          <p class="cap">Folders and older confirms: ghost Cancel, dark Delete.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg">
+              <div class="dh"><span class="dt2">Delete user</span><span class="xbtn"><svg class="i" data-i="x"></svg></span></div>
+              <div class="dd">What should happen to their workflows and credentials?</div>
+              <div class="df"><button class="btn destructive">Delete</button></div>
+            </div>
+          </div>
+          <p class="cap">Users and projects: red Delete with no Cancel.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg wide">
+              <div class="dh"><span class="dt2">Slack credential</span><span class="act" style="display:flex;gap:8px;align-items:center"><button class="btn sm solid">Save</button><span class="xbtn"><svg class="i" data-i="x"></svg></span></span></div>
+              <div class="body">
+                <div class="fld"><label>Access token</label><div class="inp ph">xoxb-…</div></div>
+              </div>
+              <div class="df" style="justify-content:flex-start"><button class="btn sm ghost"><svg class="i s14" data-i="trash"></svg>Delete</button></div>
+            </div>
+          </div>
+          <p class="cap">Config modals: Save in the header, next to the close button.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg wide">
+              <div class="dh"><span class="dt2">Share workflow</span><span class="xbtn"><svg class="i" data-i="x"></svg></span></div>
+              <div class="dd">Sharing with other users is available on the Business plan.</div>
+              <div class="df"><button class="btn solid">Upgrade</button><button class="btn solid">Save</button></div>
+            </div>
+          </div>
+          <p class="cap">Workflow sharing: two solid buttons side by side.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Proposed</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg">
+              <div class="dh"><span class="dt2">Delete folder?</span></div>
+              <div class="dd">The folder and its 4 workflows will be deleted. This can't be undone.</div>
+              <div class="df"><button class="btn outline">Cancel</button><button class="btn destructive">Delete</button></div>
+            </div>
+          </div>
+          <p class="cap">Every delete confirmation: Cancel outline, red Delete. Same as the DS AlertDialog.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg">
+              <div class="dh"><span class="dt2">Delete user</span><span class="xbtn"><svg class="i" data-i="x"></svg></span></div>
+              <div class="dd">What should happen to their workflows and credentials?</div>
+              <div class="df"><button class="btn outline">Cancel</button><button class="btn destructive">Delete</button></div>
+            </div>
+          </div>
+          <p class="cap">Cancel is always there.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg wide">
+              <div class="dh"><span class="dt2">Slack credential</span><span class="xbtn"><svg class="i" data-i="x"></svg></span></div>
+              <div class="body">
+                <div class="fld"><label>Access token</label><div class="inp ph">xoxb-…</div></div>
+              </div>
+              <div class="df"><button class="btn ghost lft"><svg class="i s14" data-i="trash"></svg>Delete</button><button class="btn outline">Cancel</button><button class="btn solid">Save</button></div>
+            </div>
+          </div>
+          <p class="cap">Save moves to the footer. Delete is ghost with a bin, pinned left; the red button only appears in its confirmation.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot dim">
+            <div class="dlg wide">
+              <div class="dh"><span class="dt2">Share workflow</span><span class="xbtn"><svg class="i" data-i="x"></svg></span></div>
+              <div class="body">
+                <div class="callout"><span class="msg"><svg class="i" data-i="info"></svg><span>Sharing with other users is available on the Business plan.</span></span><button class="btn xs outline">View plans</button></div>
+              </div>
+              <div class="df"><button class="btn outline">Cancel</button><button class="btn solid">Save</button></div>
+            </div>
+          </div>
+          <p class="cap">One solid button. Upgrade moves into an info callout inside the body.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 4 FORMS -->
+<section class="rule" id="forms">
+  <div class="rule-h"><span class="rule-n">4</span><h2>Forms</h2></div>
+  <p class="rule-lead">Settings forms use the DS save bar: Discard and Save at the bottom right, shown only after a change. Toggles save straight away. Sign-in keeps its full-width button at the bottom.</p>
+
+  <div class="grid3">
+    <div class="ev-col">
+      <div class="col-h">Evidence</div>
+      <div class="ev">
+        <h3>The DS already has the rule</h3>
+        <p><q>High-impact fields require an explicit save.</q><br><q>Low-impact toggles save instantly.</q><br>Storybook, Settings example page.</p>
+        <div class="big">2<small>pages use the save bar</small></div>
+        <p>OpenTelemetry and Execution limits.</p>
+        <hr>
+        <h3>Save sits in 4 places today</h3>
+        <table class="t">
+          <tr><td>Bottom left</td><td class="r mut">SSO, LDAP</td></tr>
+          <tr><td>Header, top right</td><td class="r mut">Project settings</td></tr>
+          <tr><td>Modal header</td><td class="r mut">Config modals</td></tr>
+          <tr><td>Autosave</td><td class="r mut">Personal settings</td></tr>
+        </table>
+        <p>SSO puts Save before Test; LDAP puts Test before Save.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Today</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">SSO</span></div>
+              <div class="fld"><label>Identity provider metadata URL</label><div class="inp">https://idp.acme.io/metadata</div></div>
+              <div class="fld"><label>Redirect URL</label><div class="inp ph">https://acme.app.n8n.cloud/rest/sso/saml/acs</div></div>
+              <div class="btnrow"><button class="btn solid">Save settings</button><button class="btn outline">Test settings</button></div>
+            </div>
+          </div>
+          <p class="cap">SSO: Save bottom left, before Test. LDAP has the opposite order.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Project settings</span><span class="act"><button class="btn outline">Cancel</button><button class="btn solid">Save</button></span></div>
+              <div class="fld"><label>Project name</label><div class="inp chg">Marketing ops</div></div>
+              <div class="fld"><label>Description</label><div class="inp ph">Add a description</div></div>
+            </div>
+          </div>
+          <p class="cap">Project settings: Cancel and Save in the header.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Proposed</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">SSO</span></div>
+              <div class="ssec">
+                <div class="ssec-h"><b>SAML</b><span>High-impact fields require an explicit save.</span></div>
+                <div class="sgroup">
+                  <div class="srow"><div class="l"><b>Metadata URL</b><span>From your identity provider.</span></div><div class="r"><div class="inp chg">https://idp.acme.io/…</div></div></div>
+                  <div class="srow"><div class="l"><b>Connection</b><span>Check the settings before you save.</span></div><div class="r"><button class="btn sm outline">Test connection</button></div></div>
+                </div>
+              </div>
+              <div class="ssec">
+                <div class="ssec-h"><b>Login</b><span>Low-impact toggles save instantly.</span></div>
+                <div class="sgroup">
+                  <div class="srow"><div class="l"><b>Require SSO for all users</b><span>Saved as soon as you toggle it.</span></div><div class="r"><span class="sw on"></span></div></div>
+                </div>
+              </div>
+              <div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act" style="display:flex;gap:8px"><button class="btn outline">Discard</button><button class="btn solid">Save</button></span></div>
+            </div>
+          </div>
+          <p class="cap">Fields wait for the save bar. Toggles save on their own. Test is an outline button in its own row.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Project settings</span></div>
+              <div class="sgroup">
+                <div class="srow"><div class="l"><b>Name</b></div><div class="r"><div class="inp chg">Marketing ops</div></div></div>
+                <div class="srow"><div class="l"><b>Description</b></div><div class="r"><div class="inp ph">Add a description</div></div></div>
+              </div>
+              <div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act" style="display:flex;gap:8px"><button class="btn outline">Discard</button><button class="btn solid">Save</button></span></div>
+            </div>
+          </div>
+          <p class="cap">Same save bar on every settings page. The header holds only the title.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="formbox">
+                <div class="fh">Sign in</div>
+                <div class="fld"><label>Email</label><div class="inp ph">name@company.com</div></div>
+                <div class="fld"><label>Password</label><div class="inp ph">••••••••</div></div>
+                <button class="btn brand full">Sign in</button>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Sign-in and sign-up keep the full-width pink button. It is that page's one pink button.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 ICONS -->
+<section class="rule" id="icons">
+  <div class="rule-h"><span class="rule-n">5</span><h2>Icons in buttons</h2></div>
+  <p class="rule-lead">Text buttons have no icon, except a chevron when the button opens a menu, external link when it leaves n8n, and a bin on remove actions. Icon-only buttons always get a tooltip.</p>
+
+  <div class="grid3">
+    <div class="ev-col">
+      <div class="col-h">Evidence</div>
+      <div class="ev">
+        <h3>Whether an icon gets more clicks can't be measured yet</h3>
+        <p>No button has been tested with and without an icon. Comparing different buttons mixes in their position and purpose, and the pages with icon buttons send no click events.</p>
+        <div class="big">27%<small>of text buttons have an icon</small></div>
+        <table class="t">
+          <tr><th>Icon</th><th class="r">Buttons</th></tr>
+          <tr><td>plus</td><td class="r">45</td></tr>
+          <tr><td>chevron-down</td><td class="r">43</td></tr>
+          <tr><td>trash-2</td><td class="r">20</td></tr>
+          <tr><td>external-link</td><td class="r">14</td></tr>
+        </table>
+        <ul>
+          <li>Main pink header buttons have no icon.</li>
+          <li>Newer settings pages add a plus: Add secrets vault, Create role, New agent, Add resolver.</li>
+          <li>The DS has deprecated the button's icon prop in favour of a slot.</li>
+        </ul>
+        <hr>
+        <p>To answer it: a PostHog A/B test on one create button.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Today</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot white"><div class="app">
+            <div class="lbl-grid">
+              <span class="k">Workflows</span><span><button class="btn brand">Create workflow</button></span>
+              <span class="k">Secrets</span><span><button class="btn brand"><svg class="i s14" data-i="plus"></svg>Add secrets vault</button></span>
+              <span class="k">Roles</span><span><button class="btn brand"><svg class="i s14" data-i="plus"></svg>Create role</button></span>
+              <span class="k">Chat</span><span><button class="btn outline"><svg class="i s14" data-i="plus"></svg>New agent</button></span>
+              <span class="k">Resolvers</span><span><button class="btn brand"><svg class="i s14" data-i="plus"></svg>Add resolver</button></span>
+            </div>
+          </div></div>
+          <p class="cap">The same kind of create button, with and without a plus.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot white"><div class="app">
+            <div class="btnrow rel"><button class="btn ghost icon" aria-label="Actions"><svg class="i" data-i="dots"></svg></button><button class="btn ghost icon" aria-label="Copy"><svg class="i" data-i="copy"></svg></button><button class="btn ghost icon" aria-label="Open"><svg class="i" data-i="ext"></svg></button></div>
+          </div></div>
+          <p class="cap">Icon-only buttons often have no tooltip.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Proposed</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot white"><div class="app">
+            <div class="lbl-grid">
+              <span class="k">Create</span><span class="btnrow"><button class="btn brand">Create workflow</button><button class="btn brand">Create secrets vault</button><button class="btn outline">Create role</button></span>
+              <span class="k">Opens a menu</span><span class="btnrow"><button class="btn outline">Sort by<svg class="i s14" data-i="chev"></svg></button><span class="split"><button class="btn brand">Create workflow</button><button class="btn brand" aria-label="More"><svg class="i s14" data-i="chev"></svg></button></span></span>
+              <span class="k">Leaves n8n</span><span><button class="btn ghost">Docs<svg class="i s14" data-i="ext"></svg></button></span>
+              <span class="k">Remove</span><span><button class="btn ghost"><svg class="i s14" data-i="trash"></svg>Remove</button></span>
+            </div>
+          </div></div>
+          <p class="cap">The label carries the meaning. Icons only where they say something the label can't.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot white"><div class="app" style="padding-top:48px">
+            <div class="btnrow rel"><button class="btn ghost icon" aria-label="Actions" style="background:var(--background--hover)"><svg class="i" data-i="dots"></svg></button><button class="btn ghost icon" aria-label="Copy"><svg class="i" data-i="copy"></svg></button><button class="btn ghost icon" aria-label="Open"><svg class="i" data-i="ext"></svg></button>
+              <span class="tip" style="left:-4px;top:-32px">More actions</span></div>
+          </div></div>
+          <p class="cap">Every icon-only button has a tooltip and an accessible name.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 6 VERBS -->
+<section class="rule" id="verbs">
+  <div class="rule-h"><span class="rule-n">6</span><h2>Create, Add, New</h2></div>
+  <p class="rule-lead">Create for a new item that stands on its own. Add for attaching something to a parent. No New on buttons, and never "Add new" or "Create new".</p>
+
+  <div class="grid3">
+    <div class="ev-col">
+      <div class="col-h">Evidence</div>
+      <div class="ev">
+        <h3>How often each verb starts a label</h3>
+        <table class="t">
+          <tr><th>Verb</th><th class="r">Labels</th><th class="r">On buttons</th></tr>
+          <tr><td>Add</td><td class="r">180</td><td class="r hi">70</td></tr>
+          <tr><td>Create</td><td class="r">134</td><td class="r hi">42</td></tr>
+          <tr><td>New</td><td class="r">69</td><td class="r hi">16</td></tr>
+        </table>
+        <p>Credentials alone has 5 labels: Create credential, Add credential, Add new credential, Create new credential, New credential.</p>
+        <hr>
+        <h3>Clicks differ by place, not by verb</h3>
+        <table class="t">
+          <tr><td>Create variable, header</td><td class="r">2,660</td></tr>
+          <tr><td>New variable, sidebar</td><td class="r">709</td></tr>
+          <tr><td>New project, sidebar</td><td class="r">10,624</td></tr>
+          <tr><td>Create project, command bar</td><td class="r">296</td></tr>
+        </table>
+        <p>No label has been tested, so the data can't pick a verb. Tracking events also say "add" for buttons labelled Create.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Today</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot white"><div class="app">
+            <div class="btnrow"><button class="btn outline">Create credential</button><button class="btn outline">Add credential</button><button class="btn outline">Add new credential</button><button class="btn outline">Create new credential</button><button class="btn outline">New credential</button></div>
+            <div class="btnrow"><button class="btn outline">Add new destination</button><button class="btn outline">Add configuration</button><button class="btn outline">Add project</button></div>
+          </div></div>
+          <p class="cap">One object, five labels. Add is used for new standalone items too.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot" style="display:flex;min-height:230px">
+            <div class="side">
+              <div class="sh"><span class="logo"></span><button class="btn sm ghost icon" style="background:var(--background--active)" aria-label="Create"><svg class="i" data-i="plus"></svg></button></div>
+              <div class="si"><svg class="i" data-i="home"></svg>Overview</div>
+              <div class="si"><svg class="i" data-i="workflow"></svg>Workflows</div>
+            </div>
+            <div class="menu" style="left:150px;top:46px">
+              <div class="mi">New workflow</div>
+              <div class="mi">New credential</div>
+              <div class="mi">New project</div>
+            </div>
+          </div>
+          <p class="cap">Sidebar + menu: New.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Proposed</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot white"><div class="app">
+            <div class="lbl-grid">
+              <span class="k">New item</span><span class="btnrow"><button class="btn outline">Create credential</button><button class="btn outline">Create destination</button><button class="btn outline">Create project</button></span>
+              <span class="k">Attach to a parent</span><span class="btnrow"><button class="btn outline">Add tool</button><button class="btn outline">Add skill</button><button class="btn outline">Add member</button><button class="btn outline">Add column</button></span>
+            </div>
+          </div></div>
+          <p class="cap">One verb per meaning.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot" style="display:flex;min-height:230px">
+            <div class="side">
+              <div class="sh"><span class="logo"></span><button class="btn sm ghost icon" style="background:var(--background--active)" aria-label="Create"><svg class="i" data-i="plus"></svg></button></div>
+              <div class="si"><svg class="i" data-i="home"></svg>Overview</div>
+              <div class="si"><svg class="i" data-i="workflow"></svg>Workflows</div>
+            </div>
+            <div class="menu" style="left:150px;top:46px">
+              <div class="mh">Create</div>
+              <div class="mi">Workflow</div>
+              <div class="mi">Credential</div>
+              <div class="mi">Project</div>
+            </div>
+          </div>
+          <p class="cap">The + menu says Create once; items are nouns.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 7 UPGRADE -->
+<section class="rule" id="upgrade">
+  <div class="rule-h"><span class="rule-n">7</span><h2>Upgrade and callouts</h2></div>
+  <p class="rule-lead">Upgrade is always a button, never a text link, with one label everywhere. Upgrade callouts use the info style; warning is only for things the person must fix. Inside a callout the button sits at the end and is outline. One Upgrade per page.</p>
+
+  <div class="grid3">
+    <div class="ev-col">
+      <div class="col-h">Evidence</div>
+      <div class="ev">
+        <h3>Upgrade clicks ÷ page visitors</h3>
+        <table class="t">
+          <tr><th>Page</th><th>Shown as</th><th class="r">Rate</th></tr>
+          <tr><td>Insights</td><td class="mut">button</td><td class="r hi">~6.8%</td></tr>
+          <tr><td>SSO</td><td class="mut">button</td><td class="r hi">~6.1%</td></tr>
+          <tr><td>Users</td><td class="mut">button</td><td class="r hi">5.5%</td></tr>
+          <tr><td>Environments</td><td class="mut">button</td><td class="r hi">5.0%</td></tr>
+          <tr><td>External secrets</td><td class="mut">button</td><td class="r hi">4.6%</td></tr>
+          <tr><td>LDAP</td><td class="mut">button</td><td class="r hi">2.8%</td></tr>
+          <tr><td>Log streaming</td><td class="mut">button</td><td class="r hi">1.5%</td></tr>
+          <tr><td>Security</td><td class="mut">text link</td><td class="r hi">~0.1%</td></tr>
+        </table>
+        <p>Security: 26 people out of 32,299 visitors. Visitor counts include plans that already have the feature, so real rates are higher; the gap is too big for that to explain.</p>
+        <hr>
+        <h3>6 labels for the same action</h3>
+        <table class="t">
+          <tr><td>View plans</td><td class="r">10</td></tr>
+          <tr><td>Upgrade now</td><td class="r">8</td></tr>
+          <tr><td>See plans</td><td class="r">8</td></tr>
+          <tr><td>Upgrade to Enterprise</td><td class="r">5</td></tr>
+          <tr><td>Upgrade plan</td><td class="r">4</td></tr>
+          <tr><td>Upgrade</td><td class="r">1</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Today</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Security</span></div>
+              <div class="sgroup">
+                <div class="srow"><div class="l"><b>Redact execution data</b><span>Hide input and output data in executions. <span class="link">Upgrade</span> to use it.</span></div><div class="r"><span class="sw" style="opacity:.5"></span></div></div>
+                <div class="srow"><div class="l"><b>Data filter</b><span>Available on Enterprise. <span class="link">Upgrade</span></span></div><div class="r"><span class="sw" style="opacity:.5"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Security: Upgrade is a text link in the description. About 0.1% click it.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Users</span><span class="act"><button class="btn brand">Invite</button></span></div>
+              <div class="callout warning"><span class="msg"><svg class="i" data-i="warn"></svg><span>Upgrade to unlock admin users and assign roles. <span class="link">View plans</span></span></span></div>
+            </div>
+          </div>
+          <p class="cap">Users: a warning banner for something that isn't a problem.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot white"><div class="app">
+            <div class="btnrow"><button class="btn solid">View plans</button><button class="btn solid">Upgrade now</button><button class="btn outline">See plans</button><button class="btn ghost">Upgrade to Enterprise</button><button class="btn solid">Upgrade plan</button></div>
+          </div></div>
+          <p class="cap">Different labels and styles for one action.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-h">Proposed</div>
+      <div class="stack">
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Security</span></div>
+              <div class="callout"><span class="msg"><svg class="i" data-i="info"></svg><span>Data redaction and data filters are available on Enterprise.</span></span><button class="btn xs outline">View plans</button></div>
+              <div class="sgroup">
+                <div class="srow"><div class="l"><b>Redact execution data <span class="badge outline"><svg class="i s14" data-i="lock"></svg>Enterprise</span></b><span>Hide input and output data in executions.</span></div><div class="r"><span class="sw" style="opacity:.5"></span></div></div>
+                <div class="srow"><div class="l"><b>Data filter <span class="badge outline"><svg class="i s14" data-i="lock"></svg>Enterprise</span></b><span>Limit which data users can see.</span></div><div class="r"><span class="sw" style="opacity:.5"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <p class="cap">One info callout with an outline button for the group, a badge on each locked row.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">Users</span><span class="act"><button class="btn brand">Invite</button></span></div>
+              <div class="callout"><span class="msg"><svg class="i" data-i="info"></svg><span>Admin users and roles are available on Pro.</span></span><button class="btn xs outline">View plans</button></div>
+            </div>
+          </div>
+          <p class="cap">Info, not warning. The button sits at the end.</p>
+        </div>
+        <div class="shotwrap">
+          <div class="shot">
+            <div class="app">
+              <div class="app-h"><span class="ttl">External secrets</span></div>
+              <div class="empty">
+                <div class="ico"><svg class="i s40" data-i="lock"></svg></div>
+                <div class="txt"><div class="hd">Connect a secrets vault</div><div class="ds">Use secrets from your vault in credentials. Available on Enterprise.</div></div>
+                <button class="btn lg solid">View plans</button>
+              </div>
+            </div>
+          </div>
+          <p class="cap">Whole page locked: paywall empty state, solid button, never pink.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 8 TRACKING -->
+<section class="rule" id="tracking">
+  <div class="rule-h"><span class="rule-n">8</span><h2>Tracking gaps</h2></div>
+  <p class="rule-lead">These need tracking before any rule about them can rest on data.</p>
+  <div class="sum">
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>Where</span><span>What's missing</span><span>Fix</span></div>
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>Agents</span><span class="d">Empty state and header both send <code>source: 'button'</code>.</span><span class="d">Send <code>empty_state</code> from the middle button.</span></div>
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>API keys</span><span class="d">The create event has no properties.</span><span class="d">Add the button's location.</span></div>
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>Data tables, Log streaming, Secrets</span><span class="d">No click events.</span><span class="d">Track the create buttons in the header and the empty state.</span></div>
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>Context: preferences, skills</span><span class="d">The empty-state entry point never shows up in the data.</span><span class="d">Check the <code>add_entry_point</code> value is sent.</span></div>
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>Upgrade</span><span class="d">The click records the page, not the element.</span><span class="d">Add <code>component</code>: link, button, badge, banner, empty state.</span></div>
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>Icons and labels</span><span class="d">No experiment flags.</span><span class="d">One PostHog A/B test on a create button.</span></div>
+    <div class="row" style="grid-template-columns:minmax(160px,220px) minmax(0,1fr) minmax(0,1fr)"><span>Event names</span><span class="d"><code>add_workflow</code> and <code>add_cred</code> fire from buttons labelled Create.</span><span class="d">Rename with the verb change.</span></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+const P = {
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  warn: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  retry: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  package: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/>',
+  copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  workflow: '<rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/>'
+};
+document.querySelectorAll('svg[data-i]').forEach(s => { s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = P[s.dataset.i] || ''; });
+
+// active tab follows scroll
+const links = [...document.querySelectorAll('#tabs a')];
+const targets = links.map(a => document.querySelector(a.getAttribute('href')));
+function onScroll() {
+  let idx = 0;
+  targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 120) idx = i; });
+  links.forEach((a, i) => a.classList.toggle('on', i === idx));
+}
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+</body>
+</html>
