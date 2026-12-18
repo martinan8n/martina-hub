@@ -451,9 +451,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
         <tr><td>External secrets</td><td class="mut">button</td><td class="r hi">4.6%</td></tr>
         <tr><td>LDAP</td><td class="mut">button</td><td class="r hi">2.8%</td></tr>
         <tr><td>Log streaming</td><td class="mut">button</td><td class="r hi">1.5%</td></tr>
-        <tr><td>Policies</td><td class="mut">link in a tooltip</td><td class="r hi">~0.1%</td></tr>
+        <tr><td>Policies</td><td class="mut">link in a tooltip</td><td class="r hi">~0.7%</td></tr>
       </table>
-      <p>Policies: 26 people out of 32,299 visitors. Visitor counts include plans that already have the feature, so real rates are higher; the gap is too big for that to explain.</p>
+      <p>Policies: about 241 people out of 32,299 visitors. 236 of them are logged as Users clicks, because the 2FA and personal-space tooltips send <code>settings-users</code>; only data redaction sends its own source. Visitor counts include plans that already have the features, so every real rate is higher.</p>
       <hr>
       <h3>6 labels for the same action</h3>
       <table class="t">
@@ -479,6 +479,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     <div class="row"><span>API keys</span><span class="d">The create event has no properties.</span><span class="d">Add the button's location.</span></div>
     <div class="row"><span>Data tables, Log streaming, Secrets</span><span class="d">No click events.</span><span class="d">Track the create buttons in the header and the empty state.</span></div>
     <div class="row"><span>Context: preferences, skills</span><span class="d">The empty-state entry point never shows up in the data.</span><span class="d">Check the <code>add_entry_point</code> value is sent.</span></div>
+    <div class="row"><span>Upgrade source</span><span class="d">Policies tooltips send <code>settings-users</code>, so their clicks count as Users page clicks.</span><span class="d">Give each Upgrade entry point its own source.</span></div>
     <div class="row"><span>Upgrade</span><span class="d">The click records the page, not the element.</span><span class="d">Add <code>component</code>: link, button, badge, banner, empty state.</span></div>
     <div class="row"><span>Icons and labels</span><span class="d">No experiment flags.</span><span class="d">One PostHog A/B test on a create button.</span></div>
     <div class="row"><span>Event names</span><span class="d"><code>add_workflow</code> and <code>add_cred</code> fire from buttons labelled Create.</span><span class="d">Rename with the verb change.</span></div>
@@ -678,9 +679,9 @@ function buildEX() { return {
 
 'u-policies': { t: 'Settings › Policies',
   a: page(ssidebar('Policies'), settingsMain({ title: 'Policies', sub: 'Manage security policies for this instance.', body: policies(false) })),
-  ac: 'An Upgrade badge, a disabled switch, and the real link hidden in a tooltip. About 0.1% click it.',
+  ac: 'Each locked row has an outline Upgrade badge (the DS default) and a disabled control. The badge does nothing; the only way to upgrade is an Upgrade now link inside the tooltip of the disabled switch. About 0.7% of visitors click it.',
   b: page(ssidebar('Policies'), settingsMain({ title: 'Policies', sub: 'Manage security policies for this instance.', body: policies(true) })),
-  bc: 'One info callout per locked section with an outline View plans button. Each locked row gets a plan badge.' },
+  bc: 'One info callout at the top with an outline View plans button, the page\'s only Upgrade. Locked rows keep a badge with a lock, so you can see what is locked without hovering.' },
 'u-users': { t: 'Settings › Users',
   a: page(ssidebar('Users'), settingsMain({ title: 'Users', sub: '4 users', body: usersBody(true, false) })),
   ac: 'A warning notice with an Upgrade link, for something that isn\'t a problem.',
@@ -769,9 +770,14 @@ function vaultCards(proposed) {
   return `<div class="list">${v.map(([n, d, c, l], i) => `<div class="card"><span class="ci" style="background:${c}">${l}</span><div class="body"><span class="ti">${n}</span><span class="mt">${d}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:0;top:-34px;white-space:nowrap">More actions</span>` : ''}${proposed ? B('Docs', 'ghost', { s: 'sm', right: 'ext' }) : B('', 'ghost', { s: 'sm', icon: 'ext' })}${B('', 'ghost', { s: 'sm', icon: 'retry' })}${dotsBtn(i === 0 && proposed ? 'hov' : '')}</div></div>`).join('')}</div>`;
 }
 function policies(proposed) {
-  const lockRow = (t, d, tip) => `<div class="srow"><div class="l"><b>${t}${proposed ? `<span class="badge outline">${I('lock', 12)}Enterprise</span>` : '<span class="badge warning">Upgrade</span>'}</b><span>${d}</span></div><div class="r">${tip && !proposed ? `<span class="tip" style="right:-8px;bottom:30px;width:260px">Upgrade to a plan that includes data redaction to manage this setting. <span class="link">Upgrade now</span></span>` : ''}${t === 'Redact executions' ? `<div class="inp" style="width:160px;opacity:.5"><span class="grow">Off</span>${I('chev', 14)}</div>` : '<span class="sw off"></span>'}</div></div>`;
-  return `<div class="ssec"><div class="ssec-h"><b>Two-factor authentication</b></div><div class="sgroup"><div class="srow"><div class="l"><b>Enforce two-factor authentication</b><span>Everyone must set up 2FA to sign in.</span></div><div class="r"><span class="sw on"></span></div></div></div></div>
-  <div class="ssec"><div class="ssec-h"><b>Data redaction</b></div>${proposed ? `<div class="callout"><span class="msg">${I('info')}<span>Data redaction is available on Enterprise.</span></span>${B('View plans', 'outline', { s: 'xs' })}</div>` : ''}<div class="sgroup">${lockRow('Enforce data redaction', 'Hide execution data from people without access.', true)}${lockRow('Redact executions', 'Which executions to redact.')}</div></div>
+  const badge = proposed ? `<span class="badge outline">${I('lock', 12)}Upgrade</span>` : '<span class="badge outline">Upgrade</span>';
+  const tip = (t) => `<span class="tip" style="right:-8px;bottom:34px;width:260px">${t} <span class="link">Upgrade now</span></span>`;
+  const row = (t, d, ctrl, tipText) => `<div class="srow"><div class="l"><b>${t}${badge}</b>${d ? `<span>${d}</span>` : ''}</div><div class="r">${tipText && !proposed ? tip(tipText) : ''}${ctrl}</div></div>`;
+  const sw = '<span class="sw off"></span>';
+  const sel = `<div class="inp" style="width:160px;opacity:.5"><span class="grow">Production</span>${I('chev', 14)}</div>`;
+  return `${proposed ? `<div class="callout"><span class="msg">${I('info')}<span>Enforcing two-factor authentication and data redaction needs a higher plan.</span></span>${B('View plans', 'outline', { s: 'xs' })}</div>` : ''}
+  <div class="ssec"><div class="ssec-h"><b>Two-factor authentication</b></div><div class="sgroup">${row('Enforce two-factor authentication', 'Every account on the instance must enrol a second factor before they can sign in.', sw)}</div></div>
+  <div class="ssec"><div class="ssec-h"><b>Data redaction</b></div><div class="sgroup">${row('Enforce data redaction', 'Set the minimum redaction level for execution data across this instance. <span class="link" style="font-weight:var(--font-weight--regular)">Learn more</span>', sw, 'Upgrade to a plan that includes data redaction to manage this setting.')}${row('Redact executions', '', sel)}</div></div>
   <div class="ssec"><div class="ssec-h"><b>Limits</b></div><div class="sgroup"><div class="srow"><div class="l"><b>Workflow limits</b><span>Cap concurrent executions per workflow.</span></div><div class="r">${B('Configure', 'outline', { s: 'sm' })}</div></div></div></div>`;
 }
 
