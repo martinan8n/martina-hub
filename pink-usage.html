@@ -119,6 +119,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .pk .sb .si.on svg { color: var(--color--pink-700); }
 .pk .tr.sel { background: var(--color--pink-50); }
 .pk .inp.focus { box-shadow: inset 0 0 0 1px var(--color--pink-500), 0 0 0 3px var(--color--pink-150); }
+.pk .tag { background: var(--color--pink-50); border-color: var(--color--pink-200); color: var(--color--pink-800); }
 .pk .ptabs i.pv { border: 1px solid var(--color--pink-200); background: var(--color--pink-50); color: var(--color--pink-800); }
 
 /* lightbox */
@@ -331,6 +332,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <div class="row"><span class="n">6</span><span>Selected rows</span><span class="d">No highlight</span><span class="d">Light pink row</span></div>
   <div class="row"><span class="n">7</span><span>Focus ring</span><span class="d">Black</span><span class="d">Pink</span></div>
   <div class="row"><span class="n">8</span><span>Preview badge</span><span class="d">Grey dashed</span><span class="d">Light pink</span></div>
+  <div class="row"><span class="n">9</span><span>Tags</span><span class="d">White with a grey border</span><span class="d">Light pink</span></div>
 </div>
 <div class="callout sum-note"><span class="msg"><svg class="i" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.5 5.5 0 0 0 5.5-5.5v-1.5a5.5 5.5 0 0 0-5.5-5.5zm1.5 10h-1.5V8h1.5zM8.1 4a.9.9 0 0 1 .9.9v.2a.9.9 0 0 1-.9.9h-.2a.9.9 0 0 1-.9-.9v-.2a.9.9 0 0 1 .9-.9z"/></svg>
 <span>Pink never marks errors, warnings, Upgrade or destructive actions.</span></span></div>
@@ -456,9 +458,9 @@ function assistantForm() {
 function buildEX() { return {
 'pk-overview': { t: 'Overview › Workflows',
   a: page(sidebar(), overview({ body: wfList })),
-  ac: 'Black tab underline, grey active sidebar item, grey Preview badge.',
+  ac: 'Black tab underline, grey active sidebar item, grey Preview badge and tags.',
   b: pk(page(sidebar(), overview({ body: wfList }))),
-  bc: 'Pink underline, pink-tinted sidebar item, pink Preview badge. One pink button.' },
+  bc: 'Pink underline, pink-tinted sidebar item, light pink Preview badge and tags. One pink button.' },
 'pk-exec': { t: 'Overview › Executions, two rows selected',
   a: page(sidebar(), overview({ tab: 'Executions', noToolbar: true, body: execSel() })),
   ac: 'Black checkboxes; selected rows look the same as the others.',
