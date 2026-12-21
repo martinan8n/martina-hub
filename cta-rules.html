@@ -653,7 +653,7 @@ function buildEX() { return {
   a: page(sidebar(), overview({ body: wfList }), shareDlg(false)),
   ac: 'Upgrade takes the place of Save as the solid button in the footer.',
   b: page(sidebar(), overview({ body: wfList }), shareDlg(true)),
-  bc: 'Upgrade moves into an info callout with an outline button. The footer keeps a plain Done.' },
+  bc: 'Upgrade moves into an info callout with an outline button. The footer has Cancel outline and a solid Done, like every other modal.' },
 
 'f-sso': { t: 'Settings › Authentication, SAML',
   a: page(ssidebar('Authentication'), settingsMain({ title: 'Authentication', body: ssoToday })),
@@ -722,7 +722,7 @@ function credDlg(proposed) {
 function shareDlg(proposed) {
   const body = `<div class="fld"><label>Shared with</label><div class="inp ph2"><span class="grow">Add users or projects...</span>${I('chev', 14)}</div></div><div class="card" style="box-shadow:none"><span class="av" style="width:28px;height:28px">AK</span><div class="body"><span class="ti">Alex Kim</span><span class="mt">alex@acme.io</span></div><span class="mut" style="color:var(--text-color--subtle)">Owner</span></div>`;
   return proposed
-    ? `<div class="dlg wide"><div class="dh"><span class="dtt">Share 'Sync CRM leads to Slack'</span><span class="sib">${I('x')}</span></div><div class="db"><div class="callout"><span class="msg">${I('info')}<span>Sharing workflows with others is available on Pro and Enterprise.</span></span>${B('View plans', 'outline', { s: 'xs' })}</div>${body}</div><div class="df">${B('Done', 'outline')}</div></div>`
+    ? `<div class="dlg wide"><div class="dh"><span class="dtt">Share 'Sync CRM leads to Slack'</span><span class="sib">${I('x')}</span></div><div class="db"><div class="callout"><span class="msg">${I('info')}<span>Sharing workflows with others is available on Pro and Enterprise.</span></span>${B('View plans', 'outline', { s: 'xs' })}</div>${body}</div><div class="df">${B('Cancel', 'outline')}${B('Done', 'solid')}</div></div>`
     : `<div class="dlg wide"><div class="dh"><span class="dtt">Share 'Sync CRM leads to Slack'</span><span class="sib">${I('x')}</span></div><div class="db"><div class="dd">Sharing workflows with others is available on Pro and Enterprise.</div>${body}</div><div class="df">${B('View plans', 'solid')}</div></div>`;
 }
 function usersBody(notice, proposed) {
