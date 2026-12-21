@@ -360,7 +360,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
       </table>
       <ul>
         <li>Retry passes the bar, so it moves onto the failed row.</li>
-        <li>Delete is destructive wherever it is, so it stays in the menu, including Variables, where Delete is a visible button today.</li>
+        <li>Delete is destructive wherever it is, so it stays in the menu, including Variables, where Delete appears as a button when you hover a row.</li>
         <li>Uninstall and Create folder are below 5% on the overview, so they stay in their menus. In projects Create folder reaches 10% of clicks, so it's borderline there.</li>
         <li>Data tables: Download CSV passes the bar and comes out of the menu; Delete passes it too but stays, because it's destructive.</li>
       </ul>
@@ -378,17 +378,18 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   <div class="rule-body">
     <div class="ev">
       <h3>What the code does today</h3>
-      <div class="big">~50 of 59<small>modals already follow the footer rule</small></div>
+      <div class="big">118 of 151<small>modals have a footer, right-aligned</small></div>
+      <p>71 footers put Cancel first; 59 are exactly Cancel plus one button.</p>
       <table class="t">
         <tr><th>Inconsistency</th><th class="r">Where</th></tr>
-        <tr><td>Delete confirmation in 4 forms</td><td class="r mut">folders, users, projects, old confirms</td></tr>
+        <tr><td>Delete confirmation in 5+ forms</td><td class="r mut">custom modals, AlertDialog, the old Element Plus confirm (53 files)</td></tr>
         <tr><td>No Cancel on delete</td><td class="r mut">folders, users, projects</td></tr>
-        <tr><td>Cancel is ghost</td><td class="r mut">~8 modals</td></tr>
+        <tr><td>Cancel is ghost</td><td class="r mut">9 modals, mostly MCP</td></tr>
         <tr><td>Save in the header, no footer</td><td class="r mut">credential, log streaming, secrets, resolvers</td></tr>
         <tr><td>Upgrade replaces Save as the solid button</td><td class="r mut">workflow sharing</td></tr>
       </table>
       <ul>
-        <li>The DS AlertDialog already ships Cancel outline plus a destructive button.</li>
+        <li>The DS AlertDialog ships Cancel outline plus an action button; destructive is an option. 15 files use it, 53 still use the old confirm.</li>
         <li>Pink is never used in modals today.</li>
       </ul>
       <hr>
@@ -430,17 +431,17 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     <div class="ev">
       <h3>Whether an icon gets more clicks can't be measured yet</h3>
       <p>No button has been tested with and without an icon. Comparing different buttons mixes in their position and purpose, and the pages with icon buttons send no click events.</p>
-      <div class="big">27%<small>of text buttons have an icon</small></div>
+      <div class="big">26%<small>of text buttons have an icon (276 of 1,056)</small></div>
       <table class="t">
         <tr><th>Icon</th><th class="r">Buttons</th></tr>
-        <tr><td>plus</td><td class="r">45</td></tr>
-        <tr><td>chevron-down</td><td class="r">43</td></tr>
-        <tr><td>trash-2</td><td class="r">20</td></tr>
+        <tr><td>plus</td><td class="r">48</td></tr>
+        <tr><td>chevron-down</td><td class="r">42</td></tr>
+        <tr><td>trash-2</td><td class="r">18</td></tr>
         <tr><td>external-link</td><td class="r">14</td></tr>
       </table>
       <ul>
         <li>Main pink header buttons have no icon.</li>
-        <li>Newer settings pages add a plus: Add secrets vault, Create role, New agent, Add resolver.</li>
+        <li>Two settings pages add a plus: Add secrets vault and Add resolver.</li>
         <li>The DS has deprecated the button's icon prop in favour of a slot.</li>
       </ul>
       <hr>
@@ -458,12 +459,12 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     <div class="ev">
       <h3>How often each verb starts a label</h3>
       <table class="t">
-        <tr><th>Verb</th><th class="r">Labels</th><th class="r">On buttons</th></tr>
-        <tr><td>Add</td><td class="r">180</td><td class="r hi">70</td></tr>
-        <tr><td>Create</td><td class="r">134</td><td class="r hi">42</td></tr>
-        <tr><td>New</td><td class="r">69</td><td class="r hi">16</td></tr>
+        <tr><th>Verb</th><th class="r">Short labels</th></tr>
+        <tr><td>Add</td><td class="r hi">180</td></tr>
+        <tr><td>Create</td><td class="r hi">134</td></tr>
+        <tr><td>New</td><td class="r hi">69</td></tr>
       </table>
-      <p>Credentials alone has 5 labels: Create credential, Add credential, Add new credential, Create new credential, New credential.</p>
+      <p>Short labels: up to 5 words, no final punctuation. Credentials alone has 6: Create credential, Create new credential, Create new credentials, Add credential, Add new credential, New credential.</p>
       <hr>
       <h3>Clicks differ by place, not by verb</h3>
       <table class="t">
@@ -661,8 +662,8 @@ function buildEX() { return {
   b: page(sidebar(), overview({ tab: 'Executions', noToolbar: true, body: `<div class="tb"><span class="crumb" style="display:flex;gap:8px;align-items:center"><span class="sw"></span>Auto refresh</span>${B('', 'outline', { icon: 'funnel' })}</div>${execTable(false)}` })),
   bc: 'Retry is a ghost button on failed rows, with its two options in a small menu. ⋯ keeps Fix with Assistant and Delete.' },
 'var-rows': { t: 'Overview › Variables, filled',
-  a: page(sidebar(), overview({ btn: 'Create variable', tab: 'Variables', search: 'Search variables...', sort: 'Sort by name (A-Z)', body: varTable(() => B('Edit', 'outline', { s: 'sm' }) + B('Delete', 'outline', { s: 'sm' })) })),
-  ac: 'Edit and Delete are visible on every row. Delete is destructive and one click away.',
+  a: page(sidebar(), overview({ btn: 'Create variable', tab: 'Variables', search: 'Search variables...', sort: 'Sort by name (A-Z)', body: varTable(i => i === 1 ? B('Edit', 'outline', { s: 'sm' }) + B('Delete', 'outline', { s: 'sm' }) : '') })),
+  ac: 'Edit and Delete appear as outline buttons when you hover a row. Delete is destructive and one click away.',
   b: page(sidebar(), overview({ btn: 'Create variable', tab: 'Variables', search: 'Search variables...', sort: 'Sort by name (A-Z)', body: varTable(i => dotsBtn(i === 1 ? 'hov' : '') + (i === 1 ? menu([{ t: 'Edit', i: 'pencil' }, '-', { t: 'Delete', i: 'trash', c: 'red' }], 'right:0;top:32px;min-width:160px') : '')) })),
   bc: 'Rows open to edit. A ghost ⋯ holds Edit and Delete, each with its icon; Delete is last, after a divider.' },
 'dt-filled': { t: 'Overview › Data tables, filled',
@@ -721,9 +722,9 @@ function buildEX() { return {
 
 'i-secrets': { t: 'Settings › External secrets',
   a: page(ssidebar('External secrets'), settingsMain({ title: 'External secrets', sub: 'Use secrets from your vault in credentials.', act: B('Add secrets vault', 'brand', { icon: 'plus' }), body: vaultCards(false) })),
-  ac: 'The header button has a plus icon, while Create workflow on other pages has none. Each vault row has three icon-only buttons: open the docs, sync, and more actions.',
+  ac: 'The header button has a plus icon, while Create workflow on other pages has none. Each vault row has one ⋯ menu (Edit, Activate, Share, Reload) with no tooltip and no icons.',
   b: page(ssidebar('External secrets'), settingsMain({ title: 'External secrets', sub: 'Use secrets from your vault in credentials.', act: B('Create secrets vault', 'brand'), body: vaultCards(true) })),
-  bc: 'Three changes. The header button drops the plus, like every other create button. The docs button gets a label, Docs, and keeps the external-link icon because it opens a page outside n8n. The buttons that stay icon-only show a tooltip on hover, here More actions. The label also changes from Add to Create, following rule 7.' },
+  bc: 'The header button drops the plus, like every other create button, and says Create (rule 7). The ⋯ button shows a More actions tooltip on hover, and its items get icons.' },
 
 'v-plus': { t: 'Sidebar + menu',
   a: page(sidebar('Overview', { plusOn: true, extra: menu(['New workflow', 'New agent', 'New credential', 'New folder', 'New variable', 'New data table', 'New project'], 'left:110px;top:40px;min-width:180px') }), overview({ body: wfList })),
@@ -825,7 +826,8 @@ const signin = `<div class="formbox"><div style="display:flex;justify-content:ce
   ${B('Sign in', 'brand', { s: 'lg', c: 'full' })}</div>`;
 function vaultCards(proposed) {
   const v = [['HashiCorp Vault', 'Connected · 42 secrets', '#000', 'H'], ['AWS Secrets Manager', 'Connected · 18 secrets', '#FF9900', 'A'], ['Azure Key Vault', 'Not connected', '#0078D4', 'Az']];
-  return `<div class="list">${v.map(([n, d, c, l], i) => `<div class="card"><span class="ci" style="background:${c}">${l}</span><div class="body"><span class="ti">${n}</span><span class="mt">${d}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:0;top:-34px;white-space:nowrap">More actions</span>` : ''}${proposed ? B('Docs', 'ghost', { s: 'sm', right: 'ext' }) : B('', 'ghost', { s: 'sm', icon: 'ext' })}${B('', 'ghost', { s: 'sm', icon: 'retry' })}${dotsBtn(i === 0 && proposed ? 'hov' : '')}</div></div>`).join('')}</div>`;
+  const items = proposed ? [{ t: 'Edit', i: 'pencil' }, { t: 'Activate', i: 'ccheck' }, { t: 'Share', i: 'share' }, { t: 'Reload', i: 'retry' }] : ['Edit', 'Activate', 'Share', 'Reload'];
+  return `<div class="list">${v.map(([n, d, c, l], i) => `<div class="card"><span class="ci" style="background:${c}">${l}</span><div class="body"><span class="ti">${n}</span><span class="mt">${d}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:0;top:-34px;white-space:nowrap">More actions</span>` : ''}${dotsBtn(i === 0 && proposed ? 'hov' : (i === 1 && !proposed ? 'hov' : ''))}${i === 1 ? menu(items, 'right:0;top:34px;min-width:150px') : ''}</div></div>`).join('')}</div>`;
 }
 function policies(proposed) {
   const badge = proposed ? `<span class="badge outline">${I('lock', 12)}Upgrade</span>` : '<span class="badge outline">Upgrade</span>';
