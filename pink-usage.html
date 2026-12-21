@@ -514,7 +514,7 @@ function ideaLoading(proposed) {
   return sheet(row('n8n Assistant working', `<div class="card" style="width:420px">${proposed ? pulse : spin}<div class="body"><span class="ti">Building your workflow</span><span class="mt">Adding the Slack node</span></div></div>`));
 }
 function ideaEmpty(proposed) {
-  return sheet(`<div class="empty" style="width:640px;align-self:center">${proposed ? `<div style="width:64px;height:64px;border-radius:50%;background:var(--color--pink-150);display:grid;place-items:center;color:var(--color--pink-800)">${I('workflow', 32)}</div>` : `<div class="ico">${I('workflow', 40)}</div>`}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'brand', { s: 'lg' })}</div>`);
+  return sheet(`<div class="empty" style="width:640px;align-self:center">${proposed ? `<div style="width:64px;height:64px;border-radius:50%;background:var(--color--pink-50);display:grid;place-items:center;color:var(--color--pink-800)">${I('workflow', 32)}</div>` : `<div class="ico">${I('workflow', 40)}</div>`}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'brand', { s: 'lg' })}</div>`);
 }
 function ideaDark(proposed) {
   const sw = c => `<span style="width:32px;height:18px;border-radius:48px;background:${c};position:relative;display:inline-block"><span style="position:absolute;top:2px;left:16px;width:14px;height:14px;border-radius:50%;background:#fff"></span></span>`;
@@ -531,7 +531,7 @@ function buildEX() { return {
 'id-pressed': { t: 'Pressed state', a: ideaPressed(false), ac: 'Pressed is a slightly lighter grey or black.', b: ideaPressed(true), bc: 'Pressed turns light pink with a pink-600 edge.' },
 'id-pinkbtn': { t: 'The pink button', a: ideaPinkBtn(false), ac: 'pink-500 with black text.', b: ideaPinkBtn(true), bc: 'Lighter or darker options, always with black text. Lighter is softer; darker stands out more.' },
 'id-loading': { t: 'AI working', a: ideaLoading(false), ac: 'A grey spinner.', b: ideaLoading(true), bc: 'The same spinner in pink: a pink-600 arc on a pink-150 track.' },
-'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'The icon sits on a pink-150 circle.' },
+'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'The icon sits on a very light pink-50 circle.' },
 'id-dark': { t: 'Dark theme switch', a: ideaDark(false), ac: 'The pink-500 track glares on dark.', b: ideaDark(true), bc: 'A darker pink-700 track, as in Jeroen\'s proposal.' },
 
 'pk-focus': { t: 'Keyboard focus, across components',
