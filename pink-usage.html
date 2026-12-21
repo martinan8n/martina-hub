@@ -105,22 +105,24 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .sum.three .row { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) minmax(0, 1fr); }
 
 
-/* pink theme for Proposed screens */
+/* pink theme for Proposed screens. Uses the product's own subtle-pink recipe
+   (AgentChipButton, prompt suggestion buttons): text 68%, border 28%, background 12% of the brand. */
 .cb.on { background: var(--color--primary); box-shadow: none; position: relative; }
 .cb.on::after { content: ""; position: absolute; left: 4.5px; top: 1.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .tr.sel { }
 .rd { width: 14px; height: 14px; border-radius: 50%; flex: none; margin-top: 2px; background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color--strong); }
 .rd.on { box-shadow: inset 0 0 0 4px var(--color--primary); }
 .inp.focus { box-shadow: inset 0 0 0 1px var(--border-color), 0 0 0 2px var(--background--surface), 0 0 0 3px var(--color--neutral-900); }
+.pk { --pk-text: color-mix(in srgb, var(--background--brand) 68%, var(--text-color)); --pk-border: color-mix(in srgb, var(--background--brand) 28%, var(--border-color--subtle)); --pk-bg: color-mix(in srgb, var(--background--brand) 12%, var(--background--hover, var(--color--neutral-100))); }
 .pk .cb.on { background: var(--background--brand); }
 .pk .rd.on { box-shadow: inset 0 0 0 4px var(--background--brand); }
 .pk .ptabs span.on { border-bottom-color: var(--background--brand); }
-.pk .sb .si.on { background: var(--color--pink-50); color: var(--text-color); }
-.pk .sb .si.on svg { color: var(--color--pink-700); }
-.pk .tr.sel { background: var(--color--pink-50); }
-.pk .inp.focus { box-shadow: inset 0 0 0 1px var(--color--pink-500), 0 0 0 3px var(--color--pink-150); }
-.pk .tag { background: var(--color--pink-50); border-color: var(--color--pink-200); color: var(--color--pink-800); }
-.pk .ptabs i.pv { border: 0; border-radius: var(--radius--full); padding: 2px 7px; background: linear-gradient(135deg, var(--color--pink-100), var(--color--pink-50)); box-shadow: inset 0 0 0 1px var(--color--pink-150); color: var(--color--pink-800); font-weight: var(--font-weight--medium); letter-spacing: .01em; }
+.pk .sb .si.on { background: var(--pk-bg); color: var(--text-color); }
+.pk .sb .si.on svg { color: var(--pk-text); }
+.pk .tr.sel { background: var(--pk-bg); }
+.pk .inp.focus { box-shadow: inset 0 0 0 1px var(--pk-border), 0 0 0 3px color-mix(in srgb, var(--background--brand) 24%, transparent); }
+.pk .tag { background: var(--pk-bg); border-color: var(--pk-border); color: var(--pk-text); }
+.pk .ptabs i.pv { border: 1px solid var(--pk-border); background: var(--pk-bg); color: var(--pk-text); border-radius: var(--radius--full); padding: 1px 7px; font-weight: var(--font-weight--medium); }
 
 /* lightbox */
 .lb { position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, var(--color--neutral-900) 70%, transparent); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
