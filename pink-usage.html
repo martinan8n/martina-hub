@@ -112,7 +112,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .tr.sel { }
 .rd { width: 14px; height: 14px; border-radius: 50%; flex: none; margin-top: 2px; background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color--strong); }
 .rd.on { box-shadow: inset 0 0 0 4px var(--color--primary); }
-.inp.focus { box-shadow: inset 0 0 0 1px var(--border-color), 0 0 0 2px var(--background--surface), 0 0 0 3px var(--color--neutral-900); }
+.inp.focus { box-shadow: inset 0 0 0 1px var(--focus--border-color); outline: var(--focus--border-width, 2px) solid var(--focus--outline-color); }
 .pk { --pk-text: color-mix(in srgb, var(--background--brand) 68%, var(--text-color)); --pk-border: color-mix(in srgb, var(--background--brand) 28%, var(--border-color--subtle)); --pk-bg: color-mix(in srgb, var(--background--brand) 12%, var(--background--hover, var(--color--neutral-100))); }
 .pk .cb.on { background: var(--background--brand); }
 .pk .rd.on { box-shadow: inset 0 0 0 4px var(--background--brand); }
@@ -120,9 +120,17 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .pk .sb .si.on { background: var(--pk-bg); color: var(--text-color); }
 .pk .sb .si.on svg { color: var(--pk-text); }
 .pk .tr.sel { background: var(--pk-bg); }
-.pk .inp.focus { box-shadow: inset 0 0 0 1px var(--pk-border), 0 0 0 3px color-mix(in srgb, var(--background--brand) 24%, transparent); }
+
 .pk .tag { background: var(--pk-bg); border-color: var(--pk-border); color: var(--pk-text); }
 .pk .ptabs i.pv { border: 1px solid var(--pk-border); background: var(--pk-bg); color: var(--pk-text); border-radius: var(--radius--full); padding: 1px 7px; font-weight: var(--font-weight--medium); }
+
+
+.fx { outline: var(--focus--border-width, 2px) solid var(--focus--outline-color); outline-offset: 0; }
+.fxi { box-shadow: inset 0 0 0 1px var(--focus--border-color); outline: var(--focus--border-width, 2px) solid var(--focus--outline-color); }
+.fxs { outline: var(--focus--border-width, 2px) solid var(--focus--outline-color); border-radius: 4px; }
+.menu .mi.fxm { background: var(--background--hover, var(--color--neutral-100)); outline: var(--focus--border-width, 2px) solid var(--focus--outline-color); outline-offset: -2px; }
+.pk { --focus--outline-color: color-mix(in srgb, var(--background--brand) 24%, transparent); --focus--border-color: var(--background--brand); }
+.pk .menu .mi.fxm { background: var(--pk-bg); }
 
 /* lightbox */
 .lb { position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, var(--color--neutral-900) 70%, transparent); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
@@ -315,6 +323,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
     <a href="#selection">A list with selection</a>
     <a href="#modal">A modal</a>
     <a href="#form">A settings form</a>
+    <a href="#focus">Focus</a>
   </nav>
 </div></div>
 
@@ -332,7 +341,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <div class="row"><span class="n">4</span><span>Tabs</span><span class="d">Black underline</span><span class="d">Pink underline</span></div>
   <div class="row"><span class="n">5</span><span>Sidebar</span><span class="d">Grey fill on the active item</span><span class="d">Pink tint and pink icon</span></div>
   <div class="row"><span class="n">6</span><span>Selected rows</span><span class="d">No highlight</span><span class="d">Light pink row</span></div>
-  <div class="row"><span class="n">7</span><span>Focus ring</span><span class="d">Black</span><span class="d">Pink</span></div>
+  <div class="row"><span class="n">7</span><span>Focus ring</span><span class="d">Light grey ring, black input border</span><span class="d">Light pink ring, pink input border</span></div>
   <div class="row"><span class="n">8</span><span>Preview badge</span><span class="d">Grey dashed</span><span class="d">Light pink</span></div>
   <div class="row"><span class="n">9</span><span>Tags</span><span class="d">White with a grey border</span><span class="d">Light pink</span></div>
 </div>
@@ -361,6 +370,11 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <div class="rule-h"><span class="rule-n">4</span><h2>A settings form</h2></div>
   <p class="rule-lead">Switches are already pink. The active settings item and the focused field now match them.</p>
   <div class="exs" data-exs="pk-assistant"></div>
+</section>
+<section class="rule" id="focus">
+  <div class="rule-h"><span class="rule-n">5</span><h2>Focus</h2></div>
+  <p class="rule-lead">When you move with the keyboard, the focused element gets a pink ring instead of a grey one. Inputs and selects also get a pink border. Same width and shape as today.</p>
+  <div class="exs" data-exs="pk-focus"></div>
 </section>
 </main>
 
@@ -457,7 +471,34 @@ function assistantForm() {
   <div class="ssec-h"><b>Permissions</b><span>Choose which actions the n8n Assistant asks about before doing.</span></div>
   <div class="sgroup">${perm.map((p, i) => `<div class="srow" style="min-height:52px"><div class="l"><b>${p}</b></div><div class="r">${i === 0 ? `<div class="inp focus" style="width:120px"><span class="grow">Default</span>${I('chev', 14)}</div>` : `<span style="display:flex;gap:4px;align-items:center">Default ${I('chev', 14)}</span>`}</div></div>`).join('')}</div></div>`;
 }
+function focusSheet() {
+  const cell = (label, html) => `<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:var(--font-size--2xs);color:var(--text-color--subtle)">${label}</span><div style="display:flex;align-items:center;gap:10px;min-height:36px">${html}</div></div>`;
+  const tabs = `<div class="ptabs" style="border:0"><span class="on fxs">Workflows</span><span>Credentials</span></div>`;
+  return `<div class="pg" style="background:var(--background--surface);display:grid;grid-template-columns:repeat(4,1fr);gap:40px 36px;padding:56px 64px;align-content:start">
+    ${cell('Button, pink', B('Create workflow', 'brand', { c: 'fx' }))}
+    ${cell('Button, solid', B('Save', 'solid', { c: 'fx' }))}
+    ${cell('Button, outline', B('Cancel', 'outline', { c: 'fx' }))}
+    ${cell('Icon button', B('', 'ghost', { icon: 'dots', c: 'fx' }))}
+    ${cell('Input', `<div class="inp fxi" style="width:220px"><span class="grow">Marketing ops</span></div>`)}
+    ${cell('Select', `<div class="inp fxi" style="width:220px"><span class="grow">Default</span>${I('chev', 14)}</div>`)}
+    ${cell('Search', `<div class="inp ph2 fxi" style="width:220px">${I('search', 14)}<span class="grow">Search</span></div>`)}
+    ${cell('Textarea', `<div class="inp fxi" style="width:220px;height:64px;align-items:flex-start;padding-top:8px"><span class="grow">Campaign automations</span></div>`)}
+    ${cell('Checkbox', `<span class="cb on fx" style="border-radius:4px"></span><span>Send field names</span>`)}
+    ${cell('Radio', `<span class="rd on fx"></span><span>Transfer their data</span>`)}
+    ${cell('Switch', `<span class="sw on fx"></span><span>Browser use</span>`)}
+    ${cell('Tab', tabs)}
+    ${cell('Sidebar item', `<div class="si fx" style="width:180px;color:var(--text-color)">${I('house')}Overview</div>`)}
+    ${cell('Menu item (keyboard)', `<div class="menu" style="position:static;min-width:180px"><div class="mi">Rename</div><div class="mi fxm">Duplicate</div><div class="mi">Archive</div></div>`)}
+    ${cell('Link', `<span class="link fx" style="border-radius:3px">Learn more in the docs</span>`)}
+    ${cell('Card', `<div class="card fx" style="width:220px"><div class="body"><span class="ti">Sync CRM leads</span><span class="mt">Last updated 2 hours ago</span></div></div>`)}
+  </div>`;
+}
 function buildEX() { return {
+'pk-focus': { t: 'Keyboard focus, across components',
+  a: focusSheet(),
+  ac: 'A 2px light grey ring (black at 20%). Inputs also get a black border.',
+  b: pk(focusSheet()),
+  bc: 'The ring takes the brand at 24%, and inputs get a pink border. Same width and shape.' },
 'pk-overview': { t: 'Overview › Workflows',
   a: page(sidebar(), overview({ body: wfList })),
   ac: 'Black tab underline, grey active sidebar item, grey Preview badge and tags.',
