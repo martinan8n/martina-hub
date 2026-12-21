@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pink usage</title>
+<link rel="stylesheet" href="styles/ds-tokens.css?v=1">
+<style>
+@font-face { font-family: Geist; font-style: normal; font-weight: 100 900; font-display: swap; src: url('styles/fonts/Geist-Variable.woff2') format('woff2'); }
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; font-family: var(--font-family); font-weight: var(--font-weight--regular); font-size: var(--font-size--sm); line-height: var(--line-height--lg); color: var(--text-color); background: var(--color--neutral-50); -webkit-font-smoothing: antialiased; }
+p { margin: 0; }
+svg.i { width: 16px; height: 16px; flex: none; fill: currentColor; }
+
+/* ---------- report chrome ---------- */
+.top { position: sticky; top: 0; z-index: 20; background: var(--background--surface); border-bottom: var(--border); }
+.top-in { max-width: 1840px; margin: 0 auto; padding: 0 var(--spacing--xl); }
+.tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+.tabs a { display: block; padding: 0 var(--spacing--sm); height: 48px; line-height: 48px; color: var(--text-color--subtle); text-decoration: none; font-weight: var(--font-weight--medium); white-space: nowrap; border-bottom: 2px solid transparent; }
+.tabs a:hover { color: var(--text-color); }
+.tabs a.on { color: var(--color--primary); border-bottom-color: var(--color--primary); }
+.wrap { max-width: 1840px; margin: 0 auto; padding: var(--spacing--2xl) var(--spacing--xl) var(--spacing--4xl); }
+.page-h { display: flex; flex-direction: column; gap: var(--spacing--2xs); max-width: 60rem; margin-bottom: var(--spacing--2xl); }
+.page-h h1 { margin: 0; font-size: var(--font-size--2xl); font-weight: var(--font-weight--medium); letter-spacing: -0.01em; line-height: var(--line-height--md); }
+.page-h p { color: var(--text-color--subtle); font-size: var(--font-size--md); }
+section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl); border-top: var(--border); }
+.rule-h { display: flex; align-items: baseline; gap: var(--spacing--xs); margin-bottom: var(--spacing--2xs); }
+.rule-h h2 { margin: 0; font-size: var(--font-size--xl); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); }
+.rule-n { color: var(--text-color--subtler); font-size: var(--font-size--xl); }
+.rule-lead { color: var(--text-color--subtle); font-size: var(--font-size--md); max-width: 60rem; margin-bottom: var(--spacing--lg); }
+.rule-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--spacing--lg); align-items: start; }
+.exs { display: flex; flex-direction: column; gap: var(--spacing--xl); min-width: 0; }
+.pairhead, .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing--md); align-items: start; }
+.pairhead { font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); margin-bottom: calc(-1 * var(--spacing--md)); }
+.ex-t { grid-column: 1 / -1; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); margin-bottom: calc(-1 * var(--spacing--xs)); }
+.side { display: flex; flex-direction: column; gap: var(--spacing--2xs); min-width: 0; }
+.lbl { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--4xs); }
+.lbl.today { background: var(--color--neutral-200); color: var(--color--neutral-800); }
+.lbl.proposed { background: var(--color--green-200); color: var(--color--green-900); }
+.cap.nochange { padding: var(--spacing--sm); border: 1px dashed var(--border-color); border-radius: var(--radius--xs); }
+.cap { font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); }
+.frame { position: relative; border: var(--border); border-radius: var(--radius--xs); overflow: hidden; background: var(--color--neutral-50); cursor: zoom-in; box-shadow: var(--shadow--xs); }
+.frame > .pg { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.flag { outline: 2px solid var(--color--red-500); outline-offset: 3px; }
+
+/* evidence */
+.ev { background: var(--background--surface); border: var(--border); border-radius: var(--radius--sm); padding: var(--spacing--md); display: flex; flex-direction: column; gap: var(--spacing--sm); position: sticky; top: 64px; }
+.ev h3 { margin: 0; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+.ev p { font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); }
+.ev .big { font-size: var(--font-size--2xl); line-height: 1.1; letter-spacing: -0.01em; }
+.ev .big small { font-size: var(--font-size--xs); color: var(--text-color--subtle); letter-spacing: 0; margin-left: 4px; }
+.ev hr { border: 0; border-top: var(--border); margin: 0; }
+.ev ul { margin: 0; padding-left: 1.1em; font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); display: flex; flex-direction: column; gap: 2px; }
+.ev q { quotes: "\201C" "\201D"; color: var(--text-color); }
+.t { width: 100%; border-collapse: collapse; font-size: var(--font-size--xs); font-variant-numeric: tabular-nums; }
+.t th { text-align: left; font-weight: var(--font-weight--medium); color: var(--text-color--subtle); font-size: var(--font-size--2xs); padding: 0 var(--spacing--2xs) var(--spacing--3xs) 0; border-bottom: var(--border); }
+.t td { padding: var(--spacing--3xs) var(--spacing--2xs) var(--spacing--3xs) 0; border-bottom: 1px solid var(--border-color--subtle); vertical-align: top; }
+.t tr:last-child td { border-bottom: 0; }
+.t .r, .t th.r { text-align: right; padding-right: 0; }
+.t .hi { font-weight: var(--font-weight--medium); }
+.t .mut { color: var(--text-color--subtle); }
+
+/* summary */
+.sum { background: var(--background--surface); border: var(--border); border-radius: var(--radius--sm); overflow: hidden; }
+.sum .row { display: grid; grid-template-columns: 40px minmax(140px, 180px) minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing--sm); padding: var(--spacing--xs) var(--spacing--md); border-top: var(--border); align-items: center; }
+.sum .row:first-child { border-top: 0; background: var(--background--subtle); font-size: var(--font-size--2xs); color: var(--text-color--subtle); font-weight: var(--font-weight--medium); }
+.sum .row a { color: var(--text-color); text-decoration: none; font-weight: var(--font-weight--medium); }
+.sum .row a:hover { text-decoration: underline; }
+.sum .r { text-align: right; font-variant-numeric: tabular-nums; }
+.sum .n { color: var(--text-color--subtler); }
+.sum .d { color: var(--text-color--subtle); }
+.tg-h { margin: var(--spacing--xl) 0 var(--spacing--xs); font-size: var(--font-size--md); font-weight: var(--font-weight--medium); }
+details.aud { border: var(--border); border-radius: var(--radius--sm); background: var(--background--surface); }
+details.aud > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--spacing--2xs); padding: var(--spacing--sm) var(--spacing--md); font-weight: var(--font-weight--medium); }
+details.aud > summary::before { content: "›"; display: inline-block; transition: transform .15s; color: var(--text-color--subtle); }
+details.aud[open] > summary::before { transform: rotate(90deg); }
+details.aud > .sum { border: 0; border-top: var(--border); border-radius: 0; }
+details.aud > .tg-note { padding: 0 var(--spacing--md) var(--spacing--sm); }
+.subgroups { border-top: var(--border); }
+details.sub { border-top: var(--border); }
+details.sub:first-child { border-top: 0; }
+details.sub > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--spacing--2xs); padding: var(--spacing--xs) var(--spacing--md) var(--spacing--xs) var(--spacing--xl); font-size: var(--font-size--xs); }
+details.sub > summary::before { content: "›"; color: var(--text-color--subtle); transition: transform .15s; }
+details.sub[open] > summary::before { transform: rotate(90deg); }
+details.sub > .sum { border: 0; border-top: var(--border); border-radius: 0; }
+.why-in { padding: var(--spacing--sm) var(--spacing--md) var(--spacing--md); border-top: var(--border); display: flex; flex-direction: column; gap: var(--spacing--sm); max-width: 760px; }
+.why-in h3 { margin: 0; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+.why-in p, .why-in ul { font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); margin: 0; }
+.why-in ul { padding-left: 1.1em; }
+.why-in .big { font-size: var(--font-size--2xl); line-height: 1.1; }
+.why-in .big small { font-size: var(--font-size--xs); color: var(--text-color--subtle); margin-left: 4px; }
+.why-in .t { max-width: 460px; }
+details.why { margin-top: var(--spacing--xl); }
+details.more { margin-top: var(--spacing--xs); }
+details.more summary { cursor: pointer; color: var(--text-color--subtle); font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--xs); }
+.audit { margin-top: var(--spacing--xs); }
+.audit .tg-h { margin-top: 0; }
+.audit details.aud + details.aud { margin-top: var(--spacing--xs); }
+.tg-note { margin-top: var(--spacing--md); font-size: var(--font-size--xs); color: var(--text-color--subtle); max-width: 60rem; line-height: var(--line-height--xl); }
+.sum-note { margin-top: var(--spacing--sm); font-size: var(--font-size--xs); }
+.sum-note a.btn { text-decoration: none; }
+.sum.three .row a { color: var(--text-color); text-decoration: none; font-weight: var(--font-weight--medium); }
+.sum.three .row { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) minmax(0, 1fr); }
+
+
+/* pink theme for Proposed screens */
+.cb.on { background: var(--color--primary); box-shadow: none; position: relative; }
+.cb.on::after { content: ""; position: absolute; left: 4.5px; top: 1.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tr.sel { }
+.rd { width: 14px; height: 14px; border-radius: 50%; flex: none; margin-top: 2px; background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color--strong); }
+.rd.on { box-shadow: inset 0 0 0 4px var(--color--primary); }
+.inp.focus { box-shadow: inset 0 0 0 1px var(--border-color), 0 0 0 2px var(--background--surface), 0 0 0 3px var(--color--neutral-900); }
+.pk .cb.on { background: var(--background--brand); }
+.pk .rd.on { box-shadow: inset 0 0 0 4px var(--background--brand); }
+.pk .ptabs span.on { border-bottom-color: var(--background--brand); }
+.pk .sb .si.on { background: var(--color--pink-50); color: var(--text-color); }
+.pk .sb .si.on svg { color: var(--color--pink-700); }
+.pk .tr.sel { background: var(--color--pink-50); }
+.pk .inp.focus { box-shadow: inset 0 0 0 1px var(--color--pink-500), 0 0 0 3px var(--color--pink-150); }
+.pk .ptabs i.pv { border: 1px solid var(--color--pink-200); background: var(--color--pink-50); color: var(--color--pink-800); }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, var(--color--neutral-900) 70%, transparent); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+.lb.on { display: flex; }
+.lb .holder { position: relative; overflow: hidden; border-radius: var(--radius--xs); box-shadow: var(--shadow--xl); }
+.lb .holder > .pg { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+
+/* ========== product page (fixed design size, scaled) ========== */
+.pg { width: 1200px; height: 720px; display: flex; background: var(--color--neutral-50); overflow: hidden; font-size: var(--font-size--sm); color: var(--text-color); text-align: left; }
+.pg.center { align-items: center; justify-content: center; }
+/* main sidebar */
+.sb { width: 200px; flex: none; background: var(--background--surface); border-right: var(--border); display: flex; flex-direction: column; padding: var(--spacing--2xs) var(--spacing--3xs); gap: 2px; position: relative; }
+.sb-h { display: flex; align-items: center; gap: var(--spacing--4xs); height: 36px; padding: 0 var(--spacing--3xs) 0 var(--spacing--2xs); margin-bottom: var(--spacing--2xs); }
+.logo { display: flex; align-items: center; gap: 6px; margin-right: auto; font-weight: var(--font-weight--medium); font-size: var(--font-size--md); letter-spacing: -0.02em; }
+.logo i { width: 18px; height: 18px; border-radius: 5px; background: var(--background--brand); display: block; }
+.sib { width: 28px; height: 28px; border-radius: var(--radius--full); display: grid; place-items: center; color: var(--text-color--subtle); }
+.sib.on { background: var(--background--active); color: var(--text-color); }
+.si { height: 32px; display: flex; align-items: center; gap: var(--spacing--2xs); padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); color: var(--text-color--subtle); white-space: nowrap; }
+.si.on { background: var(--background--active); color: var(--text-color); }
+.sb-sec { display: flex; align-items: center; gap: 4px; font-size: var(--font-size--2xs); color: var(--text-color--subtler); font-weight: var(--font-weight--medium); padding: var(--spacing--sm) var(--spacing--2xs) var(--spacing--4xs); }
+.sb-bot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+.sb-user { display: flex; align-items: center; gap: var(--spacing--2xs); height: 40px; padding: 0 var(--spacing--2xs); border-top: var(--border); margin-top: var(--spacing--2xs); }
+.sb-user > span:not(.av) { flex: 1; }
+.av { width: 20px; height: 20px; border-radius: 50%; background: var(--color--neutral-200); display: grid; place-items: center; font-size: var(--font-size--3xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); flex: none; }
+.ssb-back { display: flex; align-items: center; gap: var(--spacing--2xs); height: 36px; padding: 0 var(--spacing--2xs); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--2xs); }
+.ssb-sec { font-size: var(--font-size--2xs); color: var(--text-color--subtler); font-weight: var(--font-weight--medium); padding: var(--spacing--xs) var(--spacing--2xs) 2px; }
+.ssb .si { height: 28px; }
+/* overview stats */
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); margin-bottom: var(--spacing--xs); }
+.stats > div { padding: var(--spacing--sm); border-left: var(--border); display: flex; flex-direction: column; gap: 6px; }
+.stats > div:first-child { border-left: 0; }
+.stats span { color: var(--text-color); font-size: var(--font-size--xs); }
+.stats b { font-weight: var(--font-weight--regular); font-size: var(--font-size--xl); }
+.ptabs i.pv { font-style: normal; font-size: var(--font-size--3xs); border: 1px dashed var(--border-color); border-radius: var(--radius--3xs); padding: 1px 5px; margin-left: 4px; color: var(--text-color--subtle); }
+/* main area */
+.pm { flex: 1; min-width: 0; padding: var(--spacing--lg) var(--spacing--xl); display: flex; flex-direction: column; gap: var(--spacing--sm); overflow: hidden; position: relative; }
+.ph { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing--sm); min-height: 56px; }
+.ph .tt { font-size: var(--font-size--xl); font-weight: var(--font-weight--medium); line-height: var(--line-height--md); min-height: 32px; display: flex; align-items: center; gap: var(--spacing--2xs); }
+.ph .sub { color: var(--text-color--subtler); }
+.ph .act { display: flex; gap: var(--spacing--xs); align-items: center; position: relative; }
+.ptabs { display: flex; border-bottom: var(--border); gap: 0; }
+.ptabs span { padding: 0 var(--spacing--sm); height: 31px; line-height: 31px; color: var(--text-color--subtle); font-weight: var(--font-weight--medium); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ptabs span.on { color: var(--color--primary); border-bottom-color: var(--color--primary); }
+.tb { display: flex; justify-content: flex-end; gap: var(--spacing--4xs); align-items: center; }
+.tb .crumb { margin-right: auto; color: var(--text-color--subtle); }
+.inp { height: var(--height--md); border-radius: var(--radius--xs); background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color); padding: 0 var(--spacing--xs); display: flex; align-items: center; gap: var(--spacing--2xs); color: var(--text-color); min-width: 0; white-space: nowrap; overflow: hidden; }
+.inp.ph2 { color: var(--text-color--subtler); }
+.inp.chg { box-shadow: inset 0 0 0 1px var(--border-color--strong); }
+.inp.w196 { width: 196px; }
+.inp .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+/* settings layout */
+.sl { flex: 1; overflow: hidden; padding: var(--spacing--2xl) var(--spacing--xl); display: flex; justify-content: center; position: relative; }
+.sl-col { width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: var(--spacing--xl); }
+.sh { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing--sm); }
+.sh .tt { font-size: var(--font-size--2xl); line-height: var(--line-height--md); }
+.sh .sub { color: var(--text-color--subtle); margin-top: 4px; }
+.ssec { display: flex; flex-direction: column; gap: var(--spacing--xs); }
+.ssec-h b { display: block; font-size: var(--font-size--md); font-weight: var(--font-weight--regular); }
+.ssec-h span { font-size: var(--font-size--2xs); color: var(--text-color--subtle); }
+.sgroup { background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); }
+.srow { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); min-height: 64px; padding: var(--spacing--xs) var(--spacing--sm); border-top: var(--border); }
+.srow:first-child { border-top: 0; }
+.srow .l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.srow .l b { font-weight: var(--font-weight--medium); display: flex; align-items: center; gap: var(--spacing--2xs); }
+.srow .l span { color: var(--text-color--subtler); }
+.srow .r { flex: none; display: flex; gap: var(--spacing--2xs); align-items: center; position: relative; }
+.srow .inp { width: 240px; }
+.sw { width: 32px; height: 18px; border-radius: 48px; background: var(--color--neutral-300); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--color--neutral-white); box-shadow: var(--shadow--xs); }
+.sw.on { background: var(--background--brand); }
+.sw.on::after { left: 16px; }
+.sw.off { opacity: .5; }
+.fld { display: flex; flex-direction: column; gap: var(--spacing--3xs); }
+.fld label { font-weight: var(--font-weight--medium); }
+.savebar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); padding: var(--spacing--xs); background: var(--background--surface); border: 1px solid var(--border-color--subtle); border-radius: var(--radius--sm); box-shadow: var(--shadow--xl); margin: 0 -13px; }
+.savebar .st { display: flex; align-items: center; gap: var(--spacing--2xs); color: var(--text-color--subtle); }
+.savebar .st i { width: 8px; height: 8px; border-radius: 50%; background: var(--color--yellow-500); }
+.savebar .act { display: flex; gap: var(--spacing--2xs); }
+
+/* DS: button */
+.btn { appearance: none; border: 0; font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing--3xs); white-space: nowrap; font-weight: var(--font-weight--medium); line-height: 1; border-radius: var(--radius--full); height: var(--height--md); padding: 0 var(--spacing--xs); font-size: var(--font-size--sm); background: transparent; color: var(--text-color); flex: none; }
+.btn.sm { height: var(--height--sm); font-size: var(--font-size--xs); }
+.btn.xs { height: var(--height--xs); font-size: var(--font-size--2xs); padding: 0 var(--spacing--2xs); }
+.btn.lg { height: var(--height--lg); padding: 0 var(--spacing--sm); }
+.btn.solid { background: var(--color--primary); color: var(--text-color--inverse); box-shadow: inset 0 0 0 1px var(--color--primary); }
+.btn.brand { background: var(--background--brand); color: var(--color--neutral-black); box-shadow: inset 0 0 0 1px var(--background--brand), var(--shadow--xs); }
+.btn.outline { background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color), var(--shadow--xs); }
+.btn.destructive { background: var(--color--red-500); color: var(--color--neutral-white); box-shadow: inset 0 0 0 1px var(--color--red-500), 0 1px 3px 0 var(--color--black-alpha-100); }
+.btn.dis { opacity: .5; }
+.split.dis { opacity: .55; }
+.btn.hov { background-color: var(--background--active); }
+.btn.solid.hov { background: color-mix(in srgb, var(--color--primary), var(--color--neutral-white) 10%); }
+.btn.brand.hov { background: color-mix(in srgb, var(--background--brand), var(--color--neutral-black) 14%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--background--brand), var(--color--neutral-black) 14%); }
+.btn.icon { width: var(--height--md); padding: 0; }
+.btn.sm.icon { width: var(--height--sm); }
+.btn.xs.icon { width: var(--height--xs); }
+.btn.full { width: 100%; }
+.split { display: inline-flex; gap: 1px; }
+.split .btn:first-child { border-radius: var(--radius--full) 0 0 var(--radius--full); padding-right: var(--spacing--2xs); }
+.split .btn:last-child { border-radius: 0 var(--radius--full) var(--radius--full) 0; width: 28px; padding: 0 6px 0 4px; }
+.link { color: inherit; text-decoration: underline; text-underline-offset: 2px; font-weight: var(--font-weight--medium); }
+/* DS: badge */
+.badge { display: inline-flex; align-items: center; gap: var(--spacing--4xs); height: var(--height--xs); padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); white-space: nowrap; background: var(--color--neutral-200); color: var(--text-color--subtle); border: 1px solid transparent; }
+.badge svg.i { width: 12px; height: 12px; }
+.badge.success { background: var(--color--green-200); color: var(--color--green-900); }
+.badge.warning { background: var(--color--yellow-200); color: var(--color--yellow-900); }
+.badge.outline { background: transparent; border-color: var(--border-color); color: var(--text-color); }
+.badge.subtle { background: var(--background--surface); border-color: var(--border-color); box-shadow: var(--shadow--xs); }
+.sdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+/* DS: callout / notice */
+.callout { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--xs); font-size: var(--font-size--2xs); line-height: var(--line-height--xl); padding: var(--spacing--xs); border: 1px solid var(--callout--border-color--info); background: var(--callout--color--background--info); color: var(--callout--color--text--info); border-radius: var(--radius); }
+.callout .msg { display: flex; align-items: center; gap: var(--spacing--xs); }
+.callout .msg svg { color: var(--callout--icon-color--info); width: 14px !important; height: 14px !important; }
+.callout.warning { border-color: var(--callout--border-color--warning); background: var(--callout--color--background--warning); color: var(--callout--color--text--warning); }
+.callout.warning .msg svg { color: var(--callout--icon-color--warning); }
+/* DS: empty state */
+.empty { border: 2px dashed var(--border-color); border-radius: var(--radius--lg); display: flex; flex-direction: column; align-items: center; gap: var(--spacing--md); padding: var(--spacing--3xl) var(--spacing--xl); text-align: center; }
+.empty .txt { display: flex; flex-direction: column; gap: var(--spacing--2xs); max-width: 32rem; }
+.empty .hd { font-size: var(--font-size--xl); line-height: var(--line-height--md); }
+.empty .ds { color: var(--text-color--subtle); }
+.empty .ico svg { width: 40px; height: 40px; stroke-width: 1.5; color: var(--text-color--subtler); }
+/* DS: card, table, menu */
+.list { display: flex; flex-direction: column; gap: var(--spacing--2xs); }
+.card { background: var(--background--surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow--xs); padding: var(--spacing--sm); display: flex; align-items: center; gap: var(--spacing--sm); position: relative; }
+.card .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.card .ti { font-weight: var(--font-weight--medium); display: flex; align-items: center; gap: var(--spacing--2xs); }
+.card .mt { font-size: var(--font-size--2xs); color: var(--text-color--subtle); display: flex; gap: var(--spacing--2xs); align-items: center; }
+.card .ap { display: flex; gap: var(--spacing--2xs); align-items: center; position: relative; }
+.tag { height: 20px; padding: 0 6px; border-radius: var(--radius--3xs); border: var(--border); font-size: var(--font-size--2xs); display: inline-flex; align-items: center; background: var(--background--surface); color: var(--text-color--subtle); }
+.ci { width: 32px; height: 32px; border-radius: var(--radius--2xs); display: grid; place-items: center; flex: none; font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); color: var(--color--neutral-white); }
+.dt { background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); }
+.dt .tr { display: grid; align-items: center; min-height: 44px; padding: 0 var(--spacing--sm); gap: var(--spacing--sm); border-top: var(--border); position: relative; }
+.dt .tr:first-child { border-top: 0; }
+.dt .th { min-height: 36px; background: var(--background--subtle); color: var(--text-color--subtle); font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); border-radius: var(--radius--xs) var(--radius--xs) 0 0; }
+.dt .mono { font-family: var(--font-family--monospace); font-size: var(--font-size--xs); color: var(--text-color--subtle); }
+.dt .mut { color: var(--text-color--subtle); }
+.dt .end { display: flex; justify-content: flex-end; gap: var(--spacing--4xs); align-items: center; position: relative; }
+.cb { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border-color--strong); background: var(--background--surface); }
+.st { display: inline-flex; align-items: center; gap: 6px; }
+.st.fail { color: var(--color--red-600); }
+.st.ok { color: var(--color--green-700); }
+.menu { position: absolute; z-index: 5; min-width: 200px; background: var(--background--surface); border-radius: var(--radius--xs); box-shadow: var(--shadow--md), 0 0 0 1px var(--border-color); padding: var(--spacing--4xs); display: flex; flex-direction: column; text-align: left; }
+.menu .mi { display: flex; align-items: center; gap: var(--spacing--2xs); height: 35px; padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); white-space: nowrap; font-weight: var(--font-weight--regular); }
+.menu .mi svg { color: var(--text-color--subtler); width: 16px !important; height: 16px !important; }
+
+.menu .mi.hov { background: var(--background--hover, var(--color--neutral-100)); }
+.menu .mi.red.hov, .menu .mi.red.hov svg { color: var(--color--red-600) !important; }
+.menu .sep { height: 1px; background: var(--border-color); margin: 2px -4px; }
+.menu .mh { font-size: var(--font-size--2xs); color: var(--text-color--subtle); padding: var(--spacing--3xs) var(--spacing--2xs) 2px; font-weight: var(--font-weight--medium); }
+.tip { position: absolute; z-index: 6; background: var(--color--neutral-900); color: var(--color--neutral-white); font-size: var(--font-size--2xs); padding: 6px 10px; border-radius: var(--radius--2xs); white-space: normal; line-height: var(--line-height--xl); }
+.tip .link { color: inherit; }
+/* DS: dialog */
+.ov { position: absolute; inset: 0; background: oklch(0 0 0 / 0.3); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.dlg { width: 400px; background: var(--background--surface); border-radius: var(--radius--lg); outline: 1px solid var(--border-color); box-shadow: 0 8px 8px var(--color--black-alpha-100), 0 32px 32px var(--color--black-alpha-100); padding: var(--spacing--md); display: flex; flex-direction: column; gap: var(--spacing--2xs); }
+.dclose { width: 24px; height: 24px; border-radius: var(--radius); display: grid; place-items: center; color: var(--text-color); flex: none; }
+.dlg.wide { width: 640px; }
+.dlg .dh { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); }
+.dlg .dtt { font-size: var(--font-size--lg); font-weight: var(--font-weight--medium); line-height: var(--line-height--xl); color: var(--color--neutral-900); display: flex; align-items: center; gap: var(--spacing--xs); }
+.dlg .dsub { font-size: var(--font-size--2xs); color: var(--text-color--subtle); font-weight: var(--font-weight--regular); }
+.dlg .dd { color: var(--color--neutral-800); line-height: 1.25; }
+.dlg .df { display: flex; justify-content: flex-end; gap: var(--spacing--2xs); margin-top: var(--spacing--md); align-items: center; }
+.dlg .df .lft { margin-right: auto; }
+.dlg .db { display: flex; flex-direction: column; gap: var(--spacing--sm); margin-top: var(--spacing--xs); }
+.dlg .ha { display: flex; gap: var(--spacing--2xs); align-items: center; }
+.dlg .split2 { display: flex; gap: var(--spacing--lg); margin-top: var(--spacing--sm); }
+.dlg .vt { display: flex; flex-direction: column; gap: 2px; width: 120px; flex: none; }
+.formbox { background: var(--background--surface); border: var(--border); border-radius: var(--radius--sm); padding: var(--spacing--lg); display: flex; flex-direction: column; gap: var(--spacing--sm); width: 360px; box-shadow: var(--shadow--xs); }
+.formbox .fh { font-size: var(--font-size--lg); font-weight: var(--font-weight--medium); text-align: center; }
+
+@media (max-width: 1100px) {
+  .rule-body { grid-template-columns: 1fr; }
+  .ev { position: static; }
+}
+@media (max-width: 700px) {
+  .wrap, .top-in { padding-left: 16px; padding-right: 16px; }
+  .pairhead { display: none; }
+  .pair { grid-template-columns: 1fr; }
+  .sum .row, .sum.three .row { grid-template-columns: 28px 1fr; }
+  .sum .row > :nth-child(n+3) { grid-column: 2; }
+  .sum .row:first-child { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="top-in">
+  <nav class="tabs" id="tabs">
+    <a href="#summary" class="on">Summary</a>
+    <a href="#page">A page</a>
+    <a href="#selection">A list with selection</a>
+    <a href="#modal">A modal</a>
+    <a href="#form">A settings form</a>
+  </nav>
+</div></div>
+
+<main class="wrap">
+<header class="page-h" id="summary">
+  <h1>Pink usage</h1>
+  <p>Today pink is only on the main create button, switches and the chat send. The proposal makes pink the accent for anything selected, active or on, across the same components. Buttons still follow Button rules: one pink action per screen.</p>
+</header>
+
+<div class="sum">
+  <div class="row"><span>#</span><span>Component</span><span>Today</span><span>Proposed</span></div>
+  <div class="row"><span class="n">1</span><span>Checkbox</span><span class="d">Black when checked</span><span class="d">Pink when checked</span></div>
+  <div class="row"><span class="n">2</span><span>Radio</span><span class="d">Black dot</span><span class="d">Pink dot</span></div>
+  <div class="row"><span class="n">3</span><span>Switch</span><span class="d">Pink when on</span><span class="d">No change</span></div>
+  <div class="row"><span class="n">4</span><span>Tabs</span><span class="d">Black underline</span><span class="d">Pink underline</span></div>
+  <div class="row"><span class="n">5</span><span>Sidebar</span><span class="d">Grey fill on the active item</span><span class="d">Pink tint and pink icon</span></div>
+  <div class="row"><span class="n">6</span><span>Selected rows</span><span class="d">No highlight</span><span class="d">Light pink row</span></div>
+  <div class="row"><span class="n">7</span><span>Focus ring</span><span class="d">Black</span><span class="d">Pink</span></div>
+  <div class="row"><span class="n">8</span><span>Preview badge</span><span class="d">Grey dashed</span><span class="d">Light pink</span></div>
+</div>
+<div class="callout sum-note"><span class="msg"><svg class="i" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.5 5.5 0 0 0 5.5-5.5v-1.5a5.5 5.5 0 0 0-5.5-5.5zm1.5 10h-1.5V8h1.5zM8.1 4a.9.9 0 0 1 .9.9v.2a.9.9 0 0 1-.9.9h-.2a.9.9 0 0 1-.9-.9v-.2a.9.9 0 0 1 .9-.9z"/></svg>
+<span>Pink never marks errors, warnings, Upgrade or destructive actions.</span></span></div>
+
+<section class="rule" id="page">
+  <div class="rule-h"><span class="rule-n">1</span><h2>A page</h2></div>
+  <p class="rule-lead">Tabs, sidebar and badges take pink for "where you are". The header create button stays the one pink action.</p>
+  <div class="exs" data-exs="pk-overview"></div>
+</section>
+
+<section class="rule" id="selection">
+  <div class="rule-h"><span class="rule-n">2</span><h2>A list with selection</h2></div>
+  <p class="rule-lead">Checked rows and their checkboxes take pink, so the selection is easy to see.</p>
+  <div class="exs" data-exs="pk-exec"></div>
+</section>
+
+<section class="rule" id="modal">
+  <div class="rule-h"><span class="rule-n">3</span><h2>A modal</h2></div>
+  <p class="rule-lead">The selected radio and the focused field take pink. Delete stays red; pink is never destructive.</p>
+  <div class="exs" data-exs="pk-user"></div>
+</section>
+
+<section class="rule" id="form">
+  <div class="rule-h"><span class="rule-n">4</span><h2>A settings form</h2></div>
+  <p class="rule-lead">Switches are already pink. The active settings item and the focused field now match them.</p>
+  <div class="exs" data-exs="pk-assistant"></div>
+</section>
+</main>
+
+
+<div class="lb" id="lb"><div class="holder" id="lbh"></div></div>
+
+<script>
+/* ---------- icons (lucide) ---------- */
+const P = {"plus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75 7.25h6.5v1.5h-6.5v6.5h-1.5v-6.5H.75v-1.5h6.5V.75h1.5z\"/></svg>\n", "chev": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.56 5.25 8 12.81.44 5.25 1.5 4.19l6.5 6.5 6.5-6.5z\"/></svg>\n", "dots": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M3.2 6.5a1.3 1.3 0 0 1 1.3 1.3v.4a1.3 1.3 0 0 1-1.3 1.3h-.4a1.3 1.3 0 0 1-1.3-1.3v-.4a1.3 1.3 0 0 1 1.3-1.3zm5 0a1.3 1.3 0 0 1 1.3 1.3v.4a1.3 1.3 0 0 1-1.3 1.3h-.4a1.3 1.3 0 0 1-1.3-1.3v-.4a1.3 1.3 0 0 1 1.3-1.3zm5 0a1.3 1.3 0 0 1 1.3 1.3v.4a1.3 1.3 0 0 1-1.3 1.3h-.4a1.3 1.3 0 0 1-1.3-1.3v-.4a1.3 1.3 0 0 1 1.3-1.3z\"/></svg>\n", "trash": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M3.25 13.75h9.5V6.5h1.5v8.75H1.75V6.5h1.5zm3.6-2.5h-1.5V6.5h1.5zm3.8 0h-1.5V6.5h1.5zm-1.9-8.5h6.5v1.5H.75v-1.5h6.5V.25h1.5z\"/></svg>\n", "ext": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2.5 13.5h11.75V15H1V1.75h1.5zM15 10h-1.5V3.56l-6.75 6.75-1.06-1.06 6.75-6.75H6V1h9z\"/></svg>\n", "info": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.5 5.5 0 0 0 5.5-5.5v-1.5a5.5 5.5 0 0 0-5.5-5.5zm1.5 10h-1.5V8h1.5zM8.1 4a.9.9 0 0 1 .9.9v.2a.9.9 0 0 1-.9.9h-.2a.9.9 0 0 1-.9-.9v-.2a.9.9 0 0 1 .9-.9z\"/></svg>\n", "warn": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M5.402 2.25c1.155-2 4.04-2 5.196 0l4.763 8.25c1.155 2-.289 4.5-2.598 4.5H3.237C.928 15-.516 12.5.64 10.5zM9.3 3a1.5 1.5 0 0 0-2.6 0l-4.763 8.25a1.5 1.5 0 0 0 1.3 2.25h9.525a1.5 1.5 0 0 0 1.3-2.25zM8.1 9.75a.9.9 0 0 1 .901.9v.2a.9.9 0 0 1-.9.9h-.2a.9.9 0 0 1-.9-.9v-.2a.9.9 0 0 1 .9-.9zm.651-1.5h-1.5v-3h1.5z\"/></svg>\n", "retry": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M6.5 10.25H3.151l1.09 1.635A4.75 4.75 0 0 0 8.193 14h.931a4.75 4.75 0 0 0 4.643-3.75h1.527l-.013.071A6.25 6.25 0 0 1 9.124 15.5h-.93a6.25 6.25 0 0 1-5.2-2.783L2 11.227v3.523H.5v-6h6zM7.807.5a6.25 6.25 0 0 1 5.2 2.783L14 4.773V1.25h1.5v6h-6v-1.5h3.349l-1.09-1.635A4.75 4.75 0 0 0 7.807 2h-.931a4.75 4.75 0 0 0-4.643 3.75H.706l.013-.071A6.25 6.25 0 0 1 6.876.5z\"/></svg>\n", "x": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m15.06 2-6 6 6 6L14 15.06l-6-6-6 6L.94 14l6-6-6-6L2 .94l6 6 6-6z\"/></svg>\n", "lock": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.25.5A3.75 3.75 0 0 1 12 4.25V7h3v8H1V7h3V4.25A3.75 3.75 0 0 1 7.75.5zm-5.75 13h11v-5h-11zM7.75 2A2.25 2.25 0 0 0 5.5 4.25V7h5V4.25A2.25 2.25 0 0 0 8.25 2z\"/></svg>\n", "variable": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M4.176 2.38A5.72 5.72 0 0 0 1.5 7.224v1.552c0 2.04 1.069 3.83 2.676 4.843L3.47 14.95A7.22 7.22 0 0 1 0 8.776V7.224A7.22 7.22 0 0 1 3.47 1.05zm8.351-1.33A7.22 7.22 0 0 1 16 7.224v1.552a7.22 7.22 0 0 1-3.473 6.174l-.704-1.33A5.72 5.72 0 0 0 14.5 8.775V7.224a5.72 5.72 0 0 0-2.677-4.844zM11.31 5.444l-.502.558L9.008 8l1.8 1.998.502.558-1.116 1.004-.502-.558L8 9.122l-1.692 1.88-.502.558-1.116-1.004.502-.558L6.99 8 5.192 6.002l-.502-.558L5.806 4.44l.502.558L8 6.878l1.692-1.88.502-.558z\"/></svg>\n", "workflow": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M11.375 1a3.875 3.875 0 0 1 0 7.75h-6.75a2.375 2.375 0 1 0 0 4.75H9.25V15H4.625a3.875 3.875 0 0 1 0-7.75h6.75a2.375 2.375 0 1 0 0-4.75H6.75V1zM15 15h-3v-3h3zM2.725.875a1.4 1.4 0 0 1 1.4 1.4v.45a1.4 1.4 0 0 1-1.4 1.4h-.45a1.4 1.4 0 0 1-1.4-1.4v-.45a1.4 1.4 0 0 1 1.4-1.4z\"/></svg>\n", "house": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m8.375.6 6.5 3.75.375.216V14.75H.75V4.566l.375-.215L7.625.6 8 .384zM2.25 5.434v7.817h5v-5.5h1.5v5.5h5V5.433L8 2.115z\"/></svg>\n", "user": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M11.25 1A3.75 3.75 0 0 1 15 4.75V15H3.25v-3.25H.393l.41-1.028 1.683-4.207A2.875 2.875 0 0 1 3.625 1zm-8.643 9.25H4.75v3.25h8.75v-3.25H8.25v-3a.5.5 0 0 0-.5-.5H4.008zM3.625 2.5a1.375 1.375 0 0 0 0 2.75H7.75a2 2 0 0 1 2 2v1.5h3.75v-4a2.25 2.25 0 0 0-2.25-2.25z\"/></svg>\n", "share": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2.25 11.5a2.25 2.25 0 0 0 2.25 2.25h7a2.25 2.25 0 0 0 2.25-2.25V10h1.5v1.5a3.75 3.75 0 0 1-3.75 3.75h-7A3.75 3.75 0 0 1 .75 11.5V10h1.5zm11.31-5.75L12.5 6.81 8.75 3.06V10h-1.5V3.06L3.5 6.81 2.44 5.75 8 .19z\"/></svg>\n", "chat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.5.5a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H.09l1.219-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 7-7zM7.5 2A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.35 3.8l.235.12.911.454-.705.736L3.609 14H8.5A5.5 5.5 0 0 0 14 8.5v-1A5.5 5.5 0 0 0 8.5 2z\"/></svg>\n", "layers": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.5 14.25H.5v-1.5h15zM12.69 2.208l2.75 6.5.442 1.042H.118L.56 8.708l2.75-6.5.193-.458h8.994zM2.38 8.25h11.24l-2.117-5H4.497z\"/></svg>\n", "grid": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M7 15H1V9h6zm8 0H9V9h6zM2.5 13.5h3v-3h-3zm8 0h3v-3h-3zM7 7H1V1h6zm8 0H9V1h6zM2.5 5.5h3v-3h-3zm8 0h3v-3h-3z\"/></svg>\n", "chart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2.5 13.5H15V15H1V1h1.5zM6.75 11h-1.5V6.25h1.5zm3.75 0H9V1h1.5zm3.75 0h-1.5V3.75h1.5z\"/></svg>\n", "wrench": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M6.25 5.25h3.5V.5H11a4.75 4.75 0 0 1 4.75 4.75V6a4.75 4.75 0 0 1-3.5 4.582V15.5h-8.5v-4.918A4.75 4.75 0 0 1 .25 6v-.75A4.75 4.75 0 0 1 5 .5h1.25zm5 1.5h-6.5V2.01a3.25 3.25 0 0 0-3 3.24V6a3.25 3.25 0 0 0 2.843 3.224l.657.082V14h5.5V9.306l.657-.082A3.25 3.25 0 0 0 14.25 6v-.75a3.25 3.25 0 0 0-3-3.24z\"/></svg>\n", "search": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M7.589.75a5.66 5.66 0 0 1 5.661 5.661V7.59a5.63 5.63 0 0 1-1.165 3.435l3.225 3.226-1.06 1.06-3.226-3.225A5.63 5.63 0 0 1 7.59 13.25H6.41A5.66 5.66 0 0 1 .75 7.589V6.41A5.66 5.66 0 0 1 6.411.75zM6.41 2.25a4.16 4.16 0 0 0-4.16 4.161V7.59a4.16 4.16 0 0 0 4.161 4.161H7.59a4.16 4.16 0 0 0 4.161-4.161V6.41a4.16 4.16 0 0 0-4.162-4.16z\"/></svg>\n", "panel": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.5 14.75H.5V1.25h15zm-9.25-1.5H14V2.75H6.25zm-4.25 0h2.75V2.75H2z\"/></svg>\n", "updown": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M13.31 10.5 8 15.81 2.69 10.5l1.06-1.06L8 13.69l4.25-4.25zm0-5-1.06 1.06L8 2.31 3.75 6.56 2.69 5.5 8 .19z\"/></svg>\n", "funnel": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.25 3.296a3.75 3.75 0 0 1-1.427 2.943L10.5 8.863v4.6l-.415.208-3.5 1.75-1.085.543v-7.1L2.177 6.238A3.75 3.75 0 0 1 .75 3.296V1h14.5zm-13 0c0 .688.315 1.34.855 1.767l3.61 2.848.285.226v5.4l2-1v-4.4l.285-.226 3.61-2.848a2.25 2.25 0 0 0 .855-1.767V2.5H2.25z\"/></svg>\n", "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M9.06 1.5 3.31 7.25h11.94v1.5H3.31l5.75 5.75L8 15.56.44 8 8 .44z\"/></svg>\n", "ccheck": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.5 5.5 0 0 0 5.5-5.5v-1.5a5.5 5.5 0 0 0-5.5-5.5zM12.31 6 7 11.31 3.69 8l1.06-1.06L7 9.19l4.25-4.25z\"/></svg>\n", "cx": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.5 5.5 0 0 0 5.5-5.5v-1.5a5.5 5.5 0 0 0-5.5-5.5zm4.31 3.75L9.06 8l2.5 2.5-1.06 1.06L8 9.06l-2.5 2.5-1.06-1.06L6.94 8l-2.5-2.5L5.5 4.44 8 6.94l2.5-2.5z\"/></svg>\n", "star": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M5.785 1.625c.82-1.97 3.612-1.97 4.431 0l.946 2.274 2.455.196c2.128.17 2.99 2.827 1.369 4.216l-1.871 1.601.572 2.396c.495 2.076-1.763 3.717-3.585 2.604L8 13.628l-2.101 1.284c-1.822 1.112-4.08-.528-3.586-2.604l.571-2.397-1.869-1.6c-1.62-1.389-.758-4.045 1.37-4.216l2.453-.196zm3.047.576c-.308-.739-1.355-.739-1.662 0L6.047 4.898l-.175.423-.456.037-2.912.233c-.797.064-1.12 1.06-.513 1.58l2.218 1.9.347.298-.106.446-.678 2.84c-.185.779.662 1.394 1.345.977l2.492-1.521.392-.24.39.24 2.492 1.521c.684.417 1.53-.198 1.345-.976l-.678-2.841-.106-.446.349-.298 2.217-1.9c.608-.52.285-1.516-.513-1.58l-2.911-.233-.457-.037-.176-.423z\"/></svg>\n", "folder": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M9.025 4h6.225v10.75H.75V1.25h7.275zM2.25 13.25h11.5V5.5H7.975l-1-2.75H2.25z\"/></svg>\n", "shield": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15 7.853a6.75 6.75 0 0 1-3.277 5.788l-3.337 2.003-.386.231-.386-.231-3.337-2.003A6.75 6.75 0 0 1 1 7.853V1h14zm-12.5 0a5.25 5.25 0 0 0 2.549 4.502L8 14.125l2.951-1.77A5.25 5.25 0 0 0 13.5 7.853V2.5h-11z\"/></svg>\n", "copy": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M11.5 15H1V4.5h10.5zm-9-1.5H10V6H2.5zm12.5-2h-1.5v-9h-9V1H15z\"/></svg>\n", "pkg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m15.25 10.56-4.69 4.69H.75V5.44L5.44.75h9.81zm-13 3.19H9.5V6.5H2.25zM11 6.06v6.63l2.75-2.75V3.31zM3.31 5h6.63l2.75-2.75H6.06z\"/></svg>\n", "sparkle": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m3.56 13.5-2.31 2.31-1.06-1.06 2.31-2.31zm12.25 1.25-1.06 1.06-2.31-2.31 1.06-1.06zM6.446 1.495c.522-1.46 2.586-1.46 3.108 0l1.302 3.648 3.649 1.303c1.46.522 1.46 2.586 0 3.108l-3.649 1.302-1.302 3.649c-.522 1.46-2.586 1.46-3.108 0l-1.303-3.649-3.648-1.302c-1.46-.522-1.46-2.586 0-3.108l3.648-1.303zM8 1.9a.16.16 0 0 0-.088.025.14.14 0 0 0-.054.075L6.437 5.982l-.12.334-.335.12L2 7.859a.14.14 0 0 0-.075.054A.16.16 0 0 0 1.9 8q.002.056.025.088c.01.016.03.037.075.054l3.982 1.421.334.12.12.335L7.859 14a.14.14 0 0 0 .054.075A.16.16 0 0 0 8 14.1a.16.16 0 0 0 .088-.025.14.14 0 0 0 .054-.075l1.421-3.982.12-.334.335-.12L14 8.141a.14.14 0 0 0 .075-.054A.16.16 0 0 0 14.1 8a.16.16 0 0 0-.025-.088.14.14 0 0 0-.075-.054l-3.982-1.421-.334-.12-.12-.335L8.141 2a.14.14 0 0 0-.054-.075A.16.16 0 0 0 8 1.9m-4.44.6L2.5 3.56.19 1.25 1.25.19zm12.25-1.25L13.5 3.56 12.44 2.5 14.75.19z\"/></svg>\n", "bot": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75 4.5H15V15h-1.5V6h-11v9H1V4.5h6.25V.25h1.5zm-1 6.25h-1.5v-3h1.5zm4 0h-1.5v-3h1.5z\"/></svg>\n", "keyround": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M12.5 1.25a3.25 3.25 0 0 1 3.25 3.25v7a3.25 3.25 0 0 1-6.5 0V8.75h-3v5.75h-1.5V8.75h-3v5.75H.25V7.25h9V4.5a3.25 3.25 0 0 1 3.25-3.25m0 1.5a1.75 1.75 0 0 0-1.75 1.75v7a1.75 1.75 0 1 0 3.5 0v-7a1.75 1.75 0 0 0-1.75-1.75\"/></svg>\n", "table": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15 15H1V1h14zm-6.25-1.5h4.75v-2.667H8.75zm-6.25 0h4.75v-2.667H2.5zm6.25-4.167h4.75V6.667H8.75zm-6.25 0h4.75V6.667H2.5zm0-4.166h11V2.5h-11z\"/></svg>\n", "book": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M4 1.25a4.25 4.25 0 0 1 4 2.812 4.25 4.25 0 0 1 4-2.812h3.25V12.5h-3.5a3 3 0 0 0-2.988 2.75H7.238A3 3 0 0 0 4.25 12.5H.75V1.25zM2.25 11H4a4.24 4.24 0 0 1 3.25 1.513V6A3.25 3.25 0 0 0 4 2.75H2.25zM12 2.75A3.25 3.25 0 0 0 8.75 6v6.513A4.24 4.24 0 0 1 12 11h1.75V2.75z\"/></svg>\n", "inbox": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M12 .75A3.25 3.25 0 0 1 15.25 4v8A3.25 3.25 0 0 1 12 15.25H4A3.25 3.25 0 0 1 .75 12V4A3.25 3.25 0 0 1 4 .75zm1.75 7.987A3.23 3.23 0 0 1 12 9.25h-1.042a3 3 0 0 1-5.916 0H4a3.23 3.23 0 0 1-1.75-.513V12c0 .966.784 1.75 1.75 1.75h8A1.75 1.75 0 0 0 13.75 12zM4 2.25A1.75 1.75 0 0 0 2.25 4v2c0 .966.784 1.75 1.75 1.75h2.5v1a1.5 1.5 0 1 0 3 0v-1H12A1.75 1.75 0 0 0 13.75 6V4A1.75 1.75 0 0 0 12 2.25z\"/></svg>\n", "newchat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M6.5 2.092A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.349 3.8l.235.12.911.454-.705.736L3.61 14H8.5a5.5 5.5 0 0 0 5.408-4.5h1.52a7 7 0 0 1-6.928 6H.09l1.218-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 6-6.928zm6.25 1.158h3v1.5h-3v3h-1.5v-3h-3v-1.5h3v-3h1.5z\"/></svg>\n", "laptop": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.5 14.25H.5v-1.5h15zM12.69 2.208l2.75 6.5.442 1.042H.118L.56 8.708l2.75-6.5.193-.458h8.994zM2.38 8.25h11.24l-2.117-5H4.497z\"/></svg>\n", "sparkchat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.5.5a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7H.09l1.219-1.27 1.73-1.802A5.75 5.75 0 0 1 .5 7.66V7.5a7 7 0 0 1 7-7zM7.5 2A5.5 5.5 0 0 0 2 7.5v.16c0 1.61.91 3.081 2.35 3.8l.235.12.911.454-.705.736L3.609 14H8.5A5.5 5.5 0 0 0 14 8.5v-1A5.5 5.5 0 0 0 8.5 2z\"/></svg>\n", "pencil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m15.81 5.75-9.5 9.5H.75V9.69l9.5-9.5zm-13.56 8h2.99a3.25 3.25 0 0 0-1.996-2.753 3.3 3.3 0 0 0-.994-.237zm.914-4.354a4.75 4.75 0 0 1 3.225 2.787q.13.319.215.652l3.632-3.634a3.8 3.8 0 0 0-.271-1.137 3.75 3.75 0 0 0-3.168-2.302zM8.07 4.49a5.25 5.25 0 0 1 2.143 1.298A5.25 5.25 0 0 1 11.51 7.93l2.18-2.18-3.439-3.44z\"/></svg>\n", "download": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2.25 11.5a2.25 2.25 0 0 0 2.25 2.25h7a2.25 2.25 0 0 0 2.25-2.25V10h1.5v1.5a3.75 3.75 0 0 1-3.75 3.75h-7A3.75 3.75 0 0 1 .75 11.5V10h1.5zm6.5-4.31 3.75-3.75 1.06 1.06L8 10.06 2.44 4.5 3.5 3.44l3.75 3.75V.25h1.5z\"/></svg>\n", "link2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M3.997 6.312 2.784 7.525a3.5 3.5 0 0 0 0 4.95l.74.74a3.5 3.5 0 0 0 4.95 0l1.213-1.213 1.06 1.06-1.213 1.213a5 5 0 0 1-7.07 0l-.74-.74a5 5 0 0 1 0-7.07L2.937 5.25zM11.06 6l-5.061 5.06L4.939 10l5.06-5.061zM6.464 1.724a5 5 0 0 1 7.07 0l.74.74a5 5 0 0 1 0 7.07l-1.212 1.214L12 9.687l1.213-1.213a3.5 3.5 0 0 0 0-4.95l-.74-.74a3.5 3.5 0 0 0-4.95 0L6.312 3.999 5.25 2.937z\"/></svg>\n", "upload": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2.25 11.5a2.25 2.25 0 0 0 2.25 2.25h7a2.25 2.25 0 0 0 2.25-2.25V10h1.5v1.5a3.75 3.75 0 0 1-3.75 3.75h-7A3.75 3.75 0 0 1 .75 11.5V10h1.5zm11.31-5.75L12.5 6.81 8.75 3.06V10h-1.5V3.06L3.5 6.81 2.44 5.75 8 .19z\"/></svg>\n", "database": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M11.5.75a3.75 3.75 0 0 1 3.75 3.75v7a3.75 3.75 0 0 1-3.75 3.75h-7A3.75 3.75 0 0 1 .75 11.5v-7A3.75 3.75 0 0 1 4.5.75zM13.75 11a3.74 3.74 0 0 1-2.25.75h-7A3.74 3.74 0 0 1 2.25 11v.5a2.25 2.25 0 0 0 2.25 2.25h7a2.25 2.25 0 0 0 2.25-2.25zm0-3.5a3.74 3.74 0 0 1-2.25.75h-7a3.74 3.74 0 0 1-2.25-.75V8a2.25 2.25 0 0 0 2.25 2.25h7A2.25 2.25 0 0 0 13.75 8zM4.5 2.25a2.25 2.25 0 0 0 0 4.5h7a2.25 2.25 0 0 0 0-4.5z\"/></svg>\n", "s_circle_user_round": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-2.596 9.5H7.75v.75l.001 3.75h.999a5.5 5.5 0 0 0 5.292-4H10.75v-3a.5.5 0 0 0-.5-.5H7.5l-.013-.001zm-1.762-7.2a5.5 5.5 0 0 0-2.642 4.7v1.5a5.5 5.5 0 0 0 4.5 5.407V11.25H3.846l.468-1.055 1.694-3.808A3.25 3.25 0 0 1 4.392 2.55m3.108-.8a1.75 1.75 0 0 0 0 3.5h2.75a2 2 0 0 1 2 2v1.5h2v-1.5a5.5 5.5 0 0 0-5.5-5.5z\"/></svg>\n", "s_users": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M4.568.75c-.36.441-.641.948-.825 1.5H3.25a1.5 1.5 0 0 0-1.5 1.5V4c0 .69.56 1.25 1.25 1.25h1.057l-.349.998-1.4 4.002H3.75v3.5H5v1.5H2.25v-3.5H.193l.349-.998 1.466-4.19A2.75 2.75 0 0 1 .25 4v-.25a3 3 0 0 1 3-3zm11.182 14.5h-8v-3.5H5.143l.41-1.028 1.664-4.159A2.998 2.998 0 0 1 8.25.75h7.5zm-8.393-5H9.25v3.5h5v-4h-3v-2.5a.5.5 0 0 0-.5-.5H8.758zm.893-8a1.5 1.5 0 1 0 0 3h2.5a2 2 0 0 1 2 2v1h1.5v-6z\"/></svg>\n", "s_briefcase": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.5.5a2.75 2.75 0 0 1 2.75 2.75V4H15v11.25H1V4h3.75v-.75A2.75 2.75 0 0 1 7.5.5zm5 8.5a3.74 3.74 0 0 1-2.25.75h-2.5v2h-1.5v-2h-2.5A3.74 3.74 0 0 1 2.5 9v4.75h11zm-11-3a2.25 2.25 0 0 0 2.25 2.25h6.5A2.25 2.25 0 0 0 13.5 6v-.5h-11zm5-4c-.69 0-1.25.56-1.25 1.25V4h3.5v-.75C9.75 2.56 9.19 2 8.5 2z\"/></svg>\n", "s_sparkles": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m3.56 13.5-2.31 2.31-1.06-1.06 2.31-2.31zm12.25 1.25-1.06 1.06-2.31-2.31 1.06-1.06zM6.446 1.495c.522-1.46 2.586-1.46 3.108 0l1.302 3.648 3.649 1.303c1.46.522 1.46 2.586 0 3.108l-3.649 1.302-1.302 3.649c-.522 1.46-2.586 1.46-3.108 0l-1.303-3.649-3.648-1.302c-1.46-.522-1.46-2.586 0-3.108l3.648-1.303zM8 1.9a.16.16 0 0 0-.088.025.14.14 0 0 0-.054.075L6.437 5.982l-.12.334-.335.12L2 7.859a.14.14 0 0 0-.075.054A.16.16 0 0 0 1.9 8q.002.056.025.088c.01.016.03.037.075.054l3.982 1.421.334.12.12.335L7.859 14a.14.14 0 0 0 .054.075A.16.16 0 0 0 8 14.1a.16.16 0 0 0 .088-.025.14.14 0 0 0 .054-.075l1.421-3.982.12-.334.335-.12L14 8.141a.14.14 0 0 0 .075-.054A.16.16 0 0 0 14.1 8a.16.16 0 0 0-.025-.088.14.14 0 0 0-.075-.054l-3.982-1.421-.334-.12-.12-.335L8.141 2a.14.14 0 0 0-.054-.075A.16.16 0 0 0 8 1.9m-4.44.6L2.5 3.56.19 1.25 1.25.19zm12.25-1.25L13.5 3.56 12.44 2.5 14.75.19z\"/></svg>\n", "s_brain": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M10.25.25a3 3 0 0 1 3 3v.013A2.75 2.75 0 0 1 15.75 6a2.74 2.74 0 0 1-.867 2 2.74 2.74 0 0 1 .867 2 2.75 2.75 0 0 1-2.5 2.736v.014a3 3 0 0 1-3 3A3 3 0 0 1 8 14.73a3 3 0 0 1-2.25 1.02 3 3 0 0 1-3-3v-.014A2.748 2.748 0 0 1 1.116 8 2.749 2.749 0 0 1 2.75 3.263V3.25a3 3 0 0 1 3-3c.897 0 1.7.395 2.25 1.02A3 3 0 0 1 10.25.25m-4.5 1.5a1.5 1.5 0 0 0-1.5 1.5v1.5H3a1.25 1.25 0 1 0 0 2.5h1.75v1.5H3a1.25 1.25 0 1 0 0 2.5h1.25v1.5a1.5 1.5 0 0 0 3 0v-9.5a1.5 1.5 0 0 0-1.5-1.5m4.5 0a1.5 1.5 0 0 0-1.5 1.5v9.5a1.5 1.5 0 0 0 3 0v-1.5H13a1.25 1.25 0 1 0 0-2.5h-1.75v-1.5H13a1.25 1.25 0 1 0 0-2.5h-1.25v-1.5a1.5 1.5 0 0 0-1.5-1.5\"/></svg>\n", "s_plug": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M5.25 5.25h5.5v-5h1.5v5h3V7.5a4.75 4.75 0 0 1-4.75 4.75H8.75v3.5H.25v-1.5h7v-2H5.5A4.75 4.75 0 0 1 .75 7.5V5.25h3v-5h1.5zm-3 2.25a3.25 3.25 0 0 0 3.25 3.25h5a3.25 3.25 0 0 0 3.25-3.25v-.75H2.25z\"/></svg>\n", "s_box": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m15.25 10.56-4.69 4.69H.75V5.44L5.44.75h9.81zm-13 3.19H9.5V6.5H2.25zM11 6.06v6.63l2.75-2.75V3.31zM3.31 5h6.63l2.75-2.75H6.06z\"/></svg>\n", "s_vault": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15 15H1V1h14zM2.5 13.5h11v-11h-11zM12.06 5l-1.595 1.595c.18.346.285.738.285 1.155v.5c0 .417-.105.809-.285 1.154L12.06 11 11 12.06l-1.596-1.595c-.345.18-.737.285-1.154.285h-.5a2.5 2.5 0 0 1-1.155-.285L5 12.06 3.94 11l1.594-1.596A2.5 2.5 0 0 1 5.25 8.25v-.5c0-.417.103-.81.283-1.155L4.47 5.53 3.94 5 5 3.94l1.595 1.594c.345-.18.738-.284 1.155-.284h.5c.417 0 .809.104 1.154.284L11 3.94zM7.75 6.75a1 1 0 0 0-1 1v.5a1 1 0 0 0 1 1h.5a1 1 0 0 0 1-1v-.5a1 1 0 0 0-1-1z\"/></svg>\n", "s_flow": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M11.25.75a3.5 3.5 0 1 1 0 7h-6.5a2 2 0 1 0 0 4h6.5V9.599l3.416 2.277.936.624-.936.624-3.416 2.277V13.25h-6.5a3.5 3.5 0 1 1 0-7h6.5a2 2 0 1 0 0-4H2V.75z\"/></svg>\n", "s_key_round": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M12.5 1.25a3.25 3.25 0 0 1 3.25 3.25v7a3.25 3.25 0 0 1-6.5 0V8.75h-3v5.75h-1.5V8.75h-3v5.75H.25V7.25h9V4.5a3.25 3.25 0 0 1 3.25-3.25m0 1.5a1.75 1.75 0 0 0-1.75 1.75v7a1.75 1.75 0 1 0 3.5 0v-7a1.75 1.75 0 0 0-1.75-1.75\"/></svg>\n", "s_git_branch": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M3.491.25A2.76 2.76 0 0 1 6.25 3.009v.482c0 1.35-.97 2.471-2.25 2.71v3.597A2.76 2.76 0 0 1 6.201 12H12V6.201a2.76 2.76 0 0 1-2.25-2.71V3.01A2.76 2.76 0 0 1 12.509.25h.482a2.76 2.76 0 0 1 2.759 2.759v.482c0 1.35-.97 2.471-2.25 2.71V13.5H6.201a2.76 2.76 0 0 1-2.71 2.25H3.01a2.76 2.76 0 0 1-2.76-2.759v-.482c0-1.35.97-2.472 2.25-2.711V6.2A2.76 2.76 0 0 1 .25 3.49v-.48A2.76 2.76 0 0 1 3.009.25zm-.482 11a1.26 1.26 0 0 0-1.259 1.259v.482a1.26 1.26 0 0 0 1.259 1.259h.482a1.26 1.26 0 0 0 1.259-1.259v-.482a1.26 1.26 0 0 0-1.259-1.259zm0-9.5A1.26 1.26 0 0 0 1.75 3.009v.482A1.26 1.26 0 0 0 3.009 4.75h.482A1.26 1.26 0 0 0 4.75 3.491V3.01a1.26 1.26 0 0 0-1.259-1.259zm9.5 0a1.26 1.26 0 0 0-1.259 1.259v.482a1.26 1.26 0 0 0 1.259 1.259h.482a1.26 1.26 0 0 0 1.259-1.259V3.01a1.26 1.26 0 0 0-1.259-1.259z\"/></svg>\n", "s_circles": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M6.2 4.75a5.05 5.05 0 0 1 5.05 5.05v.9a5.05 5.05 0 0 1-5.05 5.05h-.9A5.05 5.05 0 0 1 .25 10.7v-.9A5.05 5.05 0 0 1 5.3 4.75zm-.9 1.5A3.55 3.55 0 0 0 1.75 9.8v.9a3.55 3.55 0 0 0 3.55 3.55h.9a3.55 3.55 0 0 0 3.55-3.55v-.9A3.55 3.55 0 0 0 6.2 6.25zm5.4-6a5.05 5.05 0 0 1 5.05 5.05v.9a5.05 5.05 0 0 1-2.748 4.494V9.8q-.001-.434-.056-.853A3.54 3.54 0 0 0 14.25 6.2v-.9a3.55 3.55 0 0 0-3.55-3.55h-.9a3.54 3.54 0 0 0-2.75 1.304A7 7 0 0 0 6.202 3h-.897A5.05 5.05 0 0 1 9.8.25z\"/></svg>\n", "s_mcp": "<svg fill=\"currentColor\" fill-rule=\"evenodd\" height=\"1em\" style=\"flex:none;line-height:1\" viewBox=\"0 0 24 24\" width=\"1em\" xmlns=\"http://www.w3.org/2000/svg\"><title>ModelContextProtocol</title><path d=\"M15.688 2.343a2.588 2.588 0 00-3.61 0l-9.626 9.44a.863.863 0 01-1.203 0 .823.823 0 010-1.18l9.626-9.44a4.313 4.313 0 016.016 0 4.116 4.116 0 011.204 3.54 4.3 4.3 0 013.609 1.18l.05.05a4.115 4.115 0 010 5.9l-8.706 8.537a.274.274 0 000 .393l1.788 1.754a.823.823 0 010 1.18.863.863 0 01-1.203 0l-1.788-1.753a1.92 1.92 0 010-2.754l8.706-8.538a2.47 2.47 0 000-3.54l-.05-.049a2.588 2.588 0 00-3.607-.003l-7.172 7.034-.002.002-.098.097a.863.863 0 01-1.204 0 .823.823 0 010-1.18l7.273-7.133a2.47 2.47 0 00-.003-3.537z\"></path><path d=\"M14.485 4.703a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a4.115 4.115 0 000 5.9 4.314 4.314 0 006.016 0l7.12-6.982a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a2.588 2.588 0 01-3.61 0 2.47 2.47 0 010-3.54l7.12-6.982z\"></path></svg>", "s_satellite_dish": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"m5.5 9.44 2-2L8.56 8.5l-2 2 4.75 4.75H5A4.25 4.25 0 0 1 .75 11V4.69zM2.25 11A2.75 2.75 0 0 0 5 13.75h2.69L2.25 8.31zM8.5.5a7 7 0 0 1 7 7v3.25H14V7.5A5.5 5.5 0 0 0 8.5 2H5.25V.5zM8 3.75A4.25 4.25 0 0 1 12.25 8v1.75h-1.5V8A2.75 2.75 0 0 0 8 5.25H6.25v-1.5z\"/></svg>\n", "s_telescope": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M7.25 6.25h1.5V.5h3.804l.163.53 2.867 9.319c.11.357.166.728.166 1.102V12.5a3 3 0 0 1-3 3h-1a3 3 0 0 1-3-3V7.75h-1.5v4.75a3 3 0 0 1-3 3h-1a3 3 0 0 1-3-3v-1.049c0-.374.056-.745.166-1.102l2.867-9.32L3.446.5H7.25zm-4 3.75a1.5 1.5 0 0 0-1.5 1.5v1a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5v-1a1.5 1.5 0 0 0-1.5-1.5zm8.5 0a1.5 1.5 0 0 0-1.5 1.5v1a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5v-1a1.5 1.5 0 0 0-1.5-1.5zm-1.5-1.096a3 3 0 0 1 1.5-.404h1c.25 0 .492.033.724.09L11.446 2H10.25zm-7.725-.313q.35-.089.725-.091h1c.547 0 1.058.149 1.5.404V2H4.554z\"/></svg>\n", "arrowup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.56 8 14.5 9.06 8.75 3.31v11.94h-1.5V3.31L1.5 9.06.44 8 8 .44z\"/></svg>\n", "botlucide": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75 4.5H15V15h-1.5V6h-11v9H1V4.5h6.25V.25h1.5zm-1 6.25h-1.5v-3h1.5zm4 0h-1.5v-3h1.5z\"/></svg>\n", "sun": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.75 15.75h-1.5v-3h1.5zM5.06 12 1.5 15.56.44 14.5 4 10.94zm10.5 2.5-1.06 1.06L10.94 12 12 10.94zM8.25 4.75a3 3 0 0 1 3 3v.5a3 3 0 0 1-3 3h-.5a3 3 0 0 1-3-3v-.5a3 3 0 0 1 3-3zm-.5 1.5a1.5 1.5 0 0 0-1.5 1.5v.5a1.5 1.5 0 0 0 1.5 1.5h.5a1.5 1.5 0 0 0 1.5-1.5v-.5a1.5 1.5 0 0 0-1.5-1.5zM3.256 8.745h-3v-1.5h3zm12.5 0h-3v-1.5h3zM5.06 4 4 5.06.44 1.5 1.5.44zm10.5-2.5L12 5.06 10.94 4 14.5.44zM8.75 3.25h-1.5v-3h1.5z\"/></svg>\n", "mail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.5 14.5H.5v-13h15zM8 10.06l-6-6V13h12V4.06zm0-2.12L12.94 3H3.06z\"/></svg>\n", "calendar": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M6.25 2.75h3.5V.25h1.5v2.5h4V15H.75V2.75h4V.25h1.5zm-4 10.75h11.5V4.25h-2.5v2.5h-1.5v-2.5h-3.5v2.5h-1.5v-2.5h-2.5z\"/></svg>\n", "arrowright": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M15.56 8 8 15.56 6.94 14.5l5.75-5.75H.75v-1.5h11.94L6.94 1.5 8 .44z\"/></svg>\n"};
+const I = (n, s = 16) => (P[n] || '<svg viewBox="0 0 16 16"></svg>').replace('<svg ', `<svg class="i" style="width:${s}px;height:${s}px" `);
+const B = (label, v = '', o = {}) => `<button class="btn ${v} ${o.s || ''} ${o.icon && !label ? 'icon' : ''} ${o.c || ''}"${o.st ? ` style="${o.st}"` : ''}>${o.icon ? I(o.icon, o.s === 'xs' ? 12 : 14) : ''}${label}${o.right ? I(o.right, 14) : ''}</button>`;
+const dotsBtn = (c = '', v = 'ghost') => B('', v, { s: 'sm', icon: 'dots', c });
+
+/* ---------- shells ---------- */
+const sidebar = (active = 'Overview', o = {}) => `
+<aside class="sb">
+  <div class="sb-h"><span class="logo"><i></i>n8n</span><span class="sib${o.plusOn ? ' on' : ''}">${I('plus')}</span><span class="sib">${I('search')}</span><span class="sib">${I('panel')}</span></div>
+  ${[['newchat', 'New chat'], ['house', 'Overview'], ['user', 'Personal'], ['inbox', 'Inbox']].map(([i, l]) => `<div class="si${l === active ? ' on' : ''}">${I(i)}${l}</div>`).join('')}
+  <div class="sb-sec">Chats ${I('chev', 12)}</div>
+  ${['Weekly report draft', 'Lead scoring ideas', 'Invoice questions'].map(l => `<div class="si">${I('sparkchat')}<span style="overflow:hidden;text-overflow:ellipsis">${l}</span></div>`).join('')}
+  <div class="sb-sec">Projects ${I('chev', 12)}</div>
+  ${['Marketing ops', 'Data team'].map(l => `<div class="si${l === active ? ' on' : ''}">${I('layers')}${l}</div>`).join('')}
+  <div class="sb-bot">
+    <div class="si">${I('grid')}Templates</div><div class="si">${I('chart')}Insights</div><div class="si">${I('wrench')}Instance settings</div>
+    <div class="sb-user"><span class="av">AK</span><span>Alex Kim</span>${I('updown', 14)}</div>
+  </div>
+  ${o.extra || ''}
+</aside>`;
+const SETTINGS = [['Personal', ['Profile & preferences']], ['People & access', ['Users', 'Roles', 'Authentication']], ['AI', ['Instance-level MCP', 'Assistant', 'Agents', 'Context']], ['Integrations', ['n8n API', 'Community nodes']], ['Security', ['Policies', 'External secrets', 'Data encryption keys']], ['Operations', ['Environments', 'Log streaming', 'OpenTelemetry']], ['Billing', ['Gateway credits']]];
+const SI = {"Profile & preferences": "s_circle_user_round", "Users": "s_users", "Roles": "s_briefcase", "Authentication": "lock", "Instance-level MCP": "s_mcp", "Assistant": "s_sparkles", "Agents": "bot", "Context": "s_brain", "n8n API": "s_plug", "Community nodes": "s_box", "Policies": "shield", "External secrets": "s_vault", "Data encryption keys": "s_key_round", "Environments": "s_git_branch", "Log streaming": "s_satellite_dish", "OpenTelemetry": "s_telescope", "Gateway credits": "s_circles"};
+const ssidebar = (active) => `
+<aside class="sb ssb">
+  <div class="ssb-back">${I('back')}Settings</div>
+  ${SETTINGS.map(([s, items]) => `<div class="ssb-sec">${s}</div>${items.map(l => `<div class="si${l === active ? ' on' : ''}">${I(SI[l] || '', 16)}${l}</div>`).join('')}`).join('')}
+</aside>`;
+const page = (sb, main, ov = '') => `<div class="pg">${sb}${main}${ov ? `<div class="ov">${ov}</div>` : ''}</div>`;
+
+const OV_SUB = 'All the workflows, credentials and data tables you have access to';
+const createSplit = (label, o = {}) => `<span class="split${o.flag ? ' flag' : ''}">${B(label, 'brand')}${B('', 'brand', { icon: 'chev', c: o.open ? 'hov' : '' })}</span>`;
+const header = (o = {}) => `
+<div class="ph">
+  <div><div class="tt">${o.title || 'Overview'}${o.star ? `<span class="sib">${I('star')}</span>` : ''}</div><div class="sub">${o.sub ?? OV_SUB}</div></div>
+  <div class="act">${o.btn === null ? '' : (o.btnHtml || createSplit(o.btn || 'Create workflow', o))}${o.menu || ''}</div>
+</div>`;
+const ptabs = (active, list = ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables']) => `<div class="ptabs">${list.map(t => `<span${t === active ? ' class="on"' : ''}>${t}${t === 'Agents' ? ' <i class="pv">Preview</i>' : ''}</span>`).join('')}</div>`;
+const toolbar = (ph = 'Search', sort = 'Sort by last updated', crumb = '') => `<div class="tb">${crumb ? `<span class="crumb">${crumb}</span>` : ''}<div class="inp ph2 w196">${I('search', 14)}<span class="grow">${ph}</span></div><div class="inp w196"><span class="grow">${sort}</span>${I('chev', 14)}</div>${B('', 'outline', { icon: 'funnel' })}</div>`;
+const stats = `<div class="stats">${[['Prod. executions', '1,284'], ['Failed prod. executions', '37'], ['Failure rate', '2.9%'], ['Time saved', '--'], ['Run time (avg.)', '4.46s']].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
+const overview = (o) => `<main class="pm">${header(o)}${(o.title || 'Overview') === 'Overview' ? stats : ''}${ptabs(o.tab || 'Workflows', o.tabs)}${o.noToolbar ? '' : toolbar(o.search, o.sort, o.crumb)}${o.body || ''}</main>`;
+const settingsMain = (o) => `<main class="sl"><div class="sl-col">
+  <div class="sh"><div><div class="tt">${o.title}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ''}</div><div class="act" style="display:flex;gap:8px;position:relative">${o.act || ''}</div></div>
+  ${o.body}
+</div>${o.after || ''}</main>`;
+const menu = (items, st) => `<div class="menu" style="${st}">${items.map(i => i === '-' ? '<div class="sep"></div>' : typeof i === 'string' ? `<div class="mi">${i}</div>` : `<div class="mi ${i.c || ''}">${i.i ? I(i.i, 14) : ''}${i.t}</div>`).join('')}</div>`;
+const CREATE = [['Workflow', 'workflow'], ['Agent', 'bot'], ['Credential', 'keyround'], ['Folder', 'folder'], ['Variable', 'variable'], ['Data table', 'table']];
+const empty = (icon, hd, ds, btn) => `<div class="empty"><div class="ico">${I(icon, 40)}</div><div class="txt"><div class="hd">${hd}</div><div class="ds">${ds}</div></div>${btn}</div>`;
+
+/* ---------- data for lists ---------- */
+const wfCard = (name, meta, tags = [], pub = true, extra = '', deps = 1) => `<div class="card"><div class="body"><span class="ti">${name}</span><span class="mt">${meta}${tags.map(t => `<span class="tag">${t}</span>`).join('')}</span></div><div class="ap"><span class="badge subtle">${I('link2', 12)}${deps}</span><span class="badge subtle">${I('user', 12)}Personal</span>${pub ? '<span class="badge subtle"><i class="sdot" style="color:var(--color--green-500)"></i>Published</span>' : ''}${dotsBtn()}${extra}</div></div>`;
+const wfList = `<div class="list">
+  ${wfCard('Sync CRM leads to Slack', 'Last updated 2 hours ago | Created 12 March', ['sales'])}
+  ${wfCard('Daily KPI report', 'Last updated yesterday | Created 3 February', ['reporting', 'finance'])}
+  ${wfCard('Support ticket triage agent', 'Last updated 3 days ago | Created 28 January', ['support'], false)}
+  ${wfCard('Invoice OCR to Sheets', 'Last updated last week | Created 9 January', [])}
+  ${wfCard('Onboarding email sequence', 'Last updated 2 weeks ago | Created 4 December', ['marketing'], false)}
+</div>`;
+const VARS = [['API_BASE_URL', 'https://api.acme.io'], ['SLACK_CHANNEL', '#alerts'], ['RETRY_LIMIT', '3'], ['REGION', 'eu-west-1'], ['SUPPORT_EMAIL', 'help@acme.io']];
+const varTable = (actions) => `<div class="dt">
+  <div class="tr th" style="grid-template-columns:1.1fr 1.2fr 1.4fr .7fr 150px"><span>Key</span><span>Value</span><span>Usage Syntax</span><span>Scope</span><span></span></div>
+  ${VARS.map(([k, v], i) => `<div class="tr" style="grid-template-columns:1.1fr 1.2fr 1.4fr .7fr 150px"><span>${k}</span><span class="mono">${v}</span><span class="mono">{{ $vars.${k} }}</span><span><span class="badge">Global</span></span><span class="end">${actions(i)}</span></div>`).join('')}
+</div>`;
+
+/* ---------- examples ---------- */
+const pk = (html) => html.replace('<div class="pg"', '<div class="pg pk"');
+function execSel() {
+  const cols = 'grid-template-columns:20px 1.9fr .8fr 1.1fr .6fr .5fr 30px 40px';
+  const rows = [['Avisos diarios (agenda y pendientes)', 'Dec 21, 07:00:00', '3.55s', '209', true], ['calcular_resumen', 'Dec 20, 19:00:00', '3.733s', '208', true], ['Resumen semanal (horas y gastos)', 'Dec 20, 19:00:00', '4.791s', '207'], ['actualizar_resumen', 'Dec 20, 11:54:16', '1.777s', '206'], ['registrar_gasto', 'Dec 20, 11:54:11', '4.759s', '205'], ['actualizar_resumen', 'Dec 19, 19:15:37', '1.261s', '204']];
+  return `<div class="tb"><span class="crumb" style="display:flex;gap:6px;align-items:center">No active executions ${I('info', 14)}</span>${B('', 'outline', { icon: 'funnel' })}</div>
+  <div class="dt" style="position:relative"><div class="tr th" style="${cols}"><span class="cb"></span><span>Workflow</span><span>Status</span><span>Started</span><span>Run Time</span><span>Exec. ID</span><span></span><span></span></div>
+  ${rows.map(([w, d, r, id, sel]) => `<div class="tr${sel ? ' sel' : ''}" style="${cols}"><span class="cb${sel ? ' on' : ''}"></span><span>${w}</span><span class="st ok">${I('ccheck', 14)}<span style="color:var(--text-color)">Success</span></span><span>${d}</span><span>${r}</span><span>${id}</span><span></span><span class="end">${dotsBtn('', 'outline')}</span></div>`).join('')}</div>
+  <div style="position:absolute;left:50%;bottom:24px;transform:translateX(-30%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--color--neutral-900);color:#fff;border-radius:10px;font-size:var(--font-size--xs)">2 rows selected ${B('Delete', '', { s: 'sm', st: 'background:#fff' })}${B('Clear selection', '', { s: 'sm', st: 'background:#fff' })}</div>`;
+}
+const radioC = (on, label, extra = '') => `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:flex-start"><span class="rd${on ? ' on' : ''}"></span><span>${label}</span></div>${extra}</div>`;
+function userDlgPk() {
+  const body = `<div class="dd">What should we do with their data?</div><div class="db">${radioC(true, 'Transfer their workflows, credentials and data tables to another user or project', `<div class="fld" style="margin-left:22px"><label>User or project to transfer to</label><div class="inp ph2 focus"><span class="grow">Select project or user</span>${I('chev', 14)}</div></div>`)}${radioC(false, 'Delete their workflows, credentials and data tables')}</div>`;
+  return `<div class="dlg"><div class="dh"><span class="dtt">Delete Sam Lee</span><span class="dclose">${I('x', 14)}</span></div>${body}<div class="df">${B('Delete', 'destructive')}</div></div>`;
+}
+function assistantForm() {
+  const card = (t, d) => `<div class="sgroup"><div class="srow"><div class="l"><b>${t}</b><span>${d}</span></div><div class="r"><span class="sw on"></span></div></div></div>`;
+  const perm = ['Workflows', 'Nodes', 'Folders', 'Data tables'];
+  return `<div style="display:flex;flex-direction:column;gap:14px;max-width:700px;margin:0 auto;width:100%">
+  ${card('Enable n8n Assistant', 'When enabled, everyone on this instance can use it.')}
+  <div class="ssec-h"><b>Capabilities</b><span>The n8n Assistant works without these, with fewer abilities.</span></div>
+  ${card('Browser use', 'Let users connect n8n Assistant to their browser to view pages and automate tasks')}
+  <div class="ssec-h"><b>Permissions</b><span>Choose which actions the n8n Assistant asks about before doing.</span></div>
+  <div class="sgroup">${perm.map((p, i) => `<div class="srow" style="min-height:52px"><div class="l"><b>${p}</b></div><div class="r">${i === 0 ? `<div class="inp focus" style="width:120px"><span class="grow">Default</span>${I('chev', 14)}</div>` : `<span style="display:flex;gap:4px;align-items:center">Default ${I('chev', 14)}</span>`}</div></div>`).join('')}</div></div>`;
+}
+function buildEX() { return {
+'pk-overview': { t: 'Overview › Workflows',
+  a: page(sidebar(), overview({ body: wfList })),
+  ac: 'Black tab underline, grey active sidebar item, grey Preview badge.',
+  b: pk(page(sidebar(), overview({ body: wfList }))),
+  bc: 'Pink underline, pink-tinted sidebar item, pink Preview badge. One pink button.' },
+'pk-exec': { t: 'Overview › Executions, two rows selected',
+  a: page(sidebar(), overview({ tab: 'Executions', noToolbar: true, body: execSel() })),
+  ac: 'Black checkboxes; selected rows look the same as the others.',
+  b: pk(page(sidebar(), overview({ tab: 'Executions', noToolbar: true, body: execSel() }))),
+  bc: 'Pink checkboxes and a light pink row.' },
+'pk-user': { t: 'Settings › Users, delete user',
+  a: page(ssidebar('Users'), settingsMain({ title: 'Users', sub: '4 users', body: usersBody(false) }), userDlgPk()),
+  ac: 'Black radio dot and a black focus ring.',
+  b: pk(page(ssidebar('Users'), settingsMain({ title: 'Users', sub: '4 users', body: usersBody(false) }), userDlgPk())),
+  bc: 'Pink radio dot and a pink focus ring. Delete stays red.' },
+'pk-assistant': { t: 'Settings › Assistant',
+  a: page(ssidebar('Assistant'), settingsMain({ title: 'Assistant', sub: 'Control how the n8n Assistant runs on this instance and what data it can use.', body: assistantForm() })),
+  ac: 'Pink switches next to a grey active item and a black focus ring.',
+  b: pk(page(ssidebar('Assistant'), settingsMain({ title: 'Assistant', sub: 'Control how the n8n Assistant runs on this instance and what data it can use.', body: assistantForm() }))),
+  bc: 'The active settings item and the focus ring match the switches.' },
+}; }
+
+
+/* helpers used above (function declarations are hoisted) */
+function execTable(today) {
+  const cols = 'grid-template-columns:20px 1.9fr .8fr 1.1fr .6fr .5fr 30px ' + (today ? '40px' : '120px');
+  const rows = [['Avisos diarios (agenda y pendientes)', 'Dec 15, 11:07:58', '3.809s', '151'], ['buscar_registros', 'Dec 15, 10:55:24', '399ms', '135'], ['buscar_registros', 'Dec 15, 10:54:55', '620ms', '133'], ['Resumen semanal (horas y gastos)', 'Dec 13, 18:18:53', '590ms', '118']];
+  return `<div class="dt"><div class="tr th" style="${cols}"><span class="cb"></span><span>Workflow</span><span>Status</span><span>Started</span><span>Run Time</span><span>Exec. ID</span><span></span><span></span></div>
+  ${rows.map(([w, d, r, id], i) => `<div class="tr" style="${cols};background:color-mix(in srgb, var(--color--red-500) 9%, var(--background--surface))"><span class="cb"></span><span>${w}</span><span class="st fail">${I('cx', 14)}<span style="color:var(--text-color)">Error</span></span><span>${d}</span><span>${r}</span><span>${id}</span><span></span><span class="end">${i === 0
+    ? (today ? dotsBtn('hov', 'outline') + menu(['Retry with currently saved workflow (from node with error)', 'Retry with original workflow (from node with error)', 'Delete'], 'right:0;top:32px;min-width:300px')
+      : B('Retry', 'ghost', { s: 'sm', right: 'chev', c: 'hov' }) + dotsBtn('') + menu(['Retry with currently saved workflow', 'Retry with original workflow'], 'right:36px;top:32px'))
+    : (today ? dotsBtn('', 'outline') : B('Retry', 'ghost', { s: 'sm', right: 'chev' }) + dotsBtn(''))}</span></div>`).join('')}</div>`;
+}
+function dtCards(proposed) {
+  const t = [['idealista_listings', '17 columns', '3 months ago', 2], ['q&amp;a', '7 columns', '4 months ago', 2], ['orders', '6 columns', '4 months ago', 1], ['processingOrders', '3 columns', '4 months ago', 1]];
+  return `<div class="list">${t.map(([n, c, u, d], i) => `<div class="card"><span style="display:flex;color:var(--text-color--subtle)">${I('table', 20)}</span><div class="body"><span class="ti">${n}</span><span class="mt">0MB | ${c} | Last updated ${u} | Created ${u}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:40px;top:-34px;white-space:nowrap">Download CSV</span>` : ''}<span class="badge subtle">${I('link2', 12)}${d}</span><span class="badge subtle">Personal</span>${proposed ? B('', 'ghost', { s: 'sm', icon: 'download', c: i === 0 ? 'hov' : '' }) : ''}${dotsBtn(i === 0 && !proposed ? 'hov' : '')}${i === 0 && !proposed ? menu(['Import CSV', 'Download CSV', 'Favorite', 'Delete'], 'right:0;top:34px;min-width:150px') : ''}${i === 1 && proposed ? menu([{ t: 'Import CSV', i: 'upload' }, { t: 'Favorite', i: 'star' }, '-', { t: 'Delete', i: 'trash', c: 'red hov' }], 'right:0;top:34px;min-width:150px') : ''}</div></div>`).join('')}</div>`;
+}
+function agentEmpty(proposed) {
+  const tpl = [['sun', 'Morning news brief', "Sends a daily summary of today's top headlines.", 'linear-gradient(160deg,#F5A524 8%,#FF5A1F 92%)'], ['mail', 'Process incoming emails', 'Reads new emails and updates your calendar or sheet.', 'linear-gradient(135deg,#2563EB,#7C3AED)'], ['s_users', 'Qualify new leads', 'Scores and routes new leads from your CRM.', 'linear-gradient(120deg,#059669 4%,#84CC16 88%)'], ['calendar', 'Propose meeting times', 'Finds open calendar slots and suggests meeting times.', 'linear-gradient(150deg,#0F766E 4%,#2DD4BF 96%)']];
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:24px">
+  <span style="color:var(--text-color--subtle)">${I('botlucide', 40)}</span>
+  <div style="font-size:var(--font-size--md);font-weight:var(--font-weight--bold, 600)">What should your agent do?</div>
+  <div style="color:var(--text-color--subtle)">Tell me the job. I'll handle the setup.</div>
+  <div style="width:470px;display:flex;flex-direction:column;gap:6px;margin-top:22px">
+    <div style="align-self:flex-end">${B('Create blank', 'ghost', { s: 'sm', icon: 'pencil' })}</div>
+    <div style="height:96px;border:1px solid var(--color--neutral-900);border-radius:var(--radius--lg);background:var(--background--surface);padding:12px 14px;position:relative;color:var(--text-color--subtler)">Describe the agent you want to build<span style="position:absolute;right:10px;bottom:10px">${B('', 'brand', { icon: 'arrowup', c: 'dis' })}</span></div>
+    <div style="font-size:var(--font-size--2xs);color:var(--text-color--subtle);text-transform:uppercase;letter-spacing:.04em;margin-top:18px">Or start from a template</div>
+    ${tpl.map(([ic, t, d, g]) => `<div style="display:flex;gap:12px;align-items:center;padding:6px 0"><span style="width:32px;height:32px;border-radius:8px;background:${g};display:grid;place-items:center;color:#fff;flex:none">${I(ic, 16)}</span><span style="flex:1">${t}<br><span style="color:var(--text-color--subtle);font-size:var(--font-size--xs)">${d}</span></span></div>`).join('')}
+  </div></div>`;
+}
+function varsPro(proposed) {
+  return `<div class="empty"><div class="txt"><div class="hd">Available on Pro plan</div><div class="ds">Variables can be used to store and access data across workflows. Reference them in n8n using the prefix <code>$vars</code> (e.g. <code>$vars.myVariable</code>). Variables are immutable and cannot be modified within your workflows. <span class="link" style="font-weight:var(--font-weight--regular)">Learn more in the docs.</span></div></div>${proposed ? B('View plans', 'solid', { s: 'lg' }) : B('Upgrade now', 'solid', { s: 'lg' })}</div>`;
+}
+function prefEmpty(proposed) {
+  const steps = ['Reviews how you use n8n', 'Suggests up to 3 preferences that you can edit', 'Applies them when you build with the n8n Assistant or through MCP'];
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:40px">
+  <div style="font-size:var(--font-size--md);font-weight:var(--font-weight--medium)">Let the n8n Assistant set up your preferences</div>
+  <div style="display:flex;flex-direction:column;gap:10px">${steps.map((t, i) => `<div style="display:flex;gap:10px;align-items:center"><span style="width:22px;height:22px;border-radius:50%;border:var(--border);display:grid;place-items:center;font-size:var(--font-size--2xs)">${i + 1}</span>${t}</div>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:6px">${proposed ? B('Write your own', 'outline', { s: 'lg' }) + B('Suggest preferences', 'solid', { s: 'lg', icon: 'sparkle' }) : B('Suggest preferences', 'solid', { s: 'lg', icon: 'sparkle' }) + B('Write your own', 'ghost', { s: 'lg' })}</div></div>`;
+}
+function ldapForm(proposed) {
+  const f = [['ID', 'uid'], ['Login ID', 'mail'], ['Email', 'mail'], ['First Name', 'givenName'], ['Last Name', 'sn']];
+  return `<div style="display:flex;flex-direction:column;gap:16px;max-width:560px">
+  <div style="font-weight:var(--font-weight--medium)">Attribute mapping</div>
+  ${f.map(([l, v]) => `<div class="fld"><label>${l}</label><div class="inp"><span class="grow">${v}</span></div></div>`).join('')}
+  <div style="display:flex;gap:8px;align-items:center"><span class="sw"></span>Enable periodic LDAP synchronization</div>
+  <div style="display:flex;gap:12px;margin-top:8px">${proposed ? B('Test connection', 'outline', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg', c: 'dis' }) : B('Test connection', 'solid', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg', c: 'dis' })}</div>
+  <div style="font-size:var(--font-size--md);margin-top:40px">Synchronization</div></div>`;
+}
+function envEmpty(proposed) {
+  const d = 'Use multiple instances for different environments (dev, prod, etc.), deploying between them via a Git repository.';
+  return `<div class="empty" style="border-width:1px"><div class="txt"><div class="hd">Available on the Enterprise plan</div><div class="ds">${d}${proposed ? '' : ' <span class="link" style="font-weight:var(--font-weight--regular)">More info</span>'}</div></div>${proposed ? `<div style="display:flex;flex-direction:column;align-items:center;gap:12px">${B('See plans', 'solid')}<span class="link" style="font-weight:var(--font-weight--regular);color:var(--text-color--subtle)">More info ${I('ext', 12)}</span></div>` : B('See plans', 'solid')}</div>`;
+}
+function cnCards(open, today) {
+  const pk = [['@brave/n8n-nodes-brave-search', '1 node:  Brave Search', 'v1.1.8', true], ['@cloudconvert/n8n-nodes-cloudconvert', '1 node:  CloudConvert', 'v1.1.5', false], ['@llamaindex/n8n-nodes-llamacloud', '1 node:  LlamaParse Platform', 'v6.7.2', false]];
+  return `<div class="list">${pk.map(([n, d, v, up], i) => `<div class="card"><div class="body"><span class="ti" style="font-size:var(--font-size--md)">${n}</span><span class="mt" style="font-size:var(--font-size--sm)">${d}</span></div><div class="ap"><span class="mut" style="color:var(--text-color--subtle)">${v}</span>${up ? B('Update', 'outline', { s: 'sm' }) : `<span style="color:var(--color--green-600);display:flex">${I('ccheck')}</span>`}${dotsBtn(i === 0 && open ? 'hov' : '')}${i === 0 && open ? menu([today ? { t: 'Documentation ' + I('ext', 12) } : { t: 'Documentation ' + I('ext', 12), i: 'book' }, today ? '' : '-', { t: 'Uninstall package', i: today ? '' : 'trash', c: today ? '' : 'red' }].filter(Boolean), 'right:0;top:34px;min-width:180px') : ''}</div></div>`).join('')}</div>`;
+}
+function dlg(title, text, buttons, x, close = x) {
+  return `<div class="dlg"><div class="dh"><span class="dtt">${title}</span>${close ? `<span class="dclose">${I('x', 14)}</span>` : ''}</div><div class="dd">${text}</div><div class="db"><div class="fld"><label>Workflows in this folder</label><div class="inp"><span class="grow">Move them to another folder</span>${I('chev', 14)}</div></div></div><div class="df">${buttons}</div></div>`.replace(x ? 'Workflows in this folder' : '§', x ? 'Transfer their workflows and credentials to' : '§').replace(x ? 'Move them to another folder' : '§', x ? 'Alex Kim (Personal)' : '§');
+}
+const credList = `<div class="list">${[['Slack account', 'Slack API', '#4A154B', 'S'], ['Google Sheets account', 'Google Sheets OAuth2 API', '#0F9D58', 'G'], ['OpenAI account', 'OpenAI API', '#111', 'O'], ['Postgres production', 'Postgres', '#336791', 'P']].map(([n, t, c, l]) => `<div class="card"><span class="ci" style="background:${c}">${l}</span><div class="body"><span class="ti">${n}</span><span class="mt">${t} | Last updated 3 days ago | Created 12 March</span></div><div class="ap"><span class="badge subtle">Personal</span>${dotsBtn()}</div></div>`).join('')}</div>`;
+function credDlg(proposed) {
+  const head = `<span class="dtt"><span class="ci" style="background:#EA4335;width:28px;height:28px">M</span><span>Gmail account<div class="dsub">Gmail OAuth2 API</div></span></span>`;
+  const tabs = `<div class="vt">${['Connection', 'Sharing', 'Details'].map((t, i) => `<div class="si${i === 0 ? ' on' : ''}" style="height:30px">${t}</div>`).join('')}</div>`;
+  const box = `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius--xs);background:#F0FDF4;border:1px solid var(--color--green-200)"><span style="color:var(--color--green-700);display:flex;gap:6px;align-items:center;margin-right:auto">${I('ccheck', 14)}Account connected</span>${proposed ? B('Disconnect', 'ghost', { s: 'sm' }) + B('Switch account', 'outline', { s: 'sm' }) : B('Switch account', 'outline', { s: 'sm' }) + B('Disconnect', 'outline', { s: 'sm', st: 'color:var(--color--red-600)' })}</div>`;
+  const fields = `<div style="flex:1;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-weight:var(--font-weight--medium)">Setup credential</b><div class="inp" style="width:210px"><span class="grow">Managed OAuth2 (recommended)</span>${I('chev', 14)}</div></div>${box}<div class="fld"><label>Allowed HTTP Request Domains</label><div class="inp"><span class="grow">All</span>${I('chev', 14)}</div></div><div style="font-size:var(--font-size--2xs);color:var(--text-color--subtle);display:flex;gap:6px;align-items:center">${I('info', 12)}Enterprise plan users can pull in credentials from external vaults. <span class="link">More info</span></div></div>`;
+  const deps = `<span class="badge subtle">${I('link2', 12)}2</span>`;
+  return proposed
+    ? `<div class="dlg wide"><div class="dh">${head}<span class="ha">${deps}<span class="dclose">${I('x', 14)}</span></span></div><div class="split2">${tabs}${fields}</div><div class="df">${B('Delete', 'ghost', { icon: 'trash', c: 'lft' })}${B('Cancel', 'outline')}${B('Save', 'solid', { c: 'dis' })}</div></div>`
+    : `<div class="dlg wide"><div class="dh">${head}<span class="ha">${deps}${B('Save', 'outline', { s: 'sm', c: 'dis' })}${B('', 'ghost', { s: 'sm', icon: 'trash' })}<span class="dclose">${I('x', 14)}</span></span></div><div class="split2">${tabs}${fields}</div></div>`;
+}
+const radio = (on, label, extra = '') => `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:flex-start"><span style="width:14px;height:14px;border-radius:50%;flex:none;margin-top:2px;box-shadow:inset 0 0 0 ${on ? '4px var(--color--primary)' : '1px var(--border-color--strong)'};background:var(--background--surface)"></span><span>${label}</span></div>${extra}</div>`;
+function folderDlg(proposed) {
+  const body = `<div class="dd">What should we do with 2 folders and 4 workflows in this folder?</div><div class="db">${radio(true, "Transfer workflows and subfolders to another folder inside 'Personal'", `<div class="fld" style="margin-left:22px"><label>Folder to transfer to</label><div class="inp ph2"><span class="grow">Select a folder</span>${I('chev', 14)}</div></div>`)}${radio(false, 'Archive all workflows and delete subfolders')}</div>`;
+  return `<div class="dlg"><div class="dh"><span class="dtt">Delete 'Q4 reports'</span><span class="dclose">${I('x', 14)}</span></div>${body}<div class="df">${proposed ? B('Cancel', 'outline') + B('Delete', 'destructive') : B('Delete', 'solid')}</div></div>`;
+}
+function userDlg(proposed) {
+  const body = `<div class="dd">What should we do with their data?</div><div class="db">${radio(true, 'Transfer their workflows, credentials and data tables to another user or project', `<div class="fld" style="margin-left:22px"><label>User or project to transfer to</label><div class="inp ph2"><span class="grow">Select project or user</span>${I('chev', 14)}</div></div>`)}${radio(false, 'Delete their workflows, credentials and data tables')}</div>`;
+  return `<div class="dlg"><div class="dh"><span class="dtt">Delete Sam Lee</span><span class="dclose">${I('x', 14)}</span></div>${body}<div class="df">${proposed ? B('Cancel', 'outline') + B('Delete', 'destructive') : B('Delete', 'destructive')}</div></div>`;
+}
+function shareDlg(proposed) {
+  return `<div class="dlg wide" style="width:470px"><div class="dh"><span class="dtt">Sharing</span><span class="dclose">${I('x', 14)}</span></div><div class="db">
+  <div class="inp ph2">${I('layers', 14)}<span class="grow">Add users...</span></div>
+  <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius--xs);background:var(--background--subtle)"><span class="av" style="width:32px;height:32px">AK</span><span style="flex:1">Alex Kim<br><span style="font-size:var(--font-size--2xs);color:var(--text-color--subtle)">alex@acme.io</span></span><span class="badge outline">Owner</span></div></div>
+  <div class="df">${proposed ? B('Cancel', 'outline') : ''}${B('Save', 'solid', { c: 'dis' })}</div></div>`;
+}
+function usersBody(notice, proposed) {
+  const n = !notice ? '' : proposed
+    ? `<div class="callout"><span class="msg">${I('info')}<span>Additional admin users are available on Pro and Enterprise.</span></span>${B('View plans', 'outline', { s: 'xs' })}</div>`
+    : `<div class="callout warning"><span class="msg">${I('warn')}<span><span class="link">Upgrade</span> to unlock the ability to create additional admin users</span></span></div>`;
+  const users = [['Alex Kim', 'alex@acme.io', 'Owner', 'Today'], ['Sam Lee', 'sam@acme.io', 'Member', 'Yesterday'], ['Priya Shah', 'priya@acme.io', 'Member', '3 days ago'], ['Jordan Ruiz', 'jordan@acme.io', 'Member', 'Last week']];
+  const cols = 'grid-template-columns:1.6fr 1fr 1fr .5fr .9fr 40px';
+  return `${n}<div class="tb"><div class="inp ph2" style="width:260px;margin-right:auto">${I('search', 14)}<span class="grow">Search by name or email</span></div>${B('Invite', 'solid', { s: 'lg' })}</div>
+  <div class="dt"><div class="tr th" style="${cols}"><span>User</span><span>Instance role</span><span>Last Active</span><span>2FA</span><span>Projects</span><span></span></div>${users.map(([nm, e, r, l]) => `<div class="tr" style="${cols};min-height:52px"><span style="display:flex;gap:10px;align-items:center"><span class="av" style="width:28px;height:28px">${nm.split(' ').map(x => x[0]).join('')}</span><span>${nm}<br><span class="mut" style="font-size:var(--font-size--2xs)">${e}</span></span></span><span>${r}</span><span class="mut">${l}</span><span class="mut">Disabled</span><span class="mut">All projects</span><span class="end">${dotsBtn()}</span></div>`).join('')}</div>`;
+}
+const ssoBody = (proposed) => `<div style="display:flex;flex-direction:column;gap:12px">
+  <div class="sgroup"><div class="srow"><div class="l"><b>Authentication protocol</b><span>Choose your SSO protocol</span></div><div class="r"><div class="inp" style="width:200px"><span class="grow">SAML</span>${I('chev', 14)}</div></div></div>
+  <div class="srow"><div class="l"><b>Single sign-on (SSO)</b><span>Allow users to sign in through your identity provider</span></div><div class="r"><span class="sw on"></span></div></div></div>
+  <div class="sgroup"><div class="srow"><div class="l"><b>Redirect URL</b><span>Copy the Redirect URL to configure your SAML provider</span></div><div class="r"><div class="inp ph2" style="width:300px"><span class="grow">https://acme.app.n8n.cloud/rest/sso/saml/acs</span>${I('copy', 14)}</div></div></div>
+  <div class="srow"><div class="l"><b>Entity ID URL</b><span>Copy the Entity ID URL to configure your SAML provider</span></div><div class="r"><div class="inp ph2" style="width:300px"><span class="grow">https://acme.app.n8n.cloud/rest/sso/saml/metadata</span>${I('copy', 14)}</div></div></div>
+  <div class="srow"><div class="l"><b>Identity Provider Settings</b><span>Metadata URL</span></div><div class="r"><div class="inp chg" style="width:300px"><span class="grow">https://idp.acme.io/app/n8n/sso/saml/metadata</span></div></div></div></div>
+  ${proposed
+    ? `<div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act">${B('Test connection', 'outline')}${B('Cancel', 'outline')}${B('Save', 'solid')}</span></div>`
+    : `<div style="display:flex;gap:8px">${B('Save settings', 'solid', { s: 'lg' })}${B('Test connection', 'outline', { s: 'lg' })}</div>`}</div>`;
+
+const projBody = (proposed) => `<div style="display:flex;flex-direction:column;gap:14px;margin-top:4px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:var(--font-size--lg)">Project info</span>${proposed ? '' : `<span style="display:flex;gap:8px">${B('Cancel', 'outline')}${B('Save', 'solid', { c: 'dis' })}</span>`}</div>
+  <div class="fld" style="max-width:540px"><label>Icon and name</label><div style="display:flex;gap:8px"><span class="dclose" style="width:32px;height:32px;border:var(--border);border-radius:50%">${I('layers', 14)}</span><div class="inp chg" style="flex:1"><span class="grow">Marketing ops</span></div></div></div>
+  <div class="fld" style="max-width:540px"><label>Description</label><div class="inp" style="height:40px"><span class="grow"></span></div></div>
+  <div style="font-size:var(--font-size--lg);display:flex;gap:8px;align-items:center;margin-top:6px">Self-healing <span class="badge outline">Preview</span></div>
+  <div style="color:var(--text-color--subtle);font-size:var(--font-size--xs)">Let the n8n Assistant investigate failed workflows in this project and suggest fixes.</div>
+  <div>${B('Add configuration', 'outline', { icon: 'plus' })}</div>
+  <div style="font-size:var(--font-size--lg);margin-top:6px">Project members</div>
+  <div class="inp ph2" style="max-width:540px">${I('search', 14)}<span class="grow">Add users...</span></div>
+  <div style="font-size:var(--font-size--lg);margin-top:6px">Danger zone</div>
+  <div style="font-size:var(--font-size--xs)">When deleting a project, you can also choose to move all workflows and credentials to another project.</div>
+  <div>${B('Delete this project', 'outline')}</div>
+  ${proposed ? '<div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act">' + B('Cancel', 'outline') + B('Save', 'solid') + '</span></div>' : ''}</div>`;
+const signin = `<div class="formbox"><div style="display:flex;justify-content:center"><span class="logo" style="margin:0"><i></i>n8n</span></div><div class="fh">Sign in</div>
+  <div class="fld"><label>Email</label><div class="inp ph2"><span class="grow">name@company.com</span></div></div>
+  <div class="fld"><label>Password</label><div class="inp ph2"><span class="grow">••••••••</span></div></div>
+  <div style="font-size:var(--font-size--2xs);color:var(--text-color--subtle)" class="link">Forgot my password</div>
+  ${B('Sign in', 'brand', { s: 'lg', c: 'full' })}</div>`;
+function vaultCards(proposed) {
+  const v = [['HashiCorp Vault', 'Connected · 42 secrets', '#000', 'H'], ['AWS Secrets Manager', 'Connected · 18 secrets', '#FF9900', 'A'], ['Azure Key Vault', 'Not connected', '#0078D4', 'Az']];
+  const items = proposed ? [{ t: 'Edit', i: 'pencil' }, { t: 'Activate', i: 'ccheck' }, { t: 'Share', i: 'share' }, { t: 'Reload', i: 'retry' }] : ['Edit', 'Activate', 'Share', 'Reload'];
+  return `<div class="list">${v.map(([n, d, c, l], i) => `<div class="card"><span class="ci" style="background:${c}">${l}</span><div class="body"><span class="ti">${n}</span><span class="mt">${d}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:0;top:-34px;white-space:nowrap">More actions</span>` : ''}${dotsBtn(i === 0 && proposed ? 'hov' : (i === 1 && !proposed ? 'hov' : ''))}${i === 1 ? menu(items, 'right:0;top:34px;min-width:150px') : ''}</div></div>`).join('')}</div>`;
+}
+function policies(proposed) {
+  const badge = proposed ? `<span class="badge outline">${I('lock', 12)}Upgrade</span>` : '<span class="badge outline">Upgrade</span>';
+  const tip = (t) => `<span class="tip" style="right:-8px;bottom:34px;width:260px">${t} <span class="link">Upgrade now</span></span>`;
+  const row = (t, d, ctrl, tipText) => `<div class="srow"><div class="l"><b>${t}${badge}</b>${d ? `<span>${d}</span>` : ''}</div><div class="r">${tipText && !proposed ? tip(tipText) : ''}${ctrl}</div></div>`;
+  const sw = '<span class="sw off"></span>';
+  const sel = `<div class="inp" style="width:240px;opacity:.5"><span class="grow">Production executions (Recommended)</span>${I('chev', 14)}</div>`;
+  return `${proposed ? `<div class="callout"><span class="msg">${I('info')}<span>Two-factor enforcement, data redaction and personal-space policies need a higher plan.</span></span>${B('View plans', 'outline', { s: 'xs' })}</div>` : ''}
+  <div class="ssec"><div class="ssec-h"><b>Two-factor authentication</b></div><div class="sgroup">${row('Enforce two-factor authentication', 'Require two-factor authentication for users who sign in with email and password.', sw)}</div></div>
+  <div class="ssec"><div class="ssec-h"><b>Data redaction</b></div><div class="sgroup">${row('Enforce data redaction', 'Set the minimum redaction level for execution data across this instance. <span class="link" style="font-weight:var(--font-weight--regular)">Learn more</span>', sw, 'Upgrade to a plan that includes data redaction to manage this setting.')}${row('Redact executions', '', sel)}</div></div>
+  <div class="ssec"><div class="ssec-h"><b>Personal space</b></div><div class="sgroup">${row('Sharing workflows and credentials', 'Allow users to share workflows and credentials from personal spaces. Turning this off doesn\'t affect existing shares.', '')}<div class="srow"><div class="l"><b>Existing shares</b></div><div class="r mut" style="color:var(--text-color--subtle)">0 workflows, 0 credentials</div></div></div><div class="sgroup">${row('Publishing workflows', 'Allow users to publish workflows from personal spaces. Turning this off doesn\'t unpublish existing workflows.', '')}<div class="srow"><div class="l"><b>Existing published workflows</b></div><div class="r mut" style="color:var(--text-color--subtle)">0 workflows</div></div></div></div>
+  <div class="ssec"><div class="ssec-h"><b>Public API Limits</b></div><div class="sgroup"><div class="srow"><div class="l"><b>Enable API key rate limits</b><span>Cap how many requests your public API keys can make with rate limits.</span></div><div class="r"><span class="sw"></span></div></div></div></div>`;
+}
+
+/* ---------- audit ---------- */
+const AUDIT = {"order": [["Credential edit modal", "The bin sits right of Save in the header; Disconnect sits right of Switch account.", "Footer with Cancel + Save on the right; Delete ghost on the left; Disconnect left of Switch account."], ["Settings › SSO", "Save settings sits left of Test connection.", "Test connection left, Save on the right (or in the save bar, rule 6)."], ["Settings › Context › Preferences, empty", "Suggest preferences sits left of Write your own.", "Write your own left, Suggest preferences on the right."]], "main": [["Overview and project › Agents, empty", "Two pink buttons: Create agent in the header and the prompt's send.", "Hide the header button while empty; send stays the only pink."], ["Overview › Variables, plan without Variables", "Disabled pink Create variable in the header.", "Remove it; the page's only action is the Upgrade."]], "empty": [["Overview, Personal and project › Workflows, empty", "Pink header Create workflow and solid Create workflow in the middle.", "Hide the header button until the first workflow."], ["Overview and project › Credentials, empty", "Pink header Create credential and Create credential in the middle.", "Hide the header button until the first credential."], ["Overview and project › Variables, empty", "Pink header Create variable and Create variable in the middle.", "Hide the header button until the first variable."], ["Overview and project › Data tables, empty", "Pink header Create data table and the empty-state button.", "Hide the header button until the first table."], ["Overview and project › Executions, empty", "Pink header Create workflow and Create workflow in the empty state.", "Keep one: the empty-state button."], ["Overview and project › Agents, empty", "Pink header Create agent, the prompt, and Create blank.", "Hide the header button; the prompt is the main way in."], ["Shared with you › Workflows, Credentials, empty", "Header create button over an empty shared list.", "Hide it: nothing to create in a shared list."], ["Settings › Context › Skills, empty", "Create skills ▾ in the header and in the empty state.", "Hide the header button until the first skill."], ["Self-healing, empty", "Add configuration in the header and in the empty state.", "Hide the header button until the first configuration."]], "modals": [["Workflow › Sharing", "Only Save in the footer, no Cancel.", "Cancel and Save.", "", "Missing Cancel"], ["Delete folder", "Only a dark Delete, no Cancel.", "Cancel outline + red Delete.", "", "Missing Cancel"], ["Delete user", "Only a red Delete, no Cancel.", "Add Cancel.", "", "Missing Cancel"], ["Delete project", "Only a red Delete this project, no Cancel.", "Add Cancel.", "", "Missing Cancel"], ["Stop syncing a skill source", "Outline buttons and a red action, no Cancel label.", "Cancel outline + red action.", "", "Missing Cancel"], ["API key: create or edit", "Revoke in red beside Close, Save and Done.", "Cancel + Save; Revoke as ghost with a bin, on the left.", "", "Cancel is ghost"], ["OAuth client details", "Close plus a red Revoke access.", "Done; Revoke as ghost, red only in its confirmation.", "", "Cancel is ghost"], ["Credential edit", "Save, delete icon and close in the header; no footer.", "Footer with Cancel + Save; Delete ghost on the left.", "", "Missing Cancel"], ["Log streaming destination", "Save in the header, no footer.", "Footer with Cancel + Save.", "", "Save in the header, no footer"], ["External secrets vault (old and new)", "Save in the header, no footer.", "Footer with Cancel + Save.", "", "Save in the header, no footer"], ["Credential resolver", "Save in the header, no footer.", "Footer with Cancel + Save.", "", "Save in the header, no footer"], ["Share workflow, plan without sharing", "Upgrade replaces Save as the solid footer button.", "Upgrade in an info callout; footer Cancel + Done.", "", "Other"], ["Import skills (zip), Confirm provisioning, Create service account, Generate client secret, Add project policy", "Cancel is a ghost button.", "Cancel outline.", "", "Cancel is ghost"], ["MCP server: create, rename, publish, version history", "Cancel is a ghost button.", "Cancel outline.", "", "Cancel is ghost"], ["Chat embed, Source control pull result, AI steps, Restricted types", "A single Close.", "A single Done.", "copy", ""], ["Stop executions, MCP tool, MCP skill, App binding, Usage activation, Migrate workflows", "Close next to other actions.", "Cancel, and Done or the action's name.", "copy", ""], ["53 confirms built on the old Element Plus message box", "A different look and button order from the DS AlertDialog.", "Move to the DS AlertDialog.", "", "Other"]], "rows": [["Variables (Overview › Variables and Project › Variables)", "Each row shows outline \"Edit\" and \"Delete\" buttons, revealed only on row hover.", "Delete moves into a ghost ⋯ menu, last. Track Edit clicks before deciding whether it stays visible.", "", "Destructive actions visible on rows"], ["Manage tags modal (workflow tags and execution annotation tags)", "On row hover, rows show solid (default variant) pen and trash icon buttons; delete visible on the row.", "Delete tag moves into a ghost ⋯ menu, last. Track Edit clicks first.", "", "Destructive actions visible on rows"], ["Settings › Users › Service account › Client secrets", "Each active secret row shows a visible ghost \"Revoke\" button.", "Revoke moves into a ghost ⋯ menu, last.", "", "Destructive actions visible on rows"], ["Settings › Instance-level MCP › Connected clients (preview list and OAuth clients table) (behind a flag)", "Each client row shows an outline \"Revoke access\" button, revealed only on row hover.", "Revoke access moves into a ghost ⋯ menu, last.", "", "Destructive actions visible on rows"], ["MCP servers › server › Access tab (behind a flag)", "Active rows show ghost \"Block\"; blocked rows show outline \"Restore access\" and ghost \"Remove\".", "Remove moves into a ghost ⋯ menu, last. Track Block and Restore access first.", "", "Destructive actions visible on rows"], ["Agent › Model comparisons list", "Each comparison row shows a visible ghost \"Delete\" button.", "Delete moves into a ghost ⋯ menu.", "", "Destructive actions visible on rows"], ["Settings › Personal › Saved browser logins dialog", "Each saved-login row shows a visible ghost trash icon button.", "Delete moves into a ghost ⋯ menu.", "", "Destructive actions visible on rows"], ["Chat › Custom agent editor modal › Files list", "Each file row shows a visible outline trash icon button.", "Remove moves into a ghost ⋯ menu.", "", "Destructive actions visible on rows"], ["Chat › Tools manager modal", "Configured tool rows show visible ghost trash icon; available rows show outline \"Add\" with plus icon.", "Remove moves into a ghost ⋯ menu. Track Add clicks first.", "", "Destructive actions visible on rows"], ["Connect tools modal (agent / assistant tools connection)", "Rows show outline \"Add\", \"Connect\", \"Reconnect\" buttons and a visible ghost \"Remove\".", "Remove moves into a ⋯ menu. Track Add, Connect and Reconnect first.", "", "Destructive actions visible on rows"], ["Chat › Agents (agent cards)", "Card shows a visible outline pen \"Edit\" icon button beside the ⋯ menu.", "Track Edit clicks first.", "", ""], ["Settings › Community nodes (package cards)", "When an update exists, card shows outline \"Update\"; ⋯ menu: \"Documentation\", \"Uninstall package\", no divider.", "Add a divider before Uninstall package. Track Update clicks first.", "", "Menu order: Delete last, after a divider"], ["Settings › External secrets (provider cards)", "Unconnected provider cards show a visible outline \"Set Up\" button.", "Track Set Up clicks first.", "", ""], ["Credentials list (Overview and Project › Credentials)", "Private unconnected cards show a solid \"Connect\" button; ⋯ menu puts Delete before Move and Disconnect, no divider.", "Reorder the menu: Delete last, after a divider. Track Connect clicks first.", "", "Menu order: Delete last, after a divider"], ["Templates › Template collection page", "On hover, template cards show an outline \"Use workflow\" button.", "Track Use workflow clicks first.", "", ""], ["Agent › Channels modal (channel cards)", "Unconnected channel cards show an outline \"Connect\" button (Schedule card: \"Add\"); no icon.", "Track Connect clicks first.", "", ""], ["Settings › Migration report › Rule detail table", "Rows show outline \"Notify owner\"/\"Remind\" plus solid \"Review\"/\"Fix\" (assistant icon) or solid \"Migrate\", by rule.", "Track each row action first.", "", ""], ["Settings › Environments › Project environments table", "Rows show outline \"Add project\"; ⋯ menu lists \"Remove project\" items mid-menu without divider.", "Put Remove project last, after a divider. Track Add project first.", "", "Menu order: Delete last, after a divider"], ["Promotion preview › Blockers tab", "Blocker rows show an outline \"Add credential\"/\"Add variable\"/\"Add workflow\" button, or disabled \"Include\".", "Track the row action first.", "", ""], ["Source control push and pull modals (file list) (behind a flag)", "File rows show an outline diff icon button.", "Track diff clicks first.", "", ""], ["Agent › Evaluations (result and check rows)", "Rows show outline \"Edit answer\" (pencil), \"Edit note\", \"Run check\", outline pencil \"Edit rule\" icon, and ghost trash \"Delete check\" icon.", "Delete check moves into a ⋯ menu, last. Track the other row actions first.", "", "Destructive actions visible on rows"], ["Node creator › Community node item", "Shows an outline \"Add to workflow\" button with plus icon.", "Track Add to workflow clicks first.", "", ""], ["Executions list (Overview and Project › Executions)", "Row ⋯ trigger is an outline button; Delete follows retry items with no divider.", "Make ⋯ ghost; always put a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Workflows list (archived workflow cards)", "Menu shows divider, Delete, then Unarchive; Delete is not last.", "Put Unarchive before the divider, Delete last.", "", "Menu order: Delete last, after a divider"], ["Agents list (archived agent cards)", "Menu shows divider, Delete, then Unarchive; Delete is not last.", "Put Unarchive before the divider, Delete last.", "", "Menu order: Delete last, after a divider"], ["Folder cards (Workflows list and Agents folder browser)", "Delete has no divider; when MCP is on, \"Manage MCP access\" comes after Delete.", "Add a divider before Delete and keep Delete last.", "", "Menu order: Delete last, after a divider"], ["Settings › Users", "Row menu puts \"Delete User\" mid-menu before reset-link and SSO items, no divider.", "Move Delete User last after a divider.", "", "Menu order: Delete last, after a divider"], ["Data tables list (cards) and Data table detail header menu", "Delete is last but has no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Settings › Roles (instance and project roles)", "Row menu: Duplicate, Delete with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Settings › Credential resolvers", "Row menu: Edit, Delete with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Settings › External secrets (multiple-connections mode)", "Delete is last after Edit/Activate/Share/Reload, with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Settings › Log streaming (destination cards)", "Menu: Open, Delete with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Project › Settings › Self-healing (also Personal › Self-healing tab)", "Row menu: Edit, Delete with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Settings › Context › Skills (skill rows and source groups)", "Delete and \"Delete source\" are last but have no divider.", "Add a divider before Delete and Delete source.", "", "Menu order: Delete last, after a divider"], ["Settings › Context › Collections", "Row menu: Edit, Move, Delete with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Settings › Context › Preferences", "Row menu: Edit, Delete with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"], ["Settings › Policies › Project policies overview", "Row menu: \"Edit policy\", \"Delete policy\" with no divider.", "Add a divider before Delete policy.", "", "Menu order: Delete last, after a divider"], ["Agent builder › Knowledge › Advanced › Vector stores", "Row menu: Edit, \"Remove vector store\" with no divider.", "Add a divider before Remove vector store.", "", "Menu order: Delete last, after a divider"], ["Chat sidebar and n8n Assistant thread lists (conversation rows)", "Row menu: Rename, Delete with no divider.", "Add a divider before Delete.", "", "Menu order: Delete last, after a divider"]], "forms": [["Settings › Single Sign-On (SAML / OIDC + SCIM)", "\"Save settings\" then \"Test connection\" buttons bottom-left under SCIM section; no Cancel.", "Move Save into save bar with Cancel; keep Test connection as separate outline button."], ["Settings › LDAP", "Bottom-left solid \"Save connection\", plus solid \"Test connection\" only when login enabled; \"Enable LDAP Login\" toggle waits for Save.", "Use save bar (Cancel + Save); toggles save immediately; Test connection becomes outline."], ["Settings › Environments (Git source control)", "Lone \"Save settings\" button bottom-left, no Cancel; protected-branch checkbox waits for Save.", "Use save bar for branch fields; protected-branch toggle saves immediately."], ["Project settings", "\"Cancel\" + \"Save\" in page header; only name, description and custom telemetry tags wait. Icon and member roles save instantly.", "Move Cancel + Save into save bar that appears on unsaved changes; keep icon and roles saving immediately."], ["Settings › Roles › Edit role (instance and project roles)", "\"Discard changes\" + \"Save\" in page header; new role uses header \"Create\".", "Edit mode: save bar with Cancel + Save; keep Create for new roles."], ["Settings › Environments (v2) › Add / Edit environment", "Footer bottom-right \"Cancel\" + \"Save\" (or \"Add environment\"); provider step has lone Cancel.", "Edit mode: save bar with Cancel + Save; keep inline footer only for create."], ["Project settings › Self-healing (or Personal › Self-healing tab) › configuration", "Bottom-right \"Discard changes\" + \"Save changes\" (new: \"Cancel\" + \"Create configuration\").", "Edit mode: save bar with Cancel + Save; keep inline buttons only for create."], ["Settings › Profile & preferences", "First and last name save on blur or Enter; email change asks for password/2FA confirmation; no Save or Cancel.", "Use save bar for text fields, or document blur-save as an approved exception."], ["Settings › Users › Service account", "Name saves on blur; no Save or Cancel.", "Use save bar for the name field, or document blur-save as an approved exception."]], "icons": [["Settings › External secrets (vaults)", "\"Add secrets vault\" solid button with plus icon, header only once a vault exists; empty-state button has no icon.", "Drop the plus icon; label \"Create secrets vault\"."], ["Settings › Credential resolvers", "\"Add Resolver\" solid button with plus icon in the action bar once resolvers exist; empty-state button has no icon.", "Drop the plus icon."], ["Settings › Roles (project and instance tabs)", "\"Create project role\" / \"Create instance role\" primary button with plus icon.", "Drop the plus icon."], ["Settings › Environments", "\"Add environment\" outline button with plus icon.", "Drop the plus icon."], ["Settings › Node policies (landing and project policies overview)", "\"Add project policy\" outline button with plus icon.", "Drop the plus icon."], ["Tags manager modal", "\"Add new\" button with plus icon.", "Drop the plus icon; label \"Create tag\"."], ["Chat › Personal agents", "\"New Agent\" primary button with plus icon.", "Drop the plus icon; label \"Create agent\"."], ["Chat › Start page", "\"Start new chat\" with plus icon; \"Invite chat users\" with users icon.", "Drop both icons."], ["n8n Assistant › Chats list", "\"New chat\" primary button with plus icon.", "Drop the plus icon; label \"Create chat\" or \"Start chat\"."], ["Executions › Execution preview", "Failed runs show \"View fix\" (inbox) or \"Fix with Assistant\" (n8n-assistant); \"Add to evaluation dataset\" (list-plus) is experiment-only.", "Drop the inbox icon from \"View fix\"; keep or swap to sparkle on \"Fix with Assistant\"."], ["Node creator › Community node", "\"Add to workflow\" with plus icon.", "Drop the plus icon."], ["Agent builder › Test and run actions", "\"Test agent\" and \"Run again\" (flask-conical); \"Run 1 action\"/\"Run {count} actions\" (play); \"New session\"/\"New test chat\" (message-circle-plus).", "Drop icons from labelled buttons."]], "verbs": [["Main sidebar › + create menu", "Ten menu items start with \"New\": workflow, credential, folder, variable, data table, agent, app, MCP server, project, AI chat.", "Rename to \"Create …\" (Create workflow, Create credential…).", "copy"], ["Main sidebar › + button", "Icon-only button aria-label \"Add new item\".", "Use \"Create\".", "copy"], ["Chat › Personal agents", "Primary button \"New Agent\".", "\"Create agent\".", "copy"], ["Chat › Model selector", "Menu item \"New Agent\".", "\"Create agent\".", "copy"], ["Chat › Sidebar", "Sidebar menu item \"New chat\" with plus icon and matching shortcut tooltip.", "\"Start chat\" or \"Create chat\".", "copy"], ["Chat › Starter page", "Button \"Start new chat\".", "\"Start chat\".", "copy"], ["Canvas › Chat floating menu", "Menu item \"New session\".", "\"Start session\" or \"Create session\".", "copy"], ["Chat › Tools selector", "Menu item \"Create new tool\".", "\"Create tool\".", "copy"], ["Command bar", "Commands \"New chat\" and \"New chat with...\" (chat hub); \"New Assistant chat\" comes from useInstanceAiCommands.ts.", "\"Start chat\" / \"Start chat with…\".", "copy"], ["n8n Assistant › Chats list and chat panel", "Button and tooltip \"New chat\".", "\"Start chat\" or \"Create chat\".", "copy"], ["n8n Assistant › Preview tab bar", "Icon-only + aria-label \"New tab\".", "\"Open tab\" or \"Create tab\".", "copy"], ["n8n Assistant › Setup panel credential", "Actions menu item \"Create new credential\" appears only when an API-key credential is already connected (replaces key).", "\"Create credential\".", "copy"], ["Agent builder › Header switcher", "Menu item \"New agent\".", "\"Create agent\".", "copy"], ["Agent builder › Test panel; Agents list › agent card", "Outline \"New session\" in test header; \"New test chat\" button in chat panel; Agents list card tooltip \"New test\".", "\"Start session\" / \"Start test chat\".", "copy"], ["Agent builder › Channel setup (Slack, Telegram, etc.) › credential", "Outline button \"New credential\".", "\"Create credential\".", "copy"], ["Agent builder › Approval destination menu", "Menu item \"Create new workflow\".", "\"Create workflow\".", "copy"], ["MCP server page › Header switcher", "Menu item \"New MCP server\".", "\"Create MCP server\".", "copy"], ["Node details › Credential dropdown", "Option \"Create new credential\" in node credential select (NodeCredentials) and agent/template/tool credential pickers.", "\"Create credential\".", "copy"], ["Node details › Execute Workflow sub-workflow picker", "Option \"Create a Sub-Workflow in {projectName}\"; \"Create a New Sub-Workflow\" only without a project.", "\"Create sub-workflow\" (keep \"in {projectName}\" if needed); drop \"New\"."], ["Settings › Log streaming", "Button and empty-state CTA \"Add new destination\".", "\"Create destination\".", "copy"], ["Tags manager modal", "Button \"Add new\".", "\"Create tag\".", "copy"], ["Settings › External secrets (vaults)", "\"Add secrets vault\" for a standalone vault, header and empty state.", "\"Create secrets vault\".", "copy"], ["Project settings › External secrets", "\"Add secrets vault\" button and empty state.", "\"Create secrets vault\".", "copy"], ["Settings › Environments", "\"Add environment\" button; also the new-environment page submit.", "\"Create environment\".", "copy"], ["Settings › Assistant › Model connections", "\"Add connection\" for a standalone model connection.", "\"Create connection\".", "copy"], ["Environments › Promotion preview blockers", "\"Add credential\", \"Add variable\", \"Add workflow\" create missing items.", "\"Create credential/variable/workflow\".", "copy"], ["Project › Self-healing", "\"Add configuration\" button, but config page submit says \"Create configuration\".", "Pick one: \"Create configuration\" everywhere."], ["Agent builder › Guardrail modal", "Opened by \"Add guardrail\" but submit reads \"Create\" (attaching to agent).", "Submit \"Add guardrail\"."]], "upgrade": [["Settings › Security (2FA enforcement, personal space sharing and publishing)", "3 'Upgrade' badges plus 3 tooltip text links ('View plans', 'Upgrade now'); source settings-users.", "One 'View plans' button for the page; badges become plan labels; fix source to security.", "copy", ""], ["Settings › Security › Data redaction (same page as above)", "2 more 'Upgrade' badges plus tooltip text links 'Upgrade now'; source data-redaction.", "Fold into the page's single 'View plans' button; no tooltip links.", "", "Link or tooltip instead of a button"], ["Settings › Users", "Empty-state button 'View plans' (Cloud: 'Upgrade now') plus warning notice with 'Upgrade' text link; source settings-users.", "Keep one 'View plans' button; drop the link; notice becomes info.", "", "Warning instead of info"], ["Invite users modal", "Warning notice with inline 'Upgrade' text link; source advanced-permissions.", "Info callout with a 'View plans' button.", "", "Warning instead of info"], ["Settings › LDAP, Settings › SSO, Settings › Workers, Settings › Environments (source control), Settings › Log streaming", "Empty-state solid button 'See plans'; sources ldap, sso, worker-view, source-control, log-streaming.", "Rename to 'View plans'.", "copy", ""], ["Settings › External secrets", "Empty-state solid 'See plans'; click bound to whole box, not the button; source external-secrets.", "Rename to 'View plans'; bind upgrade to the button only.", "", "Other"], ["Settings › SSO (protocol select)", "When SAML licensed but not OIDC, option reads 'OIDC (Upgrade to Enterprise)'; no upgrade action at all.", "Plain 'OIDC' option with plan label plus one 'View plans' button on the page.", "", "More than one Upgrade on a page"], ["Variables (overview and project)", "Empty-state solid 'View plans' (Cloud: 'Upgrade now'), shown above list or as empty state; source variables.", "Always 'View plans'.", "copy", ""], ["Credential edit modal › Sharing", "Empty-state solid button 'View plans' (Cloud: 'Upgrade now'); source credential_sharing.", "Always 'View plans'.", "copy", ""], ["Workflow share modal", "Footer solid button 'View plans' (Cloud: 'Upgrade now'); source workflow_sharing.", "Always 'View plans'.", "copy", ""], ["Workflow settings modal (data redaction)", "Two clickable outline 'Upgrade' badges; source workflow-settings.", "Badges become non-clickable labels; one 'View plans' button.", "copy", ""], ["Workflow history (version list and version select dropdown)", "Footer text link 'Upgrade plan' in sentence; appears in list and dropdown; source workflow-history.", "Ghost 'View plans' button, shown once per page.", "", "Link or tooltip instead of a button"], ["Executions list and workflow Executions tab (concurrency, Cloud)", "Cloud only: header tooltip text link 'Upgrade now'; on Executions list, each queued row tooltip too; source concurrency.", "One 'View plans' button in header; remove per-row links.", "copy", ""], ["Executions filter (custom data)", "Three tooltip text links 'View plans' on disabled fields; source custom-data-filter.", "One 'View plans' button in the filter panel.", "copy", ""], ["Debug in editor paywall modal", "Footer solid button 'See plans'; source debug.", "Rename to 'View plans'.", "copy", ""], ["Evaluations setup wizard", "Under limit: 'See plans' text link in note. At limit: warning callout 'Limit reached…' plus solid 'See plans'.", "Info callout; single 'View plans' button in both states; drop the link.", "", "Warning instead of info"], ["AI Builder panel (canvas)", "Credits menu 'Get more credits' and banner 'Get more', outline buttons; source ai-builder-sidebar.", "Use 'View plans' when it leads to upgrade; one entry visible at a time.", "", "More than one Upgrade on a page"], ["AI Assistant (instance AI: home, conversation, thread)", "Header 'Get more credits', banner 'Get more', warning callout outline button 'Upgrade plan' or 'Get more credits'; source instance-ai.", "Info callout; 'View plans' label; one upgrade entry per view.", "", "Warning instead of info"], ["Chat home (invite chat users)", "Inline ghost button 'Upgrade' inside helper sentence; source chat-hub.", "Rename to 'View plans', placed as a standalone button.", "", "More than one Upgrade on a page"], ["AI Gateway upgrade dialog", "Owner only: alert dialog action 'Upgrade' (others: contact admin); sources ai-gateway-premium-models, -request-limit, -top-up.", "Rename action to 'View plans'.", "copy", ""], ["Node details view (AI Gateway premium models hint)", "Info tip with inline text link 'Upgrade'; opens gateway upgrade dialog.", "Ghost 'View plans' button instead of text link.", "", "Link or tooltip instead of a button"], ["Node details view › Error output (AI Gateway request limit)", "Outline button 'Upgrade'; opens gateway upgrade dialog.", "Rename to 'View plans'.", "copy", ""], ["Execution error toast (AI Gateway request limit)", "Text link 'Upgrade' inside error toast.", "Toast action button 'View plans'.", "", "Link or tooltip instead of a button"], ["Main sidebar › Create (+) menu › Project", "Mini outline button 'Upgrade' or 'Enterprise' next to Project item; source rbac.", "Always 'View plans'.", "copy", ""], ["Role selector (Project settings › Members, Settings › Users, SSO role provisioning)", "Warning 'Upgrade' badges on items; clickable outline 'Upgrade' badge opens modal; source custom-roles-selector.", "Neutral plan label, not warning; upgrade only via modal's 'View plans' button.", "", "Warning instead of info"], ["Role hover popover (same role selectors)", "'View role' / 'View and edit role' button silently opens custom roles upgrade modal when unlicensed.", "Show plan label; don't hide upgrade behind 'View role'.", "", "Other"], ["Settings › Project roles, Settings › Instance roles (paywall)", "Solid button 'Upgrade' (Cloud: 'View plans'); source custom-roles-list.", "Always 'View plans'.", "copy", ""], ["Insights dashboard", "Solid 'Upgrade' paywall (main area, or over table on Time saved), plus locked date presets opening modal; source insights.", "'View plans'; one paywall button per page.", "", "More than one Upgrade on a page"], ["Insights upgrade modal", "Header 'Upgrade to Enterprise', footer solid 'Upgrade'; source insights.", "Rename button to 'View plans'.", "copy", ""], ["Settings › n8n API (Cloud trial)", "Empty-state solid button 'Upgrade plan'; source settings-n8n-api.", "Rename to 'View plans'.", "copy", ""], ["Trial banner (Cloud, all pages)", "CTA label, icon, variant from backend; legacy style overrides colour (success green, warning, danger); source canvas-nav.", "Fixed 'View plans' label, standard variant, no icon override.", "", "Warning instead of info"], ["Trial over banner (Cloud, all pages)", "Warning banner; green solid 'Upgrade now' with zap icon; source canvas-nav.", "Info banner; 'View plans' button, no icon, standard colour.", "", "Warning instead of info"]]};
+const isTrack = r => /^Track /.test(r[2]);
+document.querySelectorAll('[data-audit]').forEach(el => {
+  const all = AUDIT[el.dataset.audit] || [];
+  if (!all.length) { el.remove(); return; }
+  const fix = all.filter(r => !isTrack(r) && r[3] !== 'copy'), copyRows = all.filter(r => r[3] === 'copy'), track = all.filter(isTrack);
+  const row = ([a, b, c]) => `<div class="row"><span>${a}</span><span class="d">${b}</span><span class="d">${c}</span></div>`;
+  const table = (rows, head) => `<div class="sum three"><div class="row"><span>Screen</span><span>Today</span><span>${head}</span></div>${rows.map(row).join('')}</div>`;
+  const inner = (rows, head) => {
+    if (rows.length < 8 || new Set(rows.map(r => r[4]).filter(Boolean)).size < 2) return table(rows, head);
+    const groups = [...new Set(rows.map(r => r[4] || 'Other'))];
+    rows.forEach(r => { if (!r[4]) r[4] = 'Other'; });
+    return `<div class="subgroups">${groups.map(g => { const gr = rows.filter(r => r[4] === g); return `<details class="sub"><summary><span>${g}</span><span class="badge">${gr.length}</span></summary>${table(gr, head)}</details>`; }).join('')}</div>`;
+  };
+  const block = (title, rows, head) => rows.length ? `<details class="aud"><summary><span>${title}</span><span class="badge">${rows.length}</span></summary>${inner(rows, head)}</details>` : '';
+  el.innerHTML = block('Screens to fix', fix, 'Change') + block('Copy changes', copyRows, 'New copy') + block('Needs tracking first', track, 'Track') + '<p class="tg-note">From the live product and the n8n source, checked 21 Dec.</p>';
+});
+document.querySelectorAll('.sum .row a[href^="#"]').forEach(a => {
+  const rows = AUDIT[a.getAttribute('href').slice(1)] || [];
+  const cell = a.parentElement.querySelector('.fix');
+  if (cell) { const n = rows.filter(r => !isTrack(r) && r[3] !== 'copy').length, c = rows.filter(r => r[3] === 'copy').length, t = rows.filter(isTrack).length; cell.textContent = [n ? String(n) : '', c ? `${c} copy` : '', t ? `${t} to track` : ''].filter(Boolean).join(' · '); }
+});
+
+/* ---------- render ---------- */
+const W = 1200, H = 720;
+const EX = buildEX();
+document.querySelectorAll('.exs').forEach(box => {
+  let html = '';
+  box.dataset.exs.split(' ').forEach(k => {
+    const e = EX[k]; if (!e) return;
+    html += `<div class="pair"><div class="ex-t">${e.t}</div>
+      <div class="side"><span class="lbl today">Today</span><div class="frame">${e.a}</div><p class="cap">${e.ac}</p></div>
+      ${e.same ? `<div class="side"><span class="lbl proposed">Proposed</span><p class="cap nochange">${e.same}</p></div>` : `<div class="side"><span class="lbl proposed">Proposed</span><div class="frame">${e.b}</div><p class="cap">${e.bc}</p></div>`}</div>`;
+  });
+  box.innerHTML = html;
+});
+function fit() {
+  document.querySelectorAll('.frame').forEach(f => {
+    const s = f.clientWidth / W; const pg = f.firstElementChild;
+    pg.style.transform = `scale(${s})`; f.style.height = (H * s) + 'px';
+  });
+}
+addEventListener('resize', fit); fit();
+if (document.fonts) document.fonts.ready.then(fit);
+
+/* lightbox */
+const lb = document.getElementById('lb'), lbh = document.getElementById('lbh');
+document.addEventListener('click', ev => {
+  const f = ev.target.closest('.frame');
+  if (f) {
+    const s = Math.min((innerWidth - 48) / W, (innerHeight - 48) / H, 1.25);
+    lbh.innerHTML = f.innerHTML; lbh.style.width = W * s + 'px'; lbh.style.height = H * s + 'px';
+    lbh.firstElementChild.style.transform = `scale(${s})`; lb.classList.add('on');
+  } else if (ev.target.closest('#lb')) lb.classList.remove('on');
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+
+/* tabs follow scroll */
+const links = [...document.querySelectorAll('#tabs a')];
+const targets = links.map(a => document.querySelector(a.getAttribute('href')));
+function onScroll() { let idx = 0; targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 120) idx = i; }); links.forEach((a, i) => a.classList.toggle('on', i === idx)); }
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+</body>
+</html>
