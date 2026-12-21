@@ -71,6 +71,8 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .sum .n { color: var(--text-color--subtler); }
 .sum .d { color: var(--text-color--subtle); }
 .tg-h { margin: var(--spacing--xl) 0 var(--spacing--xs); font-size: var(--font-size--md); font-weight: var(--font-weight--medium); }
+.audit { margin-top: var(--spacing--xl); }
+.audit .tg-h { margin-top: 0; }
 .tg-note { margin-top: var(--spacing--md); font-size: var(--font-size--xs); color: var(--text-color--subtle); max-width: 60rem; line-height: var(--line-height--xl); }
 .sum-note { margin-top: var(--spacing--sm); font-size: var(--font-size--xs); }
 .sum-note a.btn { text-decoration: none; }
@@ -220,6 +222,8 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .menu .mi { display: flex; align-items: center; gap: var(--spacing--2xs); height: 35px; padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); white-space: nowrap; font-weight: var(--font-weight--regular); }
 .menu .mi svg { color: var(--text-color--subtler); width: 16px !important; height: 16px !important; }
 
+.menu .mi.hov { background: var(--background--hover, var(--color--neutral-100)); }
+.menu .mi.red.hov, .menu .mi.red.hov svg { color: var(--color--red-600) !important; }
 .menu .sep { height: 1px; background: var(--border-color); margin: 2px -4px; }
 .menu .mh { font-size: var(--font-size--2xs); color: var(--text-color--subtle); padding: var(--spacing--3xs) var(--spacing--2xs) 2px; font-weight: var(--font-weight--medium); }
 .tip { position: absolute; z-index: 6; background: var(--color--neutral-900); color: var(--color--neutral-white); font-size: var(--font-size--2xs); padding: 6px 10px; border-radius: var(--radius--2xs); white-space: normal; line-height: var(--line-height--xl); }
@@ -311,6 +315,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="var-empty"></div>
   </div>
+  <div class="audit" data-audit="main"></div>
 </section>
 
 <!-- 2 -->
@@ -342,6 +347,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="var-empty wf-empty ag-empty cn-empty"></div>
   </div>
+  <div class="audit" data-audit="empty"></div>
 </section>
 
 <!-- 3 -->
@@ -377,6 +383,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="exec dt-filled var-rows cn-filled wf-create"></div>
   </div>
+  <div class="audit" data-audit="rows"></div>
 </section>
 
 <!-- 4 -->
@@ -405,6 +412,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="m-folder m-user m-cred m-share"></div>
   </div>
+  <div class="audit" data-audit="modals"></div>
 </section>
 
 <!-- 5 -->
@@ -429,6 +437,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="f-sso f-project f-signin"></div>
   </div>
+  <div class="audit" data-audit="forms"></div>
 </section>
 
 <!-- 6 -->
@@ -457,6 +466,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="i-menu i-secrets"></div>
   </div>
+  <div class="audit" data-audit="icons"></div>
 </section>
 
 <!-- 7 -->
@@ -485,6 +495,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="v-plus"></div>
   </div>
+  <div class="audit" data-audit="verbs"></div>
 </section>
 
 <!-- 8 -->
@@ -520,6 +531,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
     </div>
     <div class="exs" data-exs="v-pro u-policies u-users"></div>
   </div>
+  <div class="audit" data-audit="upgrade"></div>
 </section>
 
 <!-- 9 -->
@@ -685,7 +697,7 @@ function buildEX() { return {
   a: page(sidebar(), overview({ btn: 'Create data table', tab: 'Data tables', search: 'Search', body: dtCards(false) })),
   ac: 'Import CSV, Download CSV, Favorite and Delete share one menu, with no icons and no divider. Download CSV gets 43% of tracked clicks, Delete 42%.',
   b: page(sidebar(), overview({ btn: 'Create data table', tab: 'Data tables', search: 'Search', body: dtCards(true) })),
-  bc: 'Download CSV passes the bar, so it becomes a ghost icon button on the card, with a tooltip. Delete passes it too but stays in the menu, last, after a divider. Menu items get icons.' },
+  bc: 'Download CSV passes the bar, so it becomes a ghost icon button on the card, with a tooltip. Delete passes it too but stays in the menu, last, after a divider. Menu items get icons. Delete uses the DS destructive item: neutral at rest, red on hover.' },
 'ag-empty': { t: 'Project › Agents, empty',
   a: page(sidebar('Marketing ops'), `<main class="pm">${header({ title: 'Marketing ops', sub: '', star: true, btn: 'Create agent' })}${ptabs('Agents', ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables', 'Project settings'])}${agentEmpty(false)}</main>`),
   ac: 'Two pink buttons for the same goal: Create agent in the header and the send button in the prompt. Create blank is a third way in. The header gets 90% of tracked clicks; the prompt 3–4%.',
@@ -781,7 +793,7 @@ function execTable(today) {
 }
 function dtCards(proposed) {
   const t = [['idealista_listings', '17 columns', '3 months ago', 2], ['q&amp;a', '7 columns', '4 months ago', 2], ['orders', '6 columns', '4 months ago', 1], ['processingOrders', '3 columns', '4 months ago', 1]];
-  return `<div class="list">${t.map(([n, c, u, d], i) => `<div class="card"><span style="display:flex;color:var(--text-color--subtle)">${I('table', 20)}</span><div class="body"><span class="ti">${n}</span><span class="mt">0MB | ${c} | Last updated ${u} | Created ${u}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:40px;top:-34px;white-space:nowrap">Download CSV</span>` : ''}<span class="badge subtle">${I('link2', 12)}${d}</span><span class="badge subtle">Personal</span>${proposed ? B('', 'ghost', { s: 'sm', icon: 'download', c: i === 0 ? 'hov' : '' }) : ''}${dotsBtn(i === 0 && !proposed ? 'hov' : '')}${i === 0 && !proposed ? menu(['Import CSV', 'Download CSV', 'Favorite', 'Delete'], 'right:0;top:34px;min-width:150px') : ''}${i === 1 && proposed ? menu([{ t: 'Import CSV', i: 'upload' }, { t: 'Favorite', i: 'star' }, '-', { t: 'Delete', i: 'trash' }], 'right:0;top:34px;min-width:150px') : ''}</div></div>`).join('')}</div>`;
+  return `<div class="list">${t.map(([n, c, u, d], i) => `<div class="card"><span style="display:flex;color:var(--text-color--subtle)">${I('table', 20)}</span><div class="body"><span class="ti">${n}</span><span class="mt">0MB | ${c} | Last updated ${u} | Created ${u}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:40px;top:-34px;white-space:nowrap">Download CSV</span>` : ''}<span class="badge subtle">${I('link2', 12)}${d}</span><span class="badge subtle">Personal</span>${proposed ? B('', 'ghost', { s: 'sm', icon: 'download', c: i === 0 ? 'hov' : '' }) : ''}${dotsBtn(i === 0 && !proposed ? 'hov' : '')}${i === 0 && !proposed ? menu(['Import CSV', 'Download CSV', 'Favorite', 'Delete'], 'right:0;top:34px;min-width:150px') : ''}${i === 1 && proposed ? menu([{ t: 'Import CSV', i: 'upload' }, { t: 'Favorite', i: 'star' }, '-', { t: 'Delete', i: 'trash', c: 'red hov' }], 'right:0;top:34px;min-width:150px') : ''}</div></div>`).join('')}</div>`;
 }
 function agentEmpty(proposed) {
   const tpl = [['Morning news brief', 'Sends a daily summary of today\'s top headlines.', '#F97316'], ['Process incoming emails', 'Reads new emails and updates your calendar or sheet.', '#6366F1'], ['Qualify new leads', 'Scores and routes new leads from your CRM.', '#16A34A']];
@@ -881,6 +893,14 @@ function policies(proposed) {
   <div class="ssec"><div class="ssec-h"><b>Data redaction</b></div><div class="sgroup">${row('Enforce data redaction', 'Set the minimum redaction level for execution data across this instance. <span class="link" style="font-weight:var(--font-weight--regular)">Learn more</span>', sw, 'Upgrade to a plan that includes data redaction to manage this setting.')}${row('Redact executions', '', sel)}</div></div>
   <div class="ssec"><div class="ssec-h"><b>Limits</b></div><div class="sgroup"><div class="srow"><div class="l"><b>Workflow limits</b><span>Cap concurrent executions per workflow.</span></div><div class="r">${B('Configure', 'outline', { s: 'sm' })}</div></div></div></div>`;
 }
+
+/* ---------- audit ---------- */
+const AUDIT = {"main": [["Overview and project › Agents, empty", "Two pink buttons: Create agent in the header and the prompt's send.", "Hide the header button while empty; send stays the only pink."], ["Overview › Variables, plan without Variables", "Disabled pink Create variable in the header.", "Remove it; the page's only action is the Upgrade."], ["Overview and project › Executions", "Pink Create workflow in the header, which isn't this tab's action.", "To decide: no pink on tabs without a create action."], ["Every empty list (see rule 2)", "Pink header button plus a solid button in the middle for the same action.", "One button, in the middle, while empty."]], "empty": [["Overview, Personal and project › Workflows, empty", "Pink header Create workflow and solid Create workflow in the middle.", "Hide the header button until the first workflow."], ["Overview and project › Credentials, empty", "Pink header Create credential and Create credential in the middle.", "Hide the header button until the first credential."], ["Overview and project › Variables, empty", "Pink header Create variable and Create variable in the middle.", "Hide the header button until the first variable."], ["Overview and project › Data tables, empty", "Pink header Create data table and the empty-state button.", "Hide the header button until the first table."], ["Overview and project › Executions, empty", "Pink header Create workflow and Create workflow in the empty state.", "Keep one: the empty-state button."], ["Overview and project › Agents, empty", "Pink header Create agent, the prompt, and Create blank.", "Hide the header button; the prompt is the main way in."], ["Shared with you › Workflows, Credentials, empty", "Header create button over an empty shared list.", "Hide it: nothing to create in a shared list."], ["Settings › n8n API, empty", "Create API key in the header and in the empty state.", "Hide the header button until the first key."], ["Settings › Context › Skills, empty", "Create skills ▾ in the header and in the empty state.", "Hide the header button until the first skill."], ["Self-healing, empty", "Add configuration in the header and in the empty state.", "Hide the header button until the first configuration."]], "modals": [["Delete folder", "Only a dark Delete, no Cancel.", "Cancel outline + red Delete."], ["Delete user", "Only a red Delete, no Cancel.", "Add Cancel."], ["Delete project", "Only a red Delete this project, no Cancel.", "Add Cancel."], ["Stop syncing a skill source", "Outline buttons and a red action, no Cancel label.", "Cancel outline + red action."], ["API key: create or edit", "Revoke in red beside Close, Save and Done.", "Cancel + Save; Revoke as ghost with a bin, on the left."], ["OAuth client details", "Close plus a red Revoke access.", "Done; Revoke as ghost, red only in its confirmation."], ["Credential edit", "Save, delete icon and close in the header; no footer.", "Footer with Cancel + Save; Delete ghost on the left."], ["Log streaming destination", "Save in the header, no footer.", "Footer with Cancel + Save."], ["External secrets vault (old and new)", "Save in the header, no footer.", "Footer with Cancel + Save."], ["Credential resolver", "Save in the header, no footer.", "Footer with Cancel + Save."], ["Share workflow, plan without sharing", "Upgrade replaces Save as the solid footer button.", "Upgrade in an info callout; footer Cancel + Done."], ["Import skills (zip), Confirm provisioning, Create service account, Generate client secret, Add project policy", "Cancel is a ghost button.", "Cancel outline."], ["MCP server: create, rename, publish, version history", "Cancel is a ghost button.", "Cancel outline."], ["Chat embed, Source control pull result, AI steps, Restricted types", "A single Close.", "A single Done."], ["Stop executions, MCP tool, MCP skill, App binding, Usage activation, Migrate workflows", "Close next to other actions.", "Cancel, and Done or the action's name."], ["53 confirms built on the old Element Plus message box", "A different look and button order from the DS AlertDialog.", "Move to the DS AlertDialog."]]};
+document.querySelectorAll('[data-audit]').forEach(el => {
+  const rows = AUDIT[el.dataset.audit] || [];
+  if (!rows.length) { el.remove(); return; }
+  el.innerHTML = `<h3 class="tg-h">Audit: ${rows.length} ${rows.length === 1 ? "screen doesn't" : "screens don't"} follow this rule</h3><div class="sum three"><div class="row"><span>Screen</span><span>Today</span><span>Change</span></div>${rows.map(([a, b, c]) => `<div class="row"><span>${a}</span><span class="d">${b}</span><span class="d">${c}</span></div>`).join('')}</div>`;
+});
 
 /* ---------- render ---------- */
 const W = 1200, H = 720;
