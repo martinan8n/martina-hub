@@ -64,13 +64,20 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 
 /* summary */
 .sum { background: var(--background--surface); border: var(--border); border-radius: var(--radius--sm); overflow: hidden; }
-.sum .row { display: grid; grid-template-columns: 40px minmax(160px, 220px) minmax(0, 1fr); gap: var(--spacing--sm); padding: var(--spacing--xs) var(--spacing--md); border-top: var(--border); align-items: center; }
+.sum .row { display: grid; grid-template-columns: 40px minmax(160px, 220px) minmax(0, 1fr) 110px; gap: var(--spacing--sm); padding: var(--spacing--xs) var(--spacing--md); border-top: var(--border); align-items: center; }
 .sum .row:first-child { border-top: 0; background: var(--background--subtle); font-size: var(--font-size--2xs); color: var(--text-color--subtle); font-weight: var(--font-weight--medium); }
 .sum .row a { color: var(--text-color); text-decoration: none; font-weight: var(--font-weight--medium); }
 .sum .row a:hover { text-decoration: underline; }
+.sum .r { text-align: right; font-variant-numeric: tabular-nums; }
 .sum .n { color: var(--text-color--subtler); }
 .sum .d { color: var(--text-color--subtle); }
 .tg-h { margin: var(--spacing--xl) 0 var(--spacing--xs); font-size: var(--font-size--md); font-weight: var(--font-weight--medium); }
+details.aud { border: var(--border); border-radius: var(--radius--sm); background: var(--background--surface); }
+details.aud > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--spacing--2xs); padding: var(--spacing--sm) var(--spacing--md); font-weight: var(--font-weight--medium); }
+details.aud > summary::before { content: "›"; display: inline-block; transition: transform .15s; color: var(--text-color--subtle); }
+details.aud[open] > summary::before { transform: rotate(90deg); }
+details.aud > .sum { border: 0; border-top: var(--border); border-radius: 0; }
+details.aud > .tg-note { padding: 0 var(--spacing--md) var(--spacing--sm); }
 details.more { margin-top: var(--spacing--xs); }
 details.more summary { cursor: pointer; color: var(--text-color--subtle); font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--xs); }
 .audit { margin-top: var(--spacing--xl); }
@@ -285,15 +292,15 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 </header>
 
 <div class="sum">
-  <div class="row"><span>#</span><span>Rule</span><span>Proposal</span></div>
-  <div class="row"><span class="n">1</span><a href="#main">Main action</a><span class="d">At most one pink button per page, for its main action, judged per state. Never for Upgrade, in modals or for destructive actions.</span></div>
-  <div class="row"><span class="n">2</span><a href="#empty">Empty states</a><span class="d">One main button in the middle; a second action is an outline button beside it, a link goes below. The header button appears with the first item.</span></div>
-  <div class="row"><span class="n">3</span><a href="#rows">Row and card actions</a><span class="d">An action leaves the ⋯ menu only if about 10% of the page's visitors use it and it isn't destructive. Needs tracking on each menu item first.</span></div>
-  <div class="row"><span class="n">4</span><a href="#modals">Modals</a><span class="d">Cancel outline, one solid button on the right. Delete is Cancel plus red. Save lives in the footer.</span></div>
-  <div class="row"><span class="n">5</span><a href="#forms">Forms</a><span class="d">Settings pages save fields with a bar that appears at the bottom after a change (Cancel, Save). On/off switches save as soon as you flip them.</span></div>
-  <div class="row"><span class="n">6</span><a href="#icons">Icons in buttons</a><span class="d">No icon on text buttons, except chevron for menus, external link and bin.</span></div>
-  <div class="row"><span class="n">7</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span></div>
-  <div class="row"><span class="n">8</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style. First proposal; a dedicated Upgrade colour comes next.</span></div>
+  <div class="row"><span>#</span><span>Rule</span><span>Proposal</span><span class="r">Screens to fix</span></div>
+  <div class="row"><span class="n">1</span><a href="#main">Main action</a><span class="d">Pink is the one action that matters most on a screen; not every page has one. Never for Upgrade, modals or destructive actions. 1b: one solid per surface, the rest outline.</span><span class="fix r"></span></div>
+  <div class="row"><span class="n">2</span><a href="#empty">Empty states</a><span class="d">One main button in the middle; a second action is an outline button beside it, a link goes below. The header button appears with the first item.</span><span class="fix r"></span></div>
+  <div class="row"><span class="n">3</span><a href="#rows">Row and card actions</a><span class="d">An action leaves the ⋯ menu only if about 10% of the page's visitors use it and it isn't destructive. Needs tracking on each menu item first.</span><span class="fix r"></span></div>
+  <div class="row"><span class="n">4</span><a href="#modals">Modals</a><span class="d">Cancel outline, one solid button on the right. Delete is Cancel plus red. Save lives in the footer.</span><span class="fix r"></span></div>
+  <div class="row"><span class="n">5</span><a href="#forms">Forms</a><span class="d">Settings pages save fields with a bar that appears at the bottom after a change (Cancel, Save). On/off switches save as soon as you flip them.</span><span class="fix r"></span></div>
+  <div class="row"><span class="n">6</span><a href="#icons">Icons in buttons</a><span class="d">No icon on text buttons, except chevron for menus, external link and bin.</span><span class="fix r"></span></div>
+  <div class="row"><span class="n">7</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span><span class="fix r"></span></div>
+  <div class="row"><span class="n">8</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style. First proposal; a dedicated Upgrade colour comes next.</span><span class="fix r"></span></div>
 </div>
 <div class="callout sum-note"><span class="msg"><svg class="i" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.5 5.5 0 0 0 5.5-5.5v-1.5a5.5 5.5 0 0 0-5.5-5.5zm1.5 10h-1.5V8h1.5zM8.1 4a.9.9 0 0 1 .9.9v.2a.9.9 0 0 1-.9.9h-.2a.9.9 0 0 1-.9-.9v-.2a.9.9 0 0 1 .9-.9z"/></svg>
 <span>Rules 2, 3 and 8 rest on click data, and many of the buttons they compare send no event yet: header create buttons, Create menu items, ⋯ menu actions, and 15 pages with no telemetry at all.</span></span><a class="btn outline xs" href="#tracking">See tracking gaps</a></div>
@@ -301,23 +308,23 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 <!-- 1 -->
 <section class="rule" id="main">
   <div class="rule-h"><span class="rule-n">1</span><h2>Main action</h2></div>
-  <p class="rule-lead">Each page has at most one pink button, for its main action, judged per state: empty and filled can differ. Several pink buttons are fine only if they are never on screen together. Pink is never used for Upgrade, in modals or for destructive actions. Pages without a clear main action have no pink button.</p>
-  <div class="callout sum-note" style="margin:0 0 var(--spacing--lg);max-width:60rem"><span class="msg"><svg class="i" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8.75.25a7 7 0 0 1 7 7v1.5a7 7 0 0 1-7 7h-1.5a7 7 0 0 1-7-7v-1.5a7 7 0 0 1 7-7zm-1.5 1.5a5.5 5.5 0 0 0-5.5 5.5v1.5a5.5 5.5 0 0 0 5.5 5.5h1.5a5.5 5.5 0 0 0 5.5-5.5v-1.5a5.5 5.5 0 0 0-5.5-5.5zm1.5 10h-1.5V8h1.5zM8.1 4a.9.9 0 0 1 .9.9v.2a.9.9 0 0 1-.9.9h-.2a.9.9 0 0 1-.9-.9v-.2a.9.9 0 0 1 .9-.9z"/></svg>
-<span>Still to agree: pink or solid black for the main button. The other rules assume pink.</span></span></div>
-  <div class="rule-body">
+  <p class="rule-lead">Pink marks the one action that matters most on a screen. When a screen has several actions, only the most important one is pink, the one most people come to do, and every other action steps down a level. Not every page needs pink: if no action clearly stands above the rest, or the page is for settings rather than making something, it has none. Judge it per state, since empty and filled can differ. Pink is never used for Upgrade, in modals or for destructive actions.</p>
+  <p class="rule-lead">1b. One solid per surface. When the top action is a solid button rather than pink, every other action next to it is outline. Two solid buttons never sit side by side.</p>
+    <div class="rule-body">
     <div class="ev">
       <h3>What the pages do today</h3>
       <ul>
         <li>Overview and project pages: one pink Create split button in the header.</li>
         <li>Empty states: the pink header button and a solid black button in the middle do the same thing (rule 2).</li>
-        <li>Upgrade: pink on some pages, solid black or green on others (rule 8).</li>
+        <li>Upgrade: solid black, and green in the cloud trial banner; never pink in the code (rule 8).</li>
+        <li>Settings pages: no pink. Some show two solid buttons side by side, like LDAP.</li>
         <li>Modals: no pink today (rule 4).</li>
         <li>Sign-in: one full-width pink button (rule 5).</li>
       </ul>
       <hr>
       <p>From the team's comments on the CTA review board. No click data compares pink with black.</p>
     </div>
-    <div class="exs" data-exs="var-empty"></div>
+    <div class="exs" data-exs="var-empty ldap-solid"></div>
   </div>
   <div class="audit" data-audit="main"></div>
 </section>
@@ -679,6 +686,11 @@ function buildEX() { return {
   ac: 'The docs link sits inside the description.',
   b: page(sidebar(), overview({ btn: null, tab: 'Variables', noToolbar: true, body: empty('variable', 'Create your first variable', 'Store values you can reference across all your workflows.', `<div style="display:flex;flex-direction:column;align-items:center;gap:12px">${B('Create variable', 'brand', { s: 'lg' })}<span class="link" style="font-weight:var(--font-weight--regular);color:var(--text-color--subtle)">Learn more in the docs ${I('ext', 12)}</span></div>`) })),
   bc: 'The link goes on its own line below the button, with the external-link icon.' },
+'ldap-solid': { t: 'Settings › Authentication › LDAP',
+  a: page(ssidebar('Authentication'), settingsMain({ title: 'LDAP', body: ldapForm(false) })),
+  ac: 'Test connection and Save connection are both solid, side by side. Rebuilt from the n8n source: LDAP needs an Enterprise licence, so it doesn\'t open on our instance.',
+  b: page(ssidebar('Authentication'), settingsMain({ title: 'LDAP', body: ldapForm(true) })),
+  bc: 'Save connection stays solid; Test connection steps down to outline. Rule 5 later moves Save into the save bar.' },
 'cn-filled': { t: 'Settings › Community nodes, installed',
   a: page(ssidebar('Community nodes'), settingsMain({ title: 'Community nodes', body: cnCards(true, true) })),
   ac: 'Uninstall is already in the menu, with no icon. Only 4.4% of visitors use it. On cloud there is no Install button on this page.',
@@ -789,6 +801,12 @@ function prefEmpty(proposed) {
   <div style="display:flex;flex-direction:column;gap:10px">${steps.map((t, i) => `<div style="display:flex;gap:10px;align-items:center"><span style="width:22px;height:22px;border-radius:50%;border:var(--border);display:grid;place-items:center;font-size:var(--font-size--2xs)">${i + 1}</span>${t}</div>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-top:6px">${proposed ? B('Suggest preferences', 'solid', { s: 'lg' }) + B('Write your own', 'outline', { s: 'lg' }) : B('Suggest preferences', 'solid', { s: 'lg', icon: 'sparkle' }) + B('Write your own', 'ghost', { s: 'lg' })}</div></div>`;
 }
+function ldapForm(proposed) {
+  const f = [['LDAP Server Address', 'ldap.acme.io'], ['LDAP Server Port', '389'], ['Binding Admin DN', 'cn=admin,dc=acme,dc=io'], ['Base DN', 'dc=acme,dc=io']];
+  return `<div class="callout" style="margin-bottom:4px"><span class="msg">${I('info')}<span>Learn more about LDAP in the docs.</span></span></div>
+  <div style="display:flex;flex-direction:column;gap:14px">${f.map(([l, v]) => `<div class="fld"><label>${l}</label><div class="inp${l === 'Base DN' ? ' chg' : ''}"><span class="grow">${v}</span></div></div>`).join('')}</div>
+  <div style="display:flex;gap:8px">${proposed ? B('Test connection', 'outline', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg' }) : B('Test connection', 'solid', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg' })}</div>`;
+}
 function cnCards(open, today) {
   const pk = [['n8n-nodes-browserless', '2 nodes: Browserless, Browserless Trigger', 'v2.1.0', false], ['n8n-nodes-mcp', '1 node: MCP Client', 'v0.1.29', true], ['n8n-nodes-docx-converter', '1 node: DOCX to Text', 'v1.0.4', false]];
   return `<div class="list">${pk.map(([n, d, v, up], i) => `<div class="card"><div class="body"><span class="ti" style="font-size:var(--font-size--md)">${n}</span><span class="mt" style="font-size:var(--font-size--sm)">${d}</span></div><div class="ap"><span class="mut" style="color:var(--text-color--subtle)">${v}</span>${up ? B('Update', 'outline', { s: 'sm' }) : `<span style="color:var(--color--green-600);display:flex">${I('ccheck')}</span>`}${dotsBtn(i === 0 && open ? 'hov' : '')}${i === 0 && open ? menu([today ? 'Documentation' : { t: 'Documentation', i: 'book' }, '-', { t: 'Uninstall package', i: today ? '' : 'trash', c: today ? '' : 'red' }], 'right:0;top:34px;min-width:180px') : ''}</div></div>`).join('')}</div>`;
@@ -878,9 +896,12 @@ document.querySelectorAll('[data-audit]').forEach(el => {
   const rows = AUDIT[el.dataset.audit] || [];
   if (!rows.length) { el.remove(); return; }
   const row = ([a, b, c]) => `<div class="row"><span>${a}</span><span class="d">${b}</span><span class="d">${c}</span></div>`;
-  const head = '<div class="row"><span>Screen</span><span>Today</span><span>Change</span></div>';
-  const first = rows.slice(0, 12), rest = rows.slice(12);
-  el.innerHTML = `<h3 class="tg-h">Audit: ${rows.length} ${rows.length === 1 ? "screen doesn't" : "screens don't"} follow this rule</h3><div class="sum three">${head}${first.map(row).join('')}</div>${rest.length ? `<details class="more"><summary>Show ${rest.length} more</summary><div class="sum three">${rest.map(row).join('')}</div></details>` : ''}<p class="tg-note">From the live product and a scan of n8n master on 21 Dec.</p>`;
+  el.innerHTML = `<details class="aud"><summary><span>Screens to fix</span><span class="badge">${rows.length}</span></summary><div class="sum three"><div class="row"><span>Screen</span><span>Today</span><span>Change</span></div>${rows.map(row).join('')}</div><p class="tg-note">From the live product and a scan of n8n master on 21 Dec.</p></details>`;
+});
+document.querySelectorAll('.sum .row a[href^="#"]').forEach(a => {
+  const n = (AUDIT[{ main: 'main', empty: 'empty', rows: 'rows', modals: 'modals', forms: 'forms', icons: 'icons', verbs: 'verbs', upgrade: 'upgrade' }[a.getAttribute('href').slice(1)]] || []).length;
+  const cell = a.parentElement.querySelector('.fix');
+  if (cell) cell.textContent = n || '';
 });
 
 /* ---------- render ---------- */
