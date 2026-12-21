@@ -36,6 +36,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .pairhead { font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); margin-bottom: calc(-1 * var(--spacing--md)); }
 .ex-t { grid-column: 1 / -1; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); margin-bottom: calc(-1 * var(--spacing--xs)); }
 .side { display: flex; flex-direction: column; gap: var(--spacing--2xs); min-width: 0; }
+.lbl { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 var(--spacing--2xs); border-radius: var(--radius--2xs); font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--4xs); }
+.lbl.today { background: var(--color--neutral-200); color: var(--color--neutral-800); }
+.lbl.proposed { background: var(--color--green-200); color: var(--color--green-900); }
 .cap.nochange { padding: var(--spacing--sm); border: 1px dashed var(--border-color); border-radius: var(--radius--xs); }
 .cap { font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); }
 .frame { position: relative; border: var(--border); border-radius: var(--radius--xs); overflow: hidden; background: var(--color--neutral-50); cursor: zoom-in; box-shadow: var(--shadow--xs); }
@@ -235,7 +238,6 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   .wrap, .top-in { padding-left: 16px; padding-right: 16px; }
   .pairhead { display: none; }
   .pair { grid-template-columns: 1fr; }
-  .side::before { content: attr(data-l); font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); }
   .sum .row, .sum.three .row { grid-template-columns: 28px 1fr; }
   .sum .row > :nth-child(n+3) { grid-column: 2; }
   .sum .row:first-child { display: none; }
@@ -787,12 +789,12 @@ function policies(proposed) {
 const W = 1200, H = 720;
 const EX = buildEX();
 document.querySelectorAll('.exs').forEach(box => {
-  let html = '<div class="pairhead"><span>Today</span><span>Proposed</span></div>';
+  let html = '';
   box.dataset.exs.split(' ').forEach(k => {
     const e = EX[k]; if (!e) return;
     html += `<div class="pair"><div class="ex-t">${e.t}</div>
-      <div class="side" data-l="Today"><div class="frame">${e.a}</div><p class="cap">${e.ac}</p></div>
-      ${e.same ? `<div class="side" data-l="Proposed"><p class="cap nochange">${e.same}</p></div>` : `<div class="side" data-l="Proposed"><div class="frame">${e.b}</div><p class="cap">${e.bc}</p></div>`}</div>`;
+      <div class="side"><span class="lbl today">Today</span><div class="frame">${e.a}</div><p class="cap">${e.ac}</p></div>
+      ${e.same ? `<div class="side"><span class="lbl proposed">Proposed</span><p class="cap nochange">${e.same}</p></div>` : `<div class="side"><span class="lbl proposed">Proposed</span><div class="frame">${e.b}</div><p class="cap">${e.bc}</p></div>`}</div>`;
   });
   box.innerHTML = html;
 });
