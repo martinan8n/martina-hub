@@ -74,6 +74,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .tg-note { margin-top: var(--spacing--md); font-size: var(--font-size--xs); color: var(--text-color--subtle); max-width: 60rem; line-height: var(--line-height--xl); }
 .sum-note { margin-top: var(--spacing--sm); font-size: var(--font-size--xs); }
 .sum-note a.btn { text-decoration: none; }
+.sum.three .row a { color: var(--text-color); text-decoration: none; font-weight: var(--font-weight--medium); }
 .sum.three .row { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) minmax(0, 1fr); }
 
 /* lightbox */
@@ -275,7 +276,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   <div class="row"><span class="n">2</span><a href="#empty">Empty states</a><span class="d">One main button in the middle. The header button appears with the first item.</span></div>
   <div class="row"><span class="n">3</span><a href="#rows">Row and card actions</a><span class="d">An action leaves the ⋯ menu only if about 10% of the page's visitors use it and it isn't destructive. Needs tracking on each menu item first.</span></div>
   <div class="row"><span class="n">4</span><a href="#modals">Modals</a><span class="d">Cancel outline, one solid button on the right. Delete is Cancel plus red. Save lives in the footer.</span></div>
-  <div class="row"><span class="n">5</span><a href="#forms">Forms</a><span class="d">Settings pages save fields with a bar that appears at the bottom after a change (Discard, Save). On/off switches save as soon as you flip them.</span></div>
+  <div class="row"><span class="n">5</span><a href="#forms">Forms</a><span class="d">Settings pages save fields with a bar that appears at the bottom after a change (Cancel, Save). On/off switches save as soon as you flip them.</span></div>
   <div class="row"><span class="n">6</span><a href="#icons">Icons in buttons</a><span class="d">No icon on text buttons, except chevron for menus, external link and bin.</span></div>
   <div class="row"><span class="n">7</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span></div>
   <div class="row"><span class="n">8</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style. First proposal; a dedicated Upgrade colour comes next.</span></div>
@@ -324,9 +325,12 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
         <li>Variables is the cleanest comparison: both buttons are tracked as clicks.</li>
         <li>Workflows leans towards the middle: the header is counted at creation.</li>
         <li>Credentials leans towards the header: some of those people already had credentials.</li>
+        <li>Agents goes the other way: the header New agent gets 90% of tracked clicks, New agent from prompt in the empty state 3–4%. The header count covers both states.</li>
       </ul>
       <hr>
-      <p>Can't be compared yet: Agents, API keys, Data tables, Log streaming, Secrets, Preferences, Collections.</p>
+      <p>Workflows empty already offers two choices: Build a workflow 76% of tracked clicks, Build an agent 19%. Only one of them should be pink.</p>
+      <hr>
+      <p>Can't be compared yet: API keys, Data tables, Log streaming, Secrets, Preferences, Collections.</p>
     </div>
     <div class="exs" data-exs="var-empty wf-empty cn-empty"></div>
   </div>
@@ -346,10 +350,19 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
         <tr><td>Uninstall community node</td><td class="r">2,013</td><td class="r hi">4.4%</td></tr>
         <tr><td>Create folder</td><td class="r">28,497</td><td class="r hi">~3%</td></tr>
       </table>
+      <h3>Share of tracked clicks on the page</h3>
+      <table class="t">
+        <tr><th>Action</th><th class="r">Clicks</th><th class="r">Share</th></tr>
+        <tr><td>Data tables: Download CSV</td><td class="r">5,742</td><td class="r hi">43%</td></tr>
+        <tr><td>Data tables: Delete</td><td class="r">5,600</td><td class="r hi">42%</td></tr>
+        <tr><td>Project workflows: Move to folder</td><td class="r">124,295</td><td class="r hi">36%</td></tr>
+        <tr><td>Project workflows: Create folder</td><td class="r mut">n/a</td><td class="r hi">10%</td></tr>
+      </table>
       <ul>
         <li>Retry passes the bar, so it moves onto the failed row.</li>
         <li>Delete is destructive wherever it is, so it stays in the menu, including Variables, where Delete is a visible button today.</li>
-        <li>Uninstall and Create folder are below 5%, so they stay in their menus. Create folder is 12% of people who created a workflow from the header.</li>
+        <li>Uninstall and Create folder are below 5% on the overview, so they stay in their menus. In projects Create folder reaches 10% of clicks, so it's borderline there.</li>
+        <li>Data tables: Download CSV passes the bar and comes out of the menu; Delete passes it too but stays, because it's destructive.</li>
       </ul>
       <hr>
       <p>The 10% bar is a suggestion. It needs the team's agreement.</p>
@@ -361,7 +374,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 <!-- 4 -->
 <section class="rule" id="modals">
   <div class="rule-h"><span class="rule-n">4</span><h2>Modals</h2></div>
-  <p class="rule-lead">Buttons sit bottom right: Cancel outline, then one solid button. Delete confirmations are Cancel plus a red Delete. Save always lives in the footer. No pink in modals.</p>
+  <p class="rule-lead">Buttons sit bottom right: Cancel outline, then one solid button. Delete confirmations are Cancel plus a red Delete. Save always lives in the footer. No pink in modals. Copy: the dismiss button is always Cancel, and the confirm button says what it does (Save, Delete) or Done; never Close. A modal that changes nothing has a single Done.</p>
   <div class="rule-body">
     <div class="ev">
       <h3>What the code does today</h3>
@@ -388,7 +401,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 <!-- 5 -->
 <section class="rule" id="forms">
   <div class="rule-h"><span class="rule-n">5</span><h2>Forms</h2></div>
-  <p class="rule-lead">Settings forms use the DS save bar: Discard and Save at the bottom right, shown only after a change. Toggles save straight away. Sign-in keeps its full-width button at the bottom.</p>
+  <p class="rule-lead">Settings forms use the DS save bar: Cancel and Save at the bottom right, shown only after a change. Toggles save straight away. Sign-in keeps its full-width button at the bottom.</p>
   <div class="rule-body">
     <div class="ev">
       <h3>The DS already has the rule</h3>
@@ -475,12 +488,12 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
       <h3>Upgrade clicks ÷ page visitors</h3>
       <table class="t">
         <tr><th>Page</th><th>Shown as</th><th class="r">Rate</th></tr>
-        <tr><td>Insights</td><td class="mut">button</td><td class="r hi">~6.8%</td></tr>
-        <tr><td>SSO</td><td class="mut">button</td><td class="r hi">~6.1%</td></tr>
+        <tr><td>SSO</td><td class="mut">button</td><td class="r hi">8.9%</td></tr>
+        <tr><td>Insights</td><td class="mut">button</td><td class="r hi">6.8%</td></tr>
         <tr><td>Users</td><td class="mut">button</td><td class="r hi">5.5%</td></tr>
         <tr><td>Environments</td><td class="mut">button</td><td class="r hi">5.0%</td></tr>
         <tr><td>External secrets</td><td class="mut">button</td><td class="r hi">4.6%</td></tr>
-        <tr><td>LDAP</td><td class="mut">button</td><td class="r hi">2.8%</td></tr>
+        <tr><td>LDAP</td><td class="mut">button</td><td class="r hi">3.4%</td></tr>
         <tr><td>Log streaming</td><td class="mut">button</td><td class="r hi">1.5%</td></tr>
         <tr><td>Policies</td><td class="mut">link in a tooltip</td><td class="r hi">~0.7%</td></tr>
       </table>
@@ -503,53 +516,18 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 <!-- 9 -->
 <section class="rule" id="tracking">
   <div class="rule-h"><h2>Tracking gaps</h2></div>
-  <p class="rule-lead">From the CTA review doc (117 rows, n8n 3.6.3). Only buttons, menus and links are listed; fields, zoom and tabs are left out. A rule can only rest on data where both of its buttons are tracked.</p>
-
-  <h3 class="tg-h">Wrong or missing properties</h3>
+  <p class="rule-lead">What each rule needs tracked before it can rest on data, with the action item and where it's missing. From the CTA review doc (117 rows, n8n 3.6.3); buttons, menus and links only.</p>
   <div class="sum three">
-    <div class="row"><span>Where</span><span>What's missing</span><span>Fix</span></div>
-    <div class="row"><span>Agents</span><span class="d">Empty state and header both send <code>source: 'button'</code>.</span><span class="d">Send <code>empty_state</code> from the middle button.</span></div>
-    <div class="row"><span>API keys</span><span class="d">The create event has no properties.</span><span class="d">Add the button's location.</span></div>
-    <div class="row"><span>Context: preferences, skills</span><span class="d">The empty-state entry point never shows up in the data.</span><span class="d">Check the <code>add_entry_point</code> value is sent.</span></div>
-    <div class="row"><span>Upgrade source</span><span class="d">Policies tooltips send <code>settings-users</code>, so their clicks count as Users page clicks.</span><span class="d">Give each Upgrade entry point its own source.</span></div>
-    <div class="row"><span>Upgrade</span><span class="d">The click records the page, not the element.</span><span class="d">Add <code>component</code>: link, button, badge, banner, empty state.</span></div>
-    <div class="row"><span>Users</span><span class="d">Invite is only tracked server-side.</span><span class="d">Track the click.</span></div>
-    <div class="row"><span>Context: skills</span><span class="d">Upload folder and Upload SKILL.md only fire after files are picked.</span><span class="d">Track the menu click.</span></div>
-    <div class="row"><span>Event names</span><span class="d"><code>add_workflow</code> and <code>add_cred</code> fire from buttons labelled Create.</span><span class="d">Rename with the verb change.</span></div>
-    <div class="row"><span>Icons and labels</span><span class="d">No experiment flags.</span><span class="d">One PostHog A/B test on a create button.</span></div>
+    <div class="row"><span>Rule</span><span>Action item</span><span>Where it's missing</span></div>
+    <div class="row"><span><a href="#main">1 Main action</a></span><span class="d">Track the main button and anything that competes with it, Upgrade included, on the same page.</span><span class="d">Header create button on Workflows, Credentials, Executions, Data tables, Shared with you and every project page. Users: the Invite click (only logged server-side).</span></div>
+    <div class="row"><span><a href="#empty">2 Empty states</a></span><span class="d">Track the header button and the empty-state button as two separate events, or one event with a location.</span><span class="d">Executions, Data tables, Self-healing, Context skills: neither is tracked. Agents: both send <code>source: 'button'</code>. API keys: no properties. Context: <code>add_entry_point</code> never arrives. External secrets, Log streaming, Chat personal agents, n8n Assistant, Inbox: no telemetry.</span></div>
+    <div class="row"><span><a href="#rows">3 Row and card actions</a></span><span class="d">Track every ⋯ menu item and the card or row click. Without it, no action can come out of a menu.</span><span class="d">Workflows: Open, Archive. Credentials: Open, Delete. Executions: Delete, Delete selected. API keys: Edit. External secrets and Log streaming: the ⋯ menu. Workflow editor ⋯: Rename, Archive, Push to Git. Create ▾: everything except Create agent.</span></div>
+    <div class="row"><span><a href="#modals">4 Modals</a></span><span class="d">Optional. Track how a modal is closed: Cancel, X or Escape.</span><span class="d">Delete confirmations first: folder, user, project.</span></div>
+    <div class="row"><span><a href="#forms">5 Forms</a></span><span class="d">Track Save, Cancel and each toggle on settings pages.</span><span class="d">Settings with no telemetry: Personal, Chat, Agents, Assistant, Authentication, Encryption keys, Context. Toggles on MCP access, Context preferences, Log streaming. Sign in: Forgot my password. Owner setup: Next.</span></div>
+    <div class="row"><span><a href="#icons">6 Icons in buttons</a></span><span class="d">Run one PostHog A/B test, with and without an icon, on one create button.</span><span class="d">No experiment flag exists yet.</span></div>
+    <div class="row"><span><a href="#verbs">7 Create, Add, New</a></span><span class="d">Track each item of the sidebar + menu, and rename the events with the verb change.</span><span class="d">+ menu: only Project is tracked (10,624 people). <code>add_workflow</code> and <code>add_cred</code> fire from buttons labelled Create.</span></div>
+    <div class="row"><span><a href="#upgrade">8 Upgrade and callouts</a></span><span class="d">Give each Upgrade entry point its own source, and record which element was clicked.</span><span class="d">Policies tooltips send <code>settings-users</code>. Add <code>component</code>: link, button, badge, banner, empty state. Untracked: Unlock on Usage and plan, Learn more on the Roles paywall.</span></div>
   </div>
-
-  <h3 class="tg-h">Buttons with no click event</h3>
-  <div class="sum three">
-    <div class="row"><span>Where</span><span>Not tracked</span><span>Rule it blocks</span></div>
-    <div class="row"><span>Workflows, Credentials, Executions, Data tables, Shared with you, and the same project pages</span><span class="d">The header create button on every one of them. Executions and Data tables also miss the empty-state button.</span><span class="d">2 Empty states</span></div>
-    <div class="row"><span>Create ▾ menu, every overview and project page</span><span class="d">Create workflow, Create credential, Create data table. Only Create agent is tracked.</span><span class="d">3 Row and card actions, 5 Icons</span></div>
-    <div class="row"><span>Self-healing</span><span class="d">Add configuration in the header and the empty state, and its ▾ menu.</span><span class="d">2 Empty states</span></div>
-    <div class="row"><span>Context: skills</span><span class="d">Create skills ▾ in the header and the empty state.</span><span class="d">2 Empty states</span></div>
-    <div class="row"><span>Card and row ⋯ menus</span><span class="d">Workflows: Open, Archive. Credentials: Open, Delete. Executions: Delete, Delete selected. API keys: Edit. Card and row clicks on all lists.</span><span class="d">3 Row and card actions</span></div>
-    <div class="row"><span>Workflow editor header</span><span class="d">Rename, Archive, Push to Git in the ⋯ menu; Publish ▾ menu; Delete execution.</span><span class="d">3 Row and card actions</span></div>
-    <div class="row"><span>Upgrade and paywalls</span><span class="d">Unlock on Usage and plan; Learn more on the Roles paywall; disabled toggles on Policies.</span><span class="d">8 Upgrade</span></div>
-    <div class="row"><span>Settings toggles</span><span class="d">MCP access, Context preferences, Log streaming Active, and the docs and More info links on most settings pages.</span><span class="d">5 Forms</span></div>
-    <div class="row"><span>Sign in</span><span class="d">Forgot my password.</span><span class="d">5 Forms</span></div>
-  </div>
-
-  <h3 class="tg-h">Pages with no telemetry at all</h3>
-  <div class="sum three">
-    <div class="row"><span>Page</span><span>Main actions not tracked</span><span>Rule it blocks</span></div>
-    <div class="row"><span>External secrets</span><span class="d">Add secrets vault, vault ⋯ menu.</span><span class="d">2, 3, 6</span></div>
-    <div class="row"><span>Log streaming, filled</span><span class="d">Add new destination, Active toggle, destination ⋯ menu.</span><span class="d">2, 3, 5</span></div>
-    <div class="row"><span>Chat: personal agents</span><span class="d">New Agent.</span><span class="d">2, 7</span></div>
-    <div class="row"><span>Chat: workflow agents</span><span class="d">Agent rows.</span><span class="d">3</span></div>
-    <div class="row"><span>n8n Assistant</span><span class="d">Get started, Set up later in Settings.</span><span class="d">2</span></div>
-    <div class="row"><span>Inbox</span><span class="d">Set up self-healing in the empty state.</span><span class="d">2</span></div>
-    <div class="row"><span>Settings: Personal</span><span class="d">Change password, Enable 2FA, Theme.</span><span class="d">5</span></div>
-    <div class="row"><span>Settings: Chat, Agents, Assistant</span><span class="d">The Enable toggles, Add sandbox, Connect model, web search Set up.</span><span class="d">5</span></div>
-    <div class="row"><span>Settings: Authentication</span><span class="d">Configure SSO, Configure LDAP.</span><span class="d">5</span></div>
-    <div class="row"><span>Settings: Encryption keys</span><span class="d">Rotate key.</span><span class="d">5</span></div>
-    <div class="row"><span>Settings: Context</span><span class="d">Preferences and Skills rows.</span><span class="d">3</span></div>
-    <div class="row"><span>Owner setup, Forgot password</span><span class="d">Next, Back to sign in.</span><span class="d">5</span></div>
-  </div>
-
   <p class="tg-note">Not checked, because these pages don't open on an unlicensed instance: Folders, Project settings, Debug in editor, Test run detail, Templates, Chat conversation, Agent builder and sessions, Apps and MCP servers, Workflow review requirements, n8n AI, Gateway credits, Context collections, Resolvers, Migration report, Policies, Promotions, Execution limits, Sign up from invite, Change password.</p>
 </section>
 </main>
@@ -595,6 +573,7 @@ const P = {
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   keyround: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
   table: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
   book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'
 };
 const I = (n, s = 16) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${P[n] || ''}</svg>`;
@@ -681,8 +660,8 @@ function buildEX() { return {
 'var-rows': { t: 'Overview › Variables, filled',
   a: page(sidebar(), overview({ btn: 'Create variable', tab: 'Variables', search: 'Search variables...', sort: 'Sort by name (A-Z)', body: varTable(() => B('Edit', 'outline', { s: 'sm' }) + B('Delete', 'outline', { s: 'sm' })) })),
   ac: 'Edit and Delete are visible on every row. Delete is destructive and one click away.',
-  b: page(sidebar(), overview({ btn: 'Create variable', tab: 'Variables', search: 'Search variables...', sort: 'Sort by name (A-Z)', body: varTable(i => dotsBtn(i === 1 ? 'hov' : '') + (i === 1 ? menu(['Edit', '-', { t: 'Delete', i: 'trash', c: 'red' }], 'right:0;top:32px;min-width:160px') : '')) })),
-  bc: 'Rows open to edit. Delete moves into the ⋯ menu, last, after a divider.' },
+  b: page(sidebar(), overview({ btn: 'Create variable', tab: 'Variables', search: 'Search variables...', sort: 'Sort by name (A-Z)', body: varTable(i => dotsBtn(i === 1 ? 'hov' : '') + (i === 1 ? menu([{ t: 'Edit', i: 'pencil' }, '-', { t: 'Delete', i: 'trash', c: 'red' }], 'right:0;top:32px;min-width:160px') : '')) })),
+  bc: 'Rows open to edit. A ghost ⋯ holds Edit and Delete, each with its icon; Delete is last, after a divider.' },
 'cn-filled': { t: 'Settings › Community nodes, installed',
   a: page(ssidebar('Community nodes'), settingsMain({ title: 'Community nodes', act: B('Install', 'solid', { s: 'lg' }), body: cnCards(true, true) })),
   ac: 'Today Uninstall is already in the menu. The draft rule would have pulled it out; only 4.4% of visitors use it.',
@@ -763,12 +742,12 @@ function execTable(today) {
   return `<div class="dt"><div class="tr th" style="${cols}"><span class="cb"></span><span>Workflow</span><span>Status</span><span>Started</span><span>Run time</span><span>Exec. ID</span><span></span></div>
   ${rows.map(([w, s, d, r, id], i) => `<div class="tr" style="${cols}"><span class="cb"></span><span>${w}</span><span class="st ${s}">${I(s === 'fail' ? 'cx' : 'ccheck', 14)}${s === 'fail' ? 'Error' : 'Success'}</span><span class="mut">${d}</span><span class="mut">${r}</span><span class="mut">${id}</span><span class="end">${i === 0
     ? (today ? dotsBtn('hov', 'outline') + menu([{ t: 'Fix with Assistant', i: 'sparkle' }, { t: 'Retry with currently saved workflow (from node with error)', i: 'retry' }, { t: 'Retry with original workflow (from node with error)', i: 'retry' }, '-', { t: 'Delete', i: 'trash', c: 'red' }], 'right:0;top:32px')
-      : B('Retry', 'ghost', { s: 'sm', icon: 'retry', right: 'chev', c: 'hov' }) + dotsBtn('', 'outline') + menu(['Retry with currently saved workflow', 'Retry with original workflow'], 'right:36px;top:32px'))
+      : B('Retry', 'ghost', { s: 'sm', icon: 'retry', right: 'chev', c: 'hov' }) + dotsBtn('') + menu(['Retry with currently saved workflow', 'Retry with original workflow'], 'right:36px;top:32px'))
     : dotsBtn('', 'outline')}</span></div>`).join('')}</div>`;
 }
 function cnCards(open, today) {
   const pk = [['n8n-nodes-browserless', '2 nodes: Browserless, Browserless Trigger', 'v2.1.0', false], ['n8n-nodes-mcp', '1 node: MCP Client', 'v0.1.29', true], ['n8n-nodes-docx-converter', '1 node: DOCX to Text', 'v1.0.4', false]];
-  return `<div class="list">${pk.map(([n, d, v, up], i) => `<div class="card"><div class="body"><span class="ti" style="font-size:var(--font-size--md)">${n}</span><span class="mt" style="font-size:var(--font-size--sm)">${d}</span></div><div class="ap"><span class="mut" style="color:var(--text-color--subtle)">${v}</span>${up ? B('Update', 'outline', { s: 'sm' }) : `<span style="color:var(--color--green-600);display:flex">${I('ccheck')}</span>`}${dotsBtn(i === 0 && open ? 'hov' : '')}${i === 0 && open ? menu(['Documentation', '-', { t: 'Uninstall package', i: today ? '' : 'trash', c: today ? '' : 'red' }], 'right:0;top:34px;min-width:180px') : ''}</div></div>`).join('')}</div>`;
+  return `<div class="list">${pk.map(([n, d, v, up], i) => `<div class="card"><div class="body"><span class="ti" style="font-size:var(--font-size--md)">${n}</span><span class="mt" style="font-size:var(--font-size--sm)">${d}</span></div><div class="ap"><span class="mut" style="color:var(--text-color--subtle)">${v}</span>${up ? B('Update', 'outline', { s: 'sm' }) : `<span style="color:var(--color--green-600);display:flex">${I('ccheck')}</span>`}${dotsBtn(i === 0 && open ? 'hov' : '')}${i === 0 && open ? menu([today ? 'Documentation' : { t: 'Documentation', i: 'book' }, '-', { t: 'Uninstall package', i: today ? '' : 'trash', c: today ? '' : 'red' }], 'right:0;top:34px;min-width:180px') : ''}</div></div>`).join('')}</div>`;
 }
 function dlg(title, text, buttons, x, close = x) {
   return `<div class="dlg"><div class="dh"><span class="dtt">${title}</span>${close ? `<span class="sib">${I('x')}</span>` : ''}</div><div class="dd">${text}</div><div class="db"><div class="fld"><label>Workflows in this folder</label><div class="inp"><span class="grow">Move them to another folder</span>${I('chev', 14)}</div></div></div><div class="df">${buttons}</div></div>`.replace(x ? 'Workflows in this folder' : '§', x ? 'Transfer their workflows and credentials to' : '§').replace(x ? 'Move them to another folder' : '§', x ? 'Alex Kim (Personal)' : '§');
@@ -813,7 +792,7 @@ const ssoProposed = `<div class="ssec"><div class="ssec-h"><b>SAML 2.0</b><span>
   </div></div>
   <div class="ssec"><div class="ssec-h"><b>Login</b><span>Low-impact toggles save instantly.</span></div>
   <div class="sgroup"><div class="srow"><div class="l"><b>Activate SAML</b><span>Saved as soon as you toggle it.</span></div><div class="r"><span class="sw on"></span></div></div></div></div>
-  <div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act">${B('Discard', 'outline')}${B('Save', 'solid')}</span></div>`;
+  <div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act">${B('Cancel', 'outline')}${B('Save', 'solid')}</span></div>`;
 const projToday = `<div style="max-width:640px;display:flex;flex-direction:column;gap:16px;margin-top:8px">
   <div class="fld"><label>Project icon and name</label><div class="inp chg"><span class="grow">Marketing ops</span></div></div>
   <div class="fld"><label>Description</label><div class="inp" style="height:72px;align-items:flex-start;padding-top:8px"><span class="grow">Campaign automations</span></div></div>
@@ -826,7 +805,7 @@ const projProposed = `<div style="max-width:680px;display:flex;flex-direction:co
     <div class="srow"><div class="l"><b>Members</b><span>3 people have access.</span></div><div class="r">${B('Manage', 'outline', { s: 'sm' })}</div></div>
   </div>
   <div class="sgroup"><div class="srow"><div class="l"><b>Delete project</b><span>Its workflows and credentials move to another project.</span></div><div class="r">${B('Delete', 'ghost', { s: 'sm', icon: 'trash' })}</div></div></div>
-  <div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act">${B('Discard', 'outline')}${B('Save', 'solid')}</span></div></div>`;
+  <div class="savebar"><span class="st"><i></i>Unsaved changes</span><span class="act">${B('Cancel', 'outline')}${B('Save', 'solid')}</span></div></div>`;
 const signin = `<div class="formbox"><div style="display:flex;justify-content:center"><span class="logo" style="margin:0"><i></i>n8n</span></div><div class="fh">Sign in</div>
   <div class="fld"><label>Email</label><div class="inp ph2"><span class="grow">name@company.com</span></div></div>
   <div class="fld"><label>Password</label><div class="inp ph2"><span class="grow">••••••••</span></div></div>
