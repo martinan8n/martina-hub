@@ -510,7 +510,7 @@ function ideaPinkBtn(proposed) {
 }
 function ideaLoading(proposed) {
   const spin = `<span style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border-color);border-top-color:var(--color--neutral-900);display:inline-block"></span>`;
-  const pulse = `<span style="position:relative;width:18px;height:18px;display:inline-grid;place-items:center"><span style="position:absolute;inset:-6px;border-radius:50%;background:var(--color--pink-150)"></span><span style="position:relative;width:10px;height:10px;border-radius:50%;background:var(--color--pink-600)"></span></span>`;
+  const pulse = `<span style="width:18px;height:18px;border-radius:50%;border:2px solid var(--color--pink-150);border-top-color:var(--color--pink-600);display:inline-block"></span>`;
   return sheet(row('n8n Assistant working', `<div class="card" style="width:420px">${proposed ? pulse : spin}<div class="body"><span class="ti">Building your workflow</span><span class="mt">Adding the Slack node</span></div></div>`));
 }
 function ideaEmpty(proposed) {
@@ -530,7 +530,7 @@ function buildEX() { return {
   same: 'This is the reference, not a change.' },
 'id-pressed': { t: 'Pressed state', a: ideaPressed(false), ac: 'Pressed is a slightly lighter grey or black.', b: ideaPressed(true), bc: 'Pressed turns light pink with a pink-600 edge.' },
 'id-pinkbtn': { t: 'The pink button', a: ideaPinkBtn(false), ac: 'pink-500 with black text.', b: ideaPinkBtn(true), bc: 'Lighter or darker options, always with black text. Lighter is softer; darker stands out more.' },
-'id-loading': { t: 'AI working', a: ideaLoading(false), ac: 'A grey spinner.', b: ideaLoading(true), bc: 'A soft pink pulse: a pink-600 dot on a pink-150 halo.' },
+'id-loading': { t: 'AI working', a: ideaLoading(false), ac: 'A grey spinner.', b: ideaLoading(true), bc: 'The same spinner in pink: a pink-600 arc on a pink-150 track.' },
 'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'The icon sits on a pink-150 circle.' },
 'id-dark': { t: 'Dark theme switch', a: ideaDark(false), ac: 'The pink-500 track glares on dark.', b: ideaDark(true), bc: 'A darker pink-700 track, as in Jeroen\'s proposal.' },
 
