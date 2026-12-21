@@ -690,7 +690,7 @@ function execTable(today) {
   return `<div class="dt"><div class="tr th" style="${cols}"><span class="cb"></span><span>Workflow</span><span>Status</span><span>Started</span><span>Run time</span><span>Exec. ID</span><span></span></div>
   ${rows.map(([w, s, d, r, id], i) => `<div class="tr" style="${cols}"><span class="cb"></span><span>${w}</span><span class="st ${s}">${I(s === 'fail' ? 'cx' : 'ccheck', 14)}${s === 'fail' ? 'Error' : 'Success'}</span><span class="mut">${d}</span><span class="mut">${r}</span><span class="mut">${id}</span><span class="end">${i === 0
     ? (today ? dotsBtn('hov', 'outline') + menu([{ t: 'Fix with Assistant', i: 'sparkle' }, { t: 'Retry with currently saved workflow (from node with error)', i: 'retry' }, { t: 'Retry with original workflow (from node with error)', i: 'retry' }, '-', { t: 'Delete', i: 'trash', c: 'red' }], 'right:0;top:32px')
-      : B('Retry', 'ghost', { s: 'sm', icon: 'retry', right: 'chev', c: 'hov' }) + dotsBtn('') + menu(['Retry with currently saved workflow', 'Retry with original workflow'], 'right:36px;top:32px'))
+      : B('Retry', 'ghost', { s: 'sm', right: 'chev', c: 'hov' }) + dotsBtn('') + menu(['Retry with currently saved workflow', 'Retry with original workflow'], 'right:36px;top:32px'))
     : dotsBtn('', 'outline')}</span></div>`).join('')}</div>`;
 }
 function dtCards(proposed) {
