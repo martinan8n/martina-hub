@@ -70,6 +70,8 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .sum .row a:hover { text-decoration: underline; }
 .sum .n { color: var(--text-color--subtler); }
 .sum .d { color: var(--text-color--subtle); }
+.tg-h { margin: var(--spacing--xl) 0 var(--spacing--xs); font-size: var(--font-size--md); font-weight: var(--font-weight--medium); }
+.tg-note { margin-top: var(--spacing--md); font-size: var(--font-size--xs); color: var(--text-color--subtle); max-width: 60rem; line-height: var(--line-height--xl); }
 .sum-note { margin-top: var(--spacing--sm); font-size: var(--font-size--xs); }
 .sum-note a.btn { text-decoration: none; }
 .sum.three .row { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) minmax(0, 1fr); }
@@ -276,7 +278,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   <div class="row"><span class="n">6</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span></div>
   <div class="row"><span class="n">7</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style. First proposal; a dedicated Upgrade colour comes next.</span></div>
 </div>
-<div class="callout sum-note"><span class="msg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Rules 1, 2 and 7 depend on click data that is missing on several pages. Each button a rule depends on needs its own tracking.</span></span><a class="btn outline xs" href="#tracking">See tracking gaps</a></div>
+<div class="callout sum-note"><span class="msg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Rules 1, 2 and 7 rest on click data, and many of the buttons they compare send no event yet: header create buttons, Create menu items, ⋯ menu actions, and 15 pages with no telemetry at all.</span></span><a class="btn outline xs" href="#tracking">See tracking gaps</a></div>
 
 <!-- 1 -->
 <section class="rule" id="empty">
@@ -477,18 +479,54 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 <!-- 8 -->
 <section class="rule" id="tracking">
   <div class="rule-h"><h2>Tracking gaps</h2></div>
-  <p class="rule-lead">These need tracking before any rule about them can rest on data.</p>
+  <p class="rule-lead">From the CTA review doc (117 rows, n8n 3.6.3). Only buttons, menus and links are listed; fields, zoom and tabs are left out. A rule can only rest on data where both of its buttons are tracked.</p>
+
+  <h3 class="tg-h">Wrong or missing properties</h3>
   <div class="sum three">
     <div class="row"><span>Where</span><span>What's missing</span><span>Fix</span></div>
     <div class="row"><span>Agents</span><span class="d">Empty state and header both send <code>source: 'button'</code>.</span><span class="d">Send <code>empty_state</code> from the middle button.</span></div>
     <div class="row"><span>API keys</span><span class="d">The create event has no properties.</span><span class="d">Add the button's location.</span></div>
-    <div class="row"><span>Data tables, Log streaming, Secrets</span><span class="d">No click events.</span><span class="d">Track the create buttons in the header and the empty state.</span></div>
     <div class="row"><span>Context: preferences, skills</span><span class="d">The empty-state entry point never shows up in the data.</span><span class="d">Check the <code>add_entry_point</code> value is sent.</span></div>
     <div class="row"><span>Upgrade source</span><span class="d">Policies tooltips send <code>settings-users</code>, so their clicks count as Users page clicks.</span><span class="d">Give each Upgrade entry point its own source.</span></div>
     <div class="row"><span>Upgrade</span><span class="d">The click records the page, not the element.</span><span class="d">Add <code>component</code>: link, button, badge, banner, empty state.</span></div>
-    <div class="row"><span>Icons and labels</span><span class="d">No experiment flags.</span><span class="d">One PostHog A/B test on a create button.</span></div>
+    <div class="row"><span>Users</span><span class="d">Invite is only tracked server-side.</span><span class="d">Track the click.</span></div>
+    <div class="row"><span>Context: skills</span><span class="d">Upload folder and Upload SKILL.md only fire after files are picked.</span><span class="d">Track the menu click.</span></div>
     <div class="row"><span>Event names</span><span class="d"><code>add_workflow</code> and <code>add_cred</code> fire from buttons labelled Create.</span><span class="d">Rename with the verb change.</span></div>
+    <div class="row"><span>Icons and labels</span><span class="d">No experiment flags.</span><span class="d">One PostHog A/B test on a create button.</span></div>
   </div>
+
+  <h3 class="tg-h">Buttons with no click event</h3>
+  <div class="sum three">
+    <div class="row"><span>Where</span><span>Not tracked</span><span>Rule it blocks</span></div>
+    <div class="row"><span>Workflows, Credentials, Executions, Data tables, Shared with you, and the same project pages</span><span class="d">The header create button on every one of them. Executions and Data tables also miss the empty-state button.</span><span class="d">1 Empty states</span></div>
+    <div class="row"><span>Create ▾ menu, every overview and project page</span><span class="d">Create workflow, Create credential, Create data table. Only Create agent is tracked.</span><span class="d">2 Row and card actions, 5 Icons</span></div>
+    <div class="row"><span>Self-healing</span><span class="d">Add configuration in the header and the empty state, and its ▾ menu.</span><span class="d">1 Empty states</span></div>
+    <div class="row"><span>Context: skills</span><span class="d">Create skills ▾ in the header and the empty state.</span><span class="d">1 Empty states</span></div>
+    <div class="row"><span>Card and row ⋯ menus</span><span class="d">Workflows: Open, Archive. Credentials: Open, Delete. Executions: Delete, Delete selected. API keys: Edit. Card and row clicks on all lists.</span><span class="d">2 Row and card actions</span></div>
+    <div class="row"><span>Workflow editor header</span><span class="d">Rename, Archive, Push to Git in the ⋯ menu; Publish ▾ menu; Delete execution.</span><span class="d">2 Row and card actions</span></div>
+    <div class="row"><span>Upgrade and paywalls</span><span class="d">Unlock on Usage and plan; Learn more on the Roles paywall; disabled toggles on Policies.</span><span class="d">7 Upgrade</span></div>
+    <div class="row"><span>Settings toggles</span><span class="d">MCP access, Context preferences, Log streaming Active, and the docs and More info links on most settings pages.</span><span class="d">4 Forms</span></div>
+    <div class="row"><span>Sign in</span><span class="d">Forgot my password.</span><span class="d">4 Forms</span></div>
+  </div>
+
+  <h3 class="tg-h">Pages with no telemetry at all</h3>
+  <div class="sum three">
+    <div class="row"><span>Page</span><span>Main actions not tracked</span><span>Rule it blocks</span></div>
+    <div class="row"><span>External secrets</span><span class="d">Add secrets vault, vault ⋯ menu.</span><span class="d">1, 2, 5</span></div>
+    <div class="row"><span>Log streaming, filled</span><span class="d">Add new destination, Active toggle, destination ⋯ menu.</span><span class="d">1, 2, 4</span></div>
+    <div class="row"><span>Chat: personal agents</span><span class="d">New Agent.</span><span class="d">1, 6</span></div>
+    <div class="row"><span>Chat: workflow agents</span><span class="d">Agent rows.</span><span class="d">2</span></div>
+    <div class="row"><span>n8n Assistant</span><span class="d">Get started, Set up later in Settings.</span><span class="d">1</span></div>
+    <div class="row"><span>Inbox</span><span class="d">Set up self-healing in the empty state.</span><span class="d">1</span></div>
+    <div class="row"><span>Settings: Personal</span><span class="d">Change password, Enable 2FA, Theme.</span><span class="d">4</span></div>
+    <div class="row"><span>Settings: Chat, Agents, Assistant</span><span class="d">The Enable toggles, Add sandbox, Connect model, web search Set up.</span><span class="d">4</span></div>
+    <div class="row"><span>Settings: Authentication</span><span class="d">Configure SSO, Configure LDAP.</span><span class="d">4</span></div>
+    <div class="row"><span>Settings: Encryption keys</span><span class="d">Rotate key.</span><span class="d">4</span></div>
+    <div class="row"><span>Settings: Context</span><span class="d">Preferences and Skills rows.</span><span class="d">2</span></div>
+    <div class="row"><span>Owner setup, Forgot password</span><span class="d">Next, Back to sign in.</span><span class="d">4</span></div>
+  </div>
+
+  <p class="tg-note">Not checked, because these pages don't open on an unlicensed instance: Folders, Project settings, Debug in editor, Test run detail, Templates, Chat conversation, Agent builder and sessions, Apps and MCP servers, Workflow review requirements, n8n AI, Gateway credits, Context collections, Resolvers, Migration report, Policies, Promotions, Execution limits, Sign up from invite, Change password.</p>
 </section>
 </main>
 
