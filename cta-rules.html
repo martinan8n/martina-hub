@@ -752,9 +752,9 @@ function buildEX() { return {
   bc: 'The header button drops the plus, like every other create button, and says Create (rule 7). The ⋯ button shows a More actions tooltip on hover, and its items get icons.' },
 
 'v-plus': { t: 'Sidebar + menu',
-  a: page(sidebar('Overview', { plusOn: true, extra: menu(['New workflow', 'New agent', 'New credential', 'New folder', 'New variable', 'New data table', 'New project'], 'left:110px;top:40px;min-width:180px') }), overview({ body: wfList })),
+  a: page(sidebar('Overview', { plusOn: true, extra: menu(['New workflow', 'New agent', 'New credential', 'New folder', 'New data table', 'New project', 'New AI chat'], 'left:110px;top:40px;min-width:180px') }), overview({ body: wfList })),
   ac: 'The + menu says New, the header menu says Create, for the same items.',
-  b: page(sidebar('Overview', { plusOn: true, extra: `<div class="menu" style="left:110px;top:40px;min-width:180px"><div class="mh">Create</div>${CREATE.filter(([t]) => t !== 'Folder').map(([t, i]) => `<div class="mi">${I(i)}${t}</div>`).join('')}<div class="sep"></div><div class="mi">${I('folder')}Folder</div><div class="mi">${I('layers')}Project</div></div>` }), overview({ body: wfList })),
+  b: page(sidebar('Overview', { plusOn: true, extra: `<div class="menu" style="left:110px;top:40px;min-width:180px"><div class="mh">Create</div>${CREATE.filter(([t]) => t !== 'Folder' && t !== 'Variable').map(([t, i]) => `<div class="mi">${I(i)}${t}</div>`).join('')}<div class="mi">${I('sparkchat')}AI chat</div><div class="sep"></div><div class="mi">${I('folder')}Folder</div><div class="mi">${I('laptop')}Project</div></div>` }), overview({ body: wfList })),
   bc: 'The menu says Create once; items are nouns with their icons, matching the header Create menu. Folder and Project sit after a divider because they organise rather than create.' },
 
 'u-policies': { t: 'Settings › Policies',
