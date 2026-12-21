@@ -126,6 +126,17 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .pk .menu .mi.fxm { background: var(--pk-tint); }
 .pk .fx, .pk .fxs, .pk .fxi { outline-offset: 1px; }
 
+
+/* N8nSpinner, copied from Spinner.vue: grid = 4 blocks of 2x2 squares pulsing 0.5 -> 1, currentColor */
+.ld-grid path { opacity: .5; animation: ldgrid 3s linear infinite; animation-delay: calc(var(--st) * 250ms); }
+@keyframes ldgrid { 0%, 25%, 100% { opacity: .5; } 12.5% { opacity: 1; } }
+.ld-dots { animation: ldspin 1s linear infinite; display: inline-block; line-height: 0; }
+@keyframes ldspin { to { transform: rotate(360deg); } }
+.ld-shimmer { background: linear-gradient(135deg, var(--background--surface), var(--fg), var(--background--surface)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: ldsh 1.6s linear infinite; font-size: var(--font-size--sm); }
+@keyframes ldsh { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.ld-skel { height: 10px; border-radius: 4px; animation: ldsk 1.6s ease-in-out infinite; }
+@keyframes ldsk { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
 /* lightbox */
 .lb { position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, var(--color--neutral-900) 70%, transparent); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
 .lb.on { display: flex; }
@@ -493,7 +504,7 @@ function focusSheet() {
     ${cell('Card', `<div class="card fx" style="width:220px"><div class="body"><span class="ti">Sync CRM leads</span><span class="mt">Last updated 2 hours ago</span></div></div>`)}
   </div>`;
 }
-const sheet = (inner, dark) => `<div class="pg" style="background:${dark ? '#151517' : 'var(--background--surface)'};color:${dark ? '#eee' : 'inherit'};display:flex;align-items:center;justify-content:center"><div style="zoom:2;display:flex;flex-direction:column;gap:28px">${inner}</div></div>`;
+const sheet = (inner, dark, z = 2) => `<div class="pg" style="background:${dark ? '#151517' : 'var(--background--surface)'};color:${dark ? '#eee' : 'inherit'};display:flex;align-items:center;justify-content:center"><div style="zoom:${z};display:flex;flex-direction:column;gap:28px">${inner}</div></div>`;
 const lbl = t => `<span style="font-size:var(--font-size--xs);color:var(--text-color--subtle)">${t}</span>`;
 const row = (label, html) => `<div style="display:flex;flex-direction:column;gap:10px">${lbl(label)}<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${html}</div></div>`;
 const btnState = (txt, bg, fg, extra = '') => `<span class="btn" style="background:${bg};color:${fg};${extra}">${txt}</span>`;
@@ -509,12 +520,19 @@ function ideaPinkBtn(proposed) {
     : row('Pink button today', v('var(--color--pink-500)', 'pink-500, black text')));
 }
 function ideaLoading(proposed) {
-  const spin = `<span style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border-color);border-top-color:var(--color--neutral-900);display:inline-block"></span>`;
-  const pulse = `<span style="width:18px;height:18px;border-radius:50%;border:2px solid var(--color--pink-150);border-top-color:var(--color--pink-600);display:inline-block"></span>`;
-  return sheet(row('n8n Assistant working', `<div class="card" style="width:420px">${proposed ? pulse : spin}<div class="body"><span class="ti">Building your workflow</span><span class="mt">Adding the Slack node</span></div></div>`));
+  const grid = c => `<svg class="ld-grid" viewBox="0 0 7.5 7.5" width="20" height="20" fill="currentColor" style="color:${c}">${['0 0', '4 0', '0 4', '4 4'].map((p, k) => `<path style="--st:${k}" transform="translate(${p})" d="M0 0h1.5v1.5H0zM2 0h1.5v1.5H2zM0 2h1.5v1.5H0zM2 2h1.5v1.5H2z"/>`).join('')}</svg>`;
+  const dots = c => `<span class="ld-dots" style="color:${c}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2V5M12 19V22M22 12H19M5 12H2M19.08 19.07L16.96 16.95M7.06 7.05L4.94 4.93M4.94 19.07L7.06 16.95M16.96 7.05L19.08 4.93"/></svg></span>`;
+  const shimmer = (fg) => `<span class="ld-shimmer" style="--fg:${fg}">Reasoning…</span>`;
+  const skel = c => `<span style="display:flex;flex-direction:column;gap:6px;width:180px">${[100, 60, 85].map(w => `<span class="ld-skel" style="width:${w}%;background:${c}"></span>`).join('')}</span>`;
+  const brand = `<svg viewBox="42 0 336 160" width="42" height="20" style="fill:var(--background--brand);overflow:hidden"><rect x="0" y="71" width="420" height="18"/>${[98, 210, 322].map(x => `<path transform="translate(${x} 80)" d="M-40-9C-17-9-9-17-9-40V-68H9V-40C9-17 17-9 40-9V9C17 9 9 17 9 40V68H-9V40C-9 17-17 9-40 9Z"/>`).join('')}</svg>`;
+  const g = proposed ? grid('var(--color--pink-600)') : grid('var(--text-color)');
+  const d = proposed ? dots('var(--color--pink-600)') : dots('var(--text-color)');
+  const sh = proposed ? shimmer('var(--color--pink-600)') : shimmer('var(--text-color--subtle)');
+  const sk = proposed ? skel('var(--color--pink-50)') : skel('var(--color--neutral-150, #eee)');
+  return sheet(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px 64px">${row('Spinner, grid (the default)', g)}${row('Spinner, dots', d)}${row('Spinner, brand (page loading, already pink)', brand)}${row('Thinking text with a shimmer', sh)}${row('Skeleton', sk)}</div>`, false, 1.7);
 }
 function ideaEmpty(proposed) {
-  return sheet(`<div class="empty" style="width:640px;align-self:center">${proposed ? `<div style="width:64px;height:64px;border-radius:50%;background:var(--color--pink-50);display:grid;place-items:center;color:var(--color--pink-800)">${I('workflow', 32)}</div>` : `<div class="ico">${I('workflow', 40)}</div>`}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'brand', { s: 'lg' })}</div>`);
+  return sheet(`<div class="empty" style="width:640px;align-self:center">${proposed ? `<div style="width:64px;height:64px;border-radius:50%;background:var(--color--pink-50);display:grid;place-items:center;color:color-mix(in srgb, var(--color--pink-600) 75%, var(--color--pink-700))">${I('workflow', 32)}</div>` : `<div class="ico">${I('workflow', 40)}</div>`}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'brand', { s: 'lg' })}</div>`);
 }
 function ideaDark(proposed) {
   const sw = c => `<span style="width:32px;height:18px;border-radius:48px;background:${c};position:relative;display:inline-block"><span style="position:absolute;top:2px;left:16px;width:14px;height:14px;border-radius:50%;background:#fff"></span></span>`;
@@ -530,8 +548,8 @@ function buildEX() { return {
   same: 'This is the reference, not a change.' },
 'id-pressed': { t: 'Pressed state', a: ideaPressed(false), ac: 'Pressed is a slightly lighter grey or black.', b: ideaPressed(true), bc: 'Pressed turns light pink with a pink-600 edge.' },
 'id-pinkbtn': { t: 'The pink button', a: ideaPinkBtn(false), ac: 'pink-500 with black text.', b: ideaPinkBtn(true), bc: 'Lighter or darker options, always with black text. Lighter is softer; darker stands out more.' },
-'id-loading': { t: 'AI working', a: ideaLoading(false), ac: 'A grey spinner.', b: ideaLoading(true), bc: 'The same spinner in pink: a pink-600 arc on a pink-150 track.' },
-'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'The icon sits on a very light pink-50 circle.' },
+'id-loading': { t: 'Loading states (from Storybook)', a: ideaLoading(false), ac: 'Grid (default) and dots take the text colour, the shimmer and skeleton are grey. Only the brand spinner, used while a page loads, is pink.', b: ideaLoading(true), bc: 'The grid and dots turn pink-600 (the grid keeps its own half-opacity pulse), the shimmer sweeps pink across the text, the skeleton takes pink-50. Text stays dark.' },
+'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'A bright pink icon on a very light pink-50 circle, 3.1:1 contrast.' },
 'id-dark': { t: 'Dark theme switch', a: ideaDark(false), ac: 'The pink-500 track glares on dark.', b: ideaDark(true), bc: 'A darker pink-700 track, as in Jeroen\'s proposal.' },
 
 'pk-focus': { t: 'Keyboard focus, across components',
