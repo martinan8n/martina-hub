@@ -103,6 +103,13 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .ssb-back { display: flex; align-items: center; gap: var(--spacing--2xs); height: 36px; padding: 0 var(--spacing--2xs); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--2xs); }
 .ssb-sec { font-size: var(--font-size--2xs); color: var(--text-color--subtler); font-weight: var(--font-weight--medium); padding: var(--spacing--xs) var(--spacing--2xs) 2px; }
 .ssb .si { height: 28px; }
+/* overview stats */
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); margin-bottom: var(--spacing--xs); }
+.stats > div { padding: var(--spacing--sm); border-left: var(--border); display: flex; flex-direction: column; gap: 6px; }
+.stats > div:first-child { border-left: 0; }
+.stats span { color: var(--text-color); font-size: var(--font-size--xs); }
+.stats b { font-weight: var(--font-weight--regular); font-size: var(--font-size--xl); }
+.ptabs i.pv { font-style: normal; font-size: var(--font-size--3xs); border: 1px dashed var(--border-color); border-radius: var(--radius--3xs); padding: 1px 5px; margin-left: 4px; color: var(--text-color--subtle); }
 /* main area */
 .pm { flex: 1; min-width: 0; padding: var(--spacing--lg) var(--spacing--xl); display: flex; flex-direction: column; gap: var(--spacing--sm); overflow: hidden; position: relative; }
 .ph { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing--sm); min-height: 56px; }
@@ -121,9 +128,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .inp .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 /* settings layout */
 .sl { flex: 1; overflow: hidden; padding: var(--spacing--2xl) var(--spacing--xl); display: flex; justify-content: center; position: relative; }
-.sl-col { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: var(--spacing--xl); }
+.sl-col { width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: var(--spacing--xl); }
 .sh { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing--sm); }
-.sh .tt { font-size: var(--font-size--xl); line-height: var(--line-height--md); }
+.sh .tt { font-size: var(--font-size--2xl); line-height: var(--line-height--md); }
 .sh .sub { color: var(--text-color--subtle); margin-top: 4px; }
 .ssec { display: flex; flex-direction: column; gap: var(--spacing--xs); }
 .ssec-h b { display: block; font-size: var(--font-size--md); font-weight: var(--font-weight--regular); }
@@ -158,6 +165,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .btn.outline { background: var(--background--surface); box-shadow: inset 0 0 0 1px var(--border-color), var(--shadow--xs); }
 .btn.destructive { background: var(--color--red-500); color: var(--color--neutral-white); box-shadow: inset 0 0 0 1px var(--color--red-500), 0 1px 3px 0 var(--color--black-alpha-100); }
 .btn.dis { opacity: .5; }
+.split.dis { opacity: .55; }
 .btn.hov { background-color: var(--background--active); }
 .btn.solid.hov { background: color-mix(in srgb, var(--color--primary), var(--color--neutral-white) 10%); }
 .btn.icon { width: var(--height--md); padding: 0; }
@@ -332,7 +340,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
       <hr>
       <p>Can't be compared yet: API keys, Data tables, Log streaming, Secrets, Preferences, Collections.</p>
     </div>
-    <div class="exs" data-exs="var-empty wf-empty cn-empty"></div>
+    <div class="exs" data-exs="var-empty wf-empty ag-empty cn-empty"></div>
   </div>
 </section>
 
@@ -510,7 +518,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
         <tr><td>Upgrade</td><td class="r">1</td></tr>
       </table>
     </div>
-    <div class="exs" data-exs="u-policies u-users"></div>
+    <div class="exs" data-exs="v-pro u-policies u-users"></div>
   </div>
 </section>
 
@@ -578,6 +586,10 @@ const P = {
   download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
   link2: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
   upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  newchat: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M17 3v6"/><path d="M14 6h6"/>',
+  laptop: '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/>',
+  sparkchat: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
   book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'
 };
 const I = (n, s = 16) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${P[n] || ''}</svg>`;
@@ -588,16 +600,18 @@ const dotsBtn = (c = '', v = 'ghost') => B('', v, { s: 'sm', icon: 'dots', c });
 const sidebar = (active = 'Overview', o = {}) => `
 <aside class="sb">
   <div class="sb-h"><span class="logo"><i></i>n8n</span><span class="sib${o.plusOn ? ' on' : ''}">${I('plus')}</span><span class="sib">${I('search')}</span><span class="sib">${I('panel')}</span></div>
-  ${[['house', 'Overview'], ['user', 'Personal'], ['share', 'Shared with you'], ['chat', 'Chat']].map(([i, l]) => `<div class="si${l === active ? ' on' : ''}">${I(i)}${l}</div>`).join('')}
+  ${[['newchat', 'New chat'], ['house', 'Overview'], ['user', 'Personal'], ['inbox', 'Inbox']].map(([i, l]) => `<div class="si${l === active ? ' on' : ''}">${I(i)}${l}</div>`).join('')}
+  <div class="sb-sec">Chats ${I('chev', 12)}</div>
+  ${['Weekly report draft', 'Lead scoring ideas', 'Invoice questions'].map(l => `<div class="si">${I('sparkchat')}<span style="overflow:hidden;text-overflow:ellipsis">${l}</span></div>`).join('')}
   <div class="sb-sec">Projects ${I('chev', 12)}</div>
-  ${['Marketing ops', 'Data team'].map(l => `<div class="si${l === active ? ' on' : ''}">${I('layers')}${l}</div>`).join('')}
+  ${['Marketing ops', 'Data team'].map(l => `<div class="si${l === active ? ' on' : ''}">${I('laptop')}${l}</div>`).join('')}
   <div class="sb-bot">
     <div class="si">${I('grid')}Templates</div><div class="si">${I('chart')}Insights</div><div class="si">${I('wrench')}Instance settings</div>
     <div class="sb-user"><span class="av">AK</span><span>Alex Kim</span>${I('updown', 14)}</div>
   </div>
   ${o.extra || ''}
 </aside>`;
-const SETTINGS = [['Personal', ['Profile & preferences']], ['People & access', ['Users', 'Roles', 'Authentication']], ['AI', ['AI usage', 'Context', 'Assistant', 'Agents', 'Chat']], ['Integrations', ['n8n API', 'Community nodes']], ['Security', ['Policies', 'External secrets', 'Credential resolvers']], ['Operations', ['Environments', 'Workers']], ['Billing', ['Plan & usage']]];
+const SETTINGS = [['Personal', ['Profile & preferences']], ['People & access', ['Users', 'Roles', 'Authentication']], ['AI', ['Instance-level MCP', 'Assistant', 'Agents', 'Context']], ['Integrations', ['n8n API', 'Community nodes']], ['Security', ['Policies', 'External secrets', 'Data encryption keys']], ['Operations', ['Environments', 'Log streaming', 'OpenTelemetry']], ['Billing', ['Gateway credits']]];
 const ssidebar = (active) => `
 <aside class="sb ssb">
   <div class="ssb-back">${I('back')}Settings</div>
@@ -612,9 +626,10 @@ const header = (o = {}) => `
   <div><div class="tt">${o.title || 'Overview'}${o.star ? `<span class="sib">${I('star')}</span>` : ''}</div><div class="sub">${o.sub ?? OV_SUB}</div></div>
   <div class="act">${o.btn === null ? '' : (o.btnHtml || createSplit(o.btn || 'Create workflow', o))}${o.menu || ''}</div>
 </div>`;
-const ptabs = (active, list = ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables']) => `<div class="ptabs">${list.map(t => `<span${t === active ? ' class="on"' : ''}>${t}</span>`).join('')}</div>`;
+const ptabs = (active, list = ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables']) => `<div class="ptabs">${list.map(t => `<span${t === active ? ' class="on"' : ''}>${t}${t === 'Agents' ? ' <i class="pv">Preview</i>' : ''}</span>`).join('')}</div>`;
 const toolbar = (ph = 'Search', sort = 'Sort by last updated', crumb = '') => `<div class="tb">${crumb ? `<span class="crumb">${crumb}</span>` : ''}<div class="inp ph2 w196">${I('search', 14)}<span class="grow">${ph}</span></div><div class="inp w196"><span class="grow">${sort}</span>${I('chev', 14)}</div>${B('', 'outline', { icon: 'funnel' })}</div>`;
-const overview = (o) => `<main class="pm">${header(o)}${ptabs(o.tab || 'Workflows', o.tabs)}${o.noToolbar ? '' : toolbar(o.search, o.sort, o.crumb)}${o.body || ''}</main>`;
+const stats = `<div class="stats">${[['Prod. executions', '1,284'], ['Failed prod. executions', '37'], ['Failure rate', '2.9%'], ['Time saved', '--'], ['Run time (avg.)', '4.46s']].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
+const overview = (o) => `<main class="pm">${header(o)}${(o.title || 'Overview') === 'Overview' ? stats : ''}${ptabs(o.tab || 'Workflows', o.tabs)}${o.noToolbar ? '' : toolbar(o.search, o.sort, o.crumb)}${o.body || ''}</main>`;
 const settingsMain = (o) => `<main class="sl"><div class="sl-col">
   <div class="sh"><div><div class="tt">${o.title}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ''}</div><div class="act" style="display:flex;gap:8px;position:relative">${o.act || ''}</div></div>
   ${o.body}
@@ -671,11 +686,21 @@ function buildEX() { return {
   ac: 'Import CSV, Download CSV, Favorite and Delete share one menu, with no icons and no divider. Download CSV gets 43% of tracked clicks, Delete 42%.',
   b: page(sidebar(), overview({ btn: 'Create data table', tab: 'Data tables', search: 'Search', body: dtCards(true) })),
   bc: 'Download CSV passes the bar, so it becomes a ghost icon button on the card, with a tooltip. Delete passes it too but stays in the menu, last, after a divider. Menu items get icons.' },
+'ag-empty': { t: 'Project › Agents, empty',
+  a: page(sidebar('Marketing ops'), `<main class="pm">${header({ title: 'Marketing ops', sub: '', star: true, btn: 'Create agent' })}${ptabs('Agents', ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables', 'Project settings'])}${agentEmpty(false)}</main>`),
+  ac: 'Two pink buttons for the same goal: Create agent in the header and the send button in the prompt. Create blank is a third way in. The header gets 90% of tracked clicks; the prompt 3–4%.',
+  b: page(sidebar('Marketing ops'), `<main class="pm">${header({ title: 'Marketing ops', sub: '', star: true, btn: null })}${ptabs('Agents', ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables', 'Project settings'])}${agentEmpty(true)}</main>`),
+  bc: 'Hide the header button while there are no agents. The prompt\'s send is the one pink button, and Create blank stays as a ghost button above it. Worth testing first: the header wins today.' },
+'v-pro': { t: 'Overview › Variables, plan without Variables',
+  a: page(sidebar(), overview({ btnHtml: `<span class="split dis">${B('Create variable', 'brand')}${B('', 'brand', { icon: 'chev' })}</span>`, tab: 'Variables', noToolbar: true, body: varsPro(false) })),
+  ac: 'A disabled pink Create variable in the header, and a black Upgrade now in the middle. 63% of tracked clicks on this page are Upgrade.',
+  b: page(sidebar(), overview({ btn: null, tab: 'Variables', noToolbar: true, body: varsPro(true) })),
+  bc: 'No disabled pink button. The only action is the Upgrade in the middle, with the shared label View plans and never pink.' },
 'cn-filled': { t: 'Settings › Community nodes, installed',
-  a: page(ssidebar('Community nodes'), settingsMain({ title: 'Community nodes', act: B('Install', 'solid', { s: 'lg' }), body: cnCards(true, true) })),
-  ac: 'Today Uninstall is already in the menu. The draft rule would have pulled it out; only 4.4% of visitors use it.',
-  b: page(ssidebar('Community nodes'), settingsMain({ title: 'Community nodes', act: B('Install', 'brand', { s: 'lg' }), body: cnCards(true, false) })),
-  bc: 'Uninstall stays in the menu, after a divider. With packages installed, Install is the page\'s pink button.' },
+  a: page(ssidebar('Community nodes'), settingsMain({ title: 'Community nodes', body: cnCards(true, true) })),
+  ac: 'Uninstall is already in the menu, with no icon. Only 4.4% of visitors use it. On cloud there is no Install button on this page.',
+  b: page(ssidebar('Community nodes'), settingsMain({ title: 'Community nodes', body: cnCards(true, false) })),
+  bc: 'Uninstall stays in the menu, last, after a divider, with icons on the items.' },
 'wf-create': { t: 'Overview › Workflows, create menu open',
   a: page(sidebar(), overview({ open: true, menu: menu(['Create agent', 'Create credential', 'Create variable', 'Create folder', 'Create data table'], 'right:0;top:40px;min-width:190px'), body: wfList })),
   ac: 'Create folder lives in the Create menu; only 3% of visitors use it.',
@@ -757,6 +782,22 @@ function execTable(today) {
 function dtCards(proposed) {
   const t = [['idealista_listings', '17 columns', '3 months ago', 2], ['q&amp;a', '7 columns', '4 months ago', 2], ['orders', '6 columns', '4 months ago', 1], ['processingOrders', '3 columns', '4 months ago', 1]];
   return `<div class="list">${t.map(([n, c, u, d], i) => `<div class="card"><span style="display:flex;color:var(--text-color--subtle)">${I('table', 20)}</span><div class="body"><span class="ti">${n}</span><span class="mt">0MB | ${c} | Last updated ${u} | Created ${u}</span></div><div class="ap">${i === 0 && proposed ? `<span class="tip" style="right:40px;top:-34px;white-space:nowrap">Download CSV</span>` : ''}<span class="badge subtle">${I('link2', 12)}${d}</span><span class="badge subtle">Personal</span>${proposed ? B('', 'ghost', { s: 'sm', icon: 'download', c: i === 0 ? 'hov' : '' }) : ''}${dotsBtn(i === 0 && !proposed ? 'hov' : '')}${i === 0 && !proposed ? menu(['Import CSV', 'Download CSV', 'Favorite', 'Delete'], 'right:0;top:34px;min-width:150px') : ''}${i === 1 && proposed ? menu([{ t: 'Import CSV', i: 'upload' }, { t: 'Favorite', i: 'star' }, '-', { t: 'Delete', i: 'trash' }], 'right:0;top:34px;min-width:150px') : ''}</div></div>`).join('')}</div>`;
+}
+function agentEmpty(proposed) {
+  const tpl = [['Morning news brief', 'Sends a daily summary of today\'s top headlines.', '#F97316'], ['Process incoming emails', 'Reads new emails and updates your calendar or sheet.', '#6366F1'], ['Qualify new leads', 'Scores and routes new leads from your CRM.', '#16A34A']];
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px">
+  <span style="color:var(--text-color--subtle)">${I('bot', 40)}</span>
+  <div style="font-size:var(--font-size--lg);font-weight:var(--font-weight--medium)">What should your agent do?</div>
+  <div style="color:var(--text-color--subtle)">Tell me the job. I'll handle the setup.</div>
+  <div style="width:470px;display:flex;flex-direction:column;gap:6px;margin-top:20px">
+    <div style="align-self:flex-end">${B('Create blank', 'ghost', { s: 'xs', icon: 'pencil' })}</div>
+    <div style="height:96px;border:1px solid var(--color--neutral-900);border-radius:var(--radius--lg);background:var(--background--surface);padding:12px 14px;position:relative;color:var(--text-color--subtler)">Describe the agent you want to build<span style="position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:${proposed ? 'var(--background--brand)' : 'color-mix(in srgb, var(--background--brand) 55%, white)'};display:grid;place-items:center;color:var(--color--neutral-white)">${I('back', 14).replace('viewBox', 'style="transform:rotate(90deg);width:14px;height:14px" viewBox')}</span></div>
+    <div style="font-size:var(--font-size--3xs);color:var(--text-color--subtle);letter-spacing:.06em;margin-top:18px">OR START FROM A TEMPLATE</div>
+    ${tpl.map(([t, d, c]) => `<div style="display:flex;gap:12px;align-items:center;padding:6px 0"><span class="ci" style="background:${c}">${I('sparkchat', 16)}</span><span><b style="font-weight:var(--font-weight--regular)">${t}</b><br><span style="color:var(--text-color--subtle);font-size:var(--font-size--xs)">${d}</span></span></div>`).join('')}
+  </div></div>`;
+}
+function varsPro(proposed) {
+  return `<div class="empty"><div class="txt"><div class="hd">Available on Pro plan</div><div class="ds">Variables can be used to store and access data across workflows. Reference them in n8n using the prefix <code>$vars</code> (e.g. <code>$vars.myVariable</code>). Variables are immutable and cannot be modified within your workflows. <span class="link" style="font-weight:var(--font-weight--regular)">Learn more in the docs.</span></div></div>${proposed ? B('View plans', 'solid', { s: 'lg' }) : B('Upgrade now', 'solid', { s: 'lg' })}</div>`;
 }
 function cnCards(open, today) {
   const pk = [['n8n-nodes-browserless', '2 nodes: Browserless, Browserless Trigger', 'v2.1.0', false], ['n8n-nodes-mcp', '1 node: MCP Client', 'v0.1.29', true], ['n8n-nodes-docx-converter', '1 node: DOCX to Text', 'v1.0.4', false]];
