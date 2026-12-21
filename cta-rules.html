@@ -85,9 +85,17 @@ details.sub > summary { list-style: none; cursor: pointer; display: flex; align-
 details.sub > summary::before { content: "›"; color: var(--text-color--subtle); transition: transform .15s; }
 details.sub[open] > summary::before { transform: rotate(90deg); }
 details.sub > .sum { border: 0; border-top: var(--border); border-radius: 0; }
+.why-in { padding: var(--spacing--sm) var(--spacing--md) var(--spacing--md); border-top: var(--border); display: flex; flex-direction: column; gap: var(--spacing--sm); max-width: 760px; }
+.why-in h3 { margin: 0; font-size: var(--font-size--sm); font-weight: var(--font-weight--medium); }
+.why-in p, .why-in ul { font-size: var(--font-size--xs); color: var(--text-color--subtle); line-height: var(--line-height--xl); margin: 0; }
+.why-in ul { padding-left: 1.1em; }
+.why-in .big { font-size: var(--font-size--2xl); line-height: 1.1; }
+.why-in .big small { font-size: var(--font-size--xs); color: var(--text-color--subtle); margin-left: 4px; }
+.why-in .t { max-width: 460px; }
+details.why { margin-top: var(--spacing--xl); }
 details.more { margin-top: var(--spacing--xs); }
 details.more summary { cursor: pointer; color: var(--text-color--subtle); font-size: var(--font-size--xs); font-weight: var(--font-weight--medium); margin-bottom: var(--spacing--xs); }
-.audit { margin-top: var(--spacing--xl); }
+.audit { margin-top: var(--spacing--xs); }
 .audit .tg-h { margin-top: 0; }
 .audit details.aud + details.aud { margin-top: var(--spacing--xs); }
 .tg-note { margin-top: var(--spacing--md); font-size: var(--font-size--xs); color: var(--text-color--subtle); max-width: 60rem; line-height: var(--line-height--xl); }
@@ -322,8 +330,8 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <div class="rule-h"><span class="rule-n">1</span><h2>Main action</h2></div>
   <p class="rule-lead">Pink marks the one action that matters most on a screen, the one most people come to do. Everything else steps down. Pages without a clear main action, like settings, have no pink. Never pink for Upgrade, modals or delete.</p>
   <p class="rule-lead">1b. One solid button per group. If the top action is solid instead of pink, the others are outline.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <div class="exs" data-exs="var-empty"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Today</h3>
       <ul>
         <li>Pink is only used for the header create button and sign-in.</li>
@@ -331,33 +339,29 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
         <li>Upgrade is black, or green in the cloud trial banner.</li>
       </ul>
       <p>No click data compares pink with black.</p>
-    </div>
-    <div class="exs" data-exs="var-empty"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="main"></div>
 </section>
 
 <!-- 2 -->
 <section class="rule" id="order">
   <div class="rule-h"><span class="rule-n">2</span><h2>Button order</h2></div>
-  <p class="rule-lead">The primary action sits on the right. Cancel and secondary actions go to its left. A destructive action that isn't primary sits apart, on the far left.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <p class="rule-lead">The primary action sits on the right. Cancel and secondary actions go to its left. Most modal footers already do this (71 of 76). A destructive action that isn't primary sits apart, on the far left.</p>
+  <div class="exs" data-exs="empty-two"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Today</h3>
       <div class="big">71 of 76<small>modal footers already put Cancel on the left</small></div>
-    </div>
-    <div class="exs" data-exs="empty-two"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="order"></div>
 </section>
 
 <!-- 3 -->
 <section class="rule" id="empty">
   <div class="rule-h"><span class="rule-n">3</span><h2>Empty states</h2></div>
-  <p class="rule-lead">While a page is empty, show one button in the middle and hide the header button. It comes back with the first item.</p>
+  <p class="rule-lead">While a page is empty, show one button in the middle and hide the header button. It comes back with the first item. New people pick the middle one: 74% on Community nodes.</p>
   <p class="rule-lead">3b. A second action is an outline button to the left. A link goes on its own line below.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <div class="exs" data-exs="var-empty wf-empty ag-empty empty-two empty-link"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>First button new people click</h3>
       <table class="t">
         <tr><th>Page</th><th class="r">Middle</th><th class="r">Header</th></tr>
@@ -365,9 +369,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
         <tr><td>Variables</td><td class="r hi">53%</td><td class="r">47%</td></tr>
       </table>
       <p>The only two pages where both buttons are tracked. Community nodes already hides its header button.</p>
-    </div>
-    <div class="exs" data-exs="var-empty wf-empty ag-empty empty-two empty-link"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="empty"></div>
 </section>
 
@@ -375,8 +377,8 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 <section class="rule" id="rows">
   <div class="rule-h"><span class="rule-n">4</span><h2>Row and card actions</h2></div>
   <p class="rule-lead">Row actions live in a ghost ⋯ menu, Delete last after a divider. An action comes out as a ghost button only if about 10% of visitors use it and it isn't destructive. Without tracking, leave it as it is and add tracking first.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <div class="exs" data-exs="exec dt-filled var-rows cn-filled"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Tracked use</h3>
       <table class="t">
         <tr><th>Action</th><th class="r">Use</th></tr>
@@ -386,18 +388,16 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
         <tr><td>Uninstall community node</td><td class="r hi">4.4% of visitors</td></tr>
       </table>
       <p>Retry execution: 28,408 people. Delete stays in the menu even when used a lot. The 10% bar needs the team's agreement.</p>
-    </div>
-    <div class="exs" data-exs="exec dt-filled var-rows cn-filled"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="rows"></div>
 </section>
 
 <!-- 5 -->
 <section class="rule" id="modals">
   <div class="rule-h"><span class="rule-n">5</span><h2>Modals</h2></div>
-  <p class="rule-lead">Bottom right: Cancel, then one solid button that says what it does, or Done. Delete confirmations use a red Delete. Save lives in the footer. Never Close; a modal with nothing to change has one Done.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <p class="rule-lead">Bottom right: Cancel, then one solid button that says what it does, or Done. Delete confirmations use a red Delete. Save lives in the footer. 118 of 151 modals already have a footer. Never Close; a modal with nothing to change has one Done.</p>
+  <div class="exs" data-exs="m-folder m-user m-cred m-share"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Today</h3>
       <div class="big">118 of 151<small>modals have a footer</small></div>
       <ul>
@@ -406,25 +406,21 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
         <li>Save in the header: credentials, log streaming, secrets, resolvers.</li>
         <li>53 confirms still use the old message box, not the DS AlertDialog.</li>
       </ul>
-    </div>
-    <div class="exs" data-exs="m-folder m-user m-cred m-share"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="modals"></div>
 </section>
 
 <!-- 6 -->
 <section class="rule" id="forms">
   <div class="rule-h"><span class="rule-n">6</span><h2>Forms</h2></div>
-  <p class="rule-lead">Settings use the DS save bar: Cancel and Save, shown after a change. Toggles save instantly.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <p class="rule-lead">Settings use the DS save bar: Cancel and Save, shown after a change. Toggles save instantly. Only 2 pages use it today.</p>
+  <div class="exs" data-exs="f-sso f-project f-signin"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Today</h3>
       <p>The design system already says it: <q>High-impact fields require an explicit save. Low-impact toggles save instantly.</q></p>
       <div class="big">2<small>pages use the save bar</small></div>
       <p>SSO and LDAP put Save at the bottom left, in opposite orders. Project settings puts it at the top of a section.</p>
-    </div>
-    <div class="exs" data-exs="f-sso f-project f-signin"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="forms"></div>
 </section>
 
@@ -432,14 +428,12 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 <section class="rule" id="icons">
   <div class="rule-h"><span class="rule-n">7</span><h2>Icons in buttons</h2></div>
   <p class="rule-lead">Create buttons have no plus, like Create workflow today. Small "Add …" buttons inside a form or list keep theirs. Other icons stay as they are for now. Icon-only buttons always have a tooltip. Menu items show icons.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <div class="exs" data-exs="i-menu i-secrets"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Today</h3>
       <div class="big">26%<small>of text buttons have an icon</small></div>
       <p>Most are a plus. Main pink buttons have none, like Linear and Vercel, which keep the plus for small Add buttons and icon-only +. Icons have never been tested, so no click data.</p>
-    </div>
-    <div class="exs" data-exs="i-menu i-secrets"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="icons"></div>
 </section>
 
@@ -447,23 +441,21 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 <section class="rule" id="verbs">
   <div class="rule-h"><span class="rule-n">8</span><h2>Create, Add, New</h2></div>
   <p class="rule-lead">Create for a new item. Add for attaching to a parent. Never New, Add new or Create new.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <div class="exs" data-exs="v-plus"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Today</h3>
       <p>Credentials alone has six labels: Create credential, Create new credential, Create new credentials, Add credential, Add new credential, New credential.</p>
       <p>Labels have never been tested, so no click data.</p>
-    </div>
-    <div class="exs" data-exs="v-plus"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="verbs"></div>
 </section>
 
 <!-- 9 -->
 <section class="rule" id="upgrade">
   <div class="rule-h"><span class="rule-n">9</span><h2>Upgrade</h2></div>
-  <p class="rule-lead">Upgrade is always a button with one label, View plans. In a callout it's outline, at the end, and the callout is info, not warning. One per page. Never pink. A dedicated Upgrade colour comes next.</p>
-  <div class="rule-body">
-    <div class="ev">
+  <p class="rule-lead">Upgrade is always a button with one label, View plans. In a callout it's outline, at the end, and the callout is info, not warning. One per page. Never pink. As a button, Upgrade gets up to 8.9% of visitors to click. A dedicated Upgrade colour comes next.</p>
+  <div class="exs" data-exs="v-pro u-policies u-users"></div>
+  <details class="aud why"><summary><span>Why</span></summary><div class="why-in">
       <h3>Upgrade clicks ÷ visitors</h3>
       <table class="t">
         <tr><th>Page</th><th class="r">Rate</th></tr>
@@ -476,9 +468,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
         <tr><td>Log streaming</td><td class="r hi">1.5%</td></tr>
       </table>
       <p>All are buttons. Policies uses a link in a tooltip, but its clicks are logged as Users, so it can't be compared. Eight labels exist today, from View plans to Upgrade now.</p>
-    </div>
-    <div class="exs" data-exs="v-pro u-policies u-users"></div>
-  </div>
+  </div></details>
   <div class="audit" data-audit="upgrade"></div>
 </section>
 
