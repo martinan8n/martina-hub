@@ -687,9 +687,9 @@ function buildEX() { return {
   b: page(sidebar(), overview({ btn: null, tab: 'Variables', noToolbar: true, body: empty('variable', 'Create your first variable', 'Store values you can reference across all your workflows.', `<div style="display:flex;flex-direction:column;align-items:center;gap:12px">${B('Create variable', 'brand', { s: 'lg' })}<span class="link" style="font-weight:var(--font-weight--regular);color:var(--text-color--subtle)">Learn more in the docs ${I('ext', 12)}</span></div>`) })),
   bc: 'The link goes on its own line below the button, with the external-link icon.' },
 'ldap-solid': { t: 'Settings › Authentication › LDAP',
-  a: page(ssidebar('Authentication'), settingsMain({ title: 'LDAP', body: ldapForm(false) })),
-  ac: 'Test connection and Save connection are both solid, side by side. Rebuilt from the n8n source: LDAP needs an Enterprise licence, so it doesn\'t open on our instance.',
-  b: page(ssidebar('Authentication'), settingsMain({ title: 'LDAP', body: ldapForm(true) })),
+  a: page(ssidebar('Authentication'), `<main class="sl"><div class="sl-col">${ldapForm(false)}</div></main>`),
+  ac: 'Scrolled to the end of the form. Test connection and Save connection are both solid, side by side; one of them is always disabled (Save until you change something, Test while there are unsaved changes). Rebuilt from the n8n source: LDAP needs an Enterprise licence, so on our instance the page only shows Available on Enterprise plan.',
+  b: page(ssidebar('Authentication'), `<main class="sl"><div class="sl-col">${ldapForm(true)}</div></main>`),
   bc: 'Save connection stays solid; Test connection steps down to outline. Rule 5 later moves Save into the save bar.' },
 'cn-filled': { t: 'Settings › Community nodes, installed',
   a: page(ssidebar('Community nodes'), settingsMain({ title: 'Community nodes', body: cnCards(true, true) })),
@@ -802,10 +802,13 @@ function prefEmpty(proposed) {
   <div style="display:flex;gap:8px;margin-top:6px">${proposed ? B('Suggest preferences', 'solid', { s: 'lg' }) + B('Write your own', 'outline', { s: 'lg' }) : B('Suggest preferences', 'solid', { s: 'lg', icon: 'sparkle' }) + B('Write your own', 'ghost', { s: 'lg' })}</div></div>`;
 }
 function ldapForm(proposed) {
-  const f = [['LDAP Server Address', 'ldap.acme.io'], ['LDAP Server Port', '389'], ['Binding Admin DN', 'cn=admin,dc=acme,dc=io'], ['Base DN', 'dc=acme,dc=io']];
-  return `<div class="callout" style="margin-bottom:4px"><span class="msg">${I('info')}<span>Learn more about LDAP in the docs.</span></span></div>
-  <div style="display:flex;flex-direction:column;gap:14px">${f.map(([l, v]) => `<div class="fld"><label>${l}</label><div class="inp${l === 'Base DN' ? ' chg' : ''}"><span class="grow">${v}</span></div></div>`).join('')}</div>
-  <div style="display:flex;gap:8px">${proposed ? B('Test connection', 'outline', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg' }) : B('Test connection', 'solid', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg' })}</div>`;
+  const f = [['ID', 'uid'], ['Login ID', 'mail'], ['Email', 'mail'], ['First Name', 'givenName'], ['Last Name', 'sn']];
+  return `<div style="display:flex;flex-direction:column;gap:16px;max-width:560px">
+  <div style="font-weight:var(--font-weight--medium)">Attribute mapping</div>
+  ${f.map(([l, v]) => `<div class="fld"><label>${l}</label><div class="inp"><span class="grow">${v}</span></div></div>`).join('')}
+  <div style="display:flex;gap:8px;align-items:center"><span class="sw"></span>Enable periodic LDAP synchronization</div>
+  <div style="display:flex;gap:12px;margin-top:8px">${proposed ? B('Test connection', 'outline', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg', c: 'dis' }) : B('Test connection', 'solid', { s: 'lg' }) + B('Save connection', 'solid', { s: 'lg', c: 'dis' })}</div>
+  <div style="font-size:var(--font-size--md);margin-top:40px">Synchronization</div></div>`;
 }
 function cnCards(open, today) {
   const pk = [['n8n-nodes-browserless', '2 nodes: Browserless, Browserless Trigger', 'v2.1.0', false], ['n8n-nodes-mcp', '1 node: MCP Client', 'v0.1.29', true], ['n8n-nodes-docx-converter', '1 node: DOCX to Text', 'v1.0.4', false]];
