@@ -251,6 +251,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 <div class="top"><div class="top-in">
   <nav class="tabs" id="tabs">
     <a href="#summary" class="on">Summary</a>
+    <a href="#main">Main action</a>
     <a href="#empty">Empty states</a>
     <a href="#rows">Row and card actions</a>
     <a href="#modals">Modals</a>
@@ -270,19 +271,42 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 
 <div class="sum">
   <div class="row"><span>#</span><span>Rule</span><span>Proposal</span></div>
-  <div class="row"><span class="n">1</span><a href="#empty">Empty states</a><span class="d">One main button in the middle. The header button appears with the first item.</span></div>
-  <div class="row"><span class="n">2</span><a href="#rows">Row and card actions</a><span class="d">An action leaves the ⋯ menu only if about 10% of the page's visitors use it and it isn't destructive. Needs tracking on each menu item first.</span></div>
-  <div class="row"><span class="n">3</span><a href="#modals">Modals</a><span class="d">Cancel outline, one solid button on the right. Delete is Cancel plus red. Save lives in the footer.</span></div>
-  <div class="row"><span class="n">4</span><a href="#forms">Forms</a><span class="d">Settings pages save fields with a bar that appears at the bottom after a change (Discard, Save). On/off switches save as soon as you flip them.</span></div>
-  <div class="row"><span class="n">5</span><a href="#icons">Icons in buttons</a><span class="d">No icon on text buttons, except chevron for menus, external link and bin.</span></div>
-  <div class="row"><span class="n">6</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span></div>
-  <div class="row"><span class="n">7</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style. First proposal; a dedicated Upgrade colour comes next.</span></div>
+  <div class="row"><span class="n">1</span><a href="#main">Main action</a><span class="d">At most one pink button per page, for its main action, judged per state. Never for Upgrade, in modals or for destructive actions.</span></div>
+  <div class="row"><span class="n">2</span><a href="#empty">Empty states</a><span class="d">One main button in the middle. The header button appears with the first item.</span></div>
+  <div class="row"><span class="n">3</span><a href="#rows">Row and card actions</a><span class="d">An action leaves the ⋯ menu only if about 10% of the page's visitors use it and it isn't destructive. Needs tracking on each menu item first.</span></div>
+  <div class="row"><span class="n">4</span><a href="#modals">Modals</a><span class="d">Cancel outline, one solid button on the right. Delete is Cancel plus red. Save lives in the footer.</span></div>
+  <div class="row"><span class="n">5</span><a href="#forms">Forms</a><span class="d">Settings pages save fields with a bar that appears at the bottom after a change (Discard, Save). On/off switches save as soon as you flip them.</span></div>
+  <div class="row"><span class="n">6</span><a href="#icons">Icons in buttons</a><span class="d">No icon on text buttons, except chevron for menus, external link and bin.</span></div>
+  <div class="row"><span class="n">7</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span></div>
+  <div class="row"><span class="n">8</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style. First proposal; a dedicated Upgrade colour comes next.</span></div>
 </div>
-<div class="callout sum-note"><span class="msg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Rules 1, 2 and 7 rest on click data, and many of the buttons they compare send no event yet: header create buttons, Create menu items, ⋯ menu actions, and 15 pages with no telemetry at all.</span></span><a class="btn outline xs" href="#tracking">See tracking gaps</a></div>
+<div class="callout sum-note"><span class="msg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Rules 2, 3 and 8 rest on click data, and many of the buttons they compare send no event yet: header create buttons, Create menu items, ⋯ menu actions, and 15 pages with no telemetry at all.</span></span><a class="btn outline xs" href="#tracking">See tracking gaps</a></div>
 
 <!-- 1 -->
+<section class="rule" id="main">
+  <div class="rule-h"><span class="rule-n">1</span><h2>Main action</h2></div>
+  <p class="rule-lead">Each page has at most one pink button, for its main action, judged per state: empty and filled can differ. Several pink buttons are fine only if they are never on screen together. Pink is never used for Upgrade, in modals or for destructive actions. Pages without a clear main action have no pink button.</p>
+  <div class="callout sum-note" style="margin:0 0 var(--spacing--lg);max-width:60rem"><span class="msg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Still to agree: pink or solid black for the main button. The other rules assume pink.</span></span></div>
+  <div class="rule-body">
+    <div class="ev">
+      <h3>What the pages do today</h3>
+      <ul>
+        <li>Overview and project pages: one pink Create split button in the header.</li>
+        <li>Empty states: the pink header button and a solid black button in the middle do the same thing (rule 2).</li>
+        <li>Upgrade: pink on some pages, solid black or green on others (rule 8).</li>
+        <li>Modals: no pink today (rule 4).</li>
+        <li>Sign-in: one full-width pink button (rule 5).</li>
+      </ul>
+      <hr>
+      <p>From the team's comments on the CTA review board. No click data compares pink with black.</p>
+    </div>
+    <div class="exs" data-exs="var-empty"></div>
+  </div>
+</section>
+
+<!-- 2 -->
 <section class="rule" id="empty">
-  <div class="rule-h"><span class="rule-n">1</span><h2>Empty states</h2></div>
+  <div class="rule-h"><span class="rule-n">2</span><h2>Empty states</h2></div>
   <p class="rule-lead">While a page is empty, show one main button in the middle and hide the header button. When the first item exists, the main button moves to the top right.</p>
   <div class="rule-body">
     <div class="ev">
@@ -308,9 +332,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   </div>
 </section>
 
-<!-- 2 -->
+<!-- 3 -->
 <section class="rule" id="rows">
-  <div class="rule-h"><span class="rule-n">2</span><h2>Row and card actions</h2></div>
+  <div class="rule-h"><span class="rule-n">3</span><h2>Row and card actions</h2></div>
   <p class="rule-lead">Row and card actions stay in the ⋯ menu. An action comes out of the menu as a ghost button only if about 10% of the page's visitors use it and it isn't destructive.</p>
   <div class="rule-body">
     <div class="ev">
@@ -334,9 +358,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   </div>
 </section>
 
-<!-- 3 -->
+<!-- 4 -->
 <section class="rule" id="modals">
-  <div class="rule-h"><span class="rule-n">3</span><h2>Modals</h2></div>
+  <div class="rule-h"><span class="rule-n">4</span><h2>Modals</h2></div>
   <p class="rule-lead">Buttons sit bottom right: Cancel outline, then one solid button. Delete confirmations are Cancel plus a red Delete. Save always lives in the footer. No pink in modals.</p>
   <div class="rule-body">
     <div class="ev">
@@ -361,9 +385,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   </div>
 </section>
 
-<!-- 4 -->
+<!-- 5 -->
 <section class="rule" id="forms">
-  <div class="rule-h"><span class="rule-n">4</span><h2>Forms</h2></div>
+  <div class="rule-h"><span class="rule-n">5</span><h2>Forms</h2></div>
   <p class="rule-lead">Settings forms use the DS save bar: Discard and Save at the bottom right, shown only after a change. Toggles save straight away. Sign-in keeps its full-width button at the bottom.</p>
   <div class="rule-body">
     <div class="ev">
@@ -385,9 +409,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   </div>
 </section>
 
-<!-- 5 -->
+<!-- 6 -->
 <section class="rule" id="icons">
-  <div class="rule-h"><span class="rule-n">5</span><h2>Icons in buttons</h2></div>
+  <div class="rule-h"><span class="rule-n">6</span><h2>Icons in buttons</h2></div>
   <p class="rule-lead">Text buttons have no icon, except a chevron when the button opens a menu, external link when it leaves n8n, and a bin on remove actions. Icon-only buttons always get a tooltip. Menu items can show the icon of what they create.</p>
   <div class="rule-body">
     <div class="ev">
@@ -413,9 +437,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   </div>
 </section>
 
-<!-- 6 -->
+<!-- 7 -->
 <section class="rule" id="verbs">
-  <div class="rule-h"><span class="rule-n">6</span><h2>Create, Add, New</h2></div>
+  <div class="rule-h"><span class="rule-n">7</span><h2>Create, Add, New</h2></div>
   <p class="rule-lead">Create for a new item that stands on its own. Add for attaching something to a parent. No New on buttons, and never "Add new" or "Create new".</p>
   <div class="rule-body">
     <div class="ev">
@@ -441,9 +465,9 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   </div>
 </section>
 
-<!-- 7 -->
+<!-- 8 -->
 <section class="rule" id="upgrade">
-  <div class="rule-h"><span class="rule-n">7</span><h2>Upgrade and callouts</h2></div>
+  <div class="rule-h"><span class="rule-n">8</span><h2>Upgrade and callouts</h2></div>
   <p class="rule-lead">Upgrade is always a button, never a text link, with one label everywhere. Upgrade callouts use the info style; warning is only for things the person must fix. Inside a callout the button sits at the end and is outline. One Upgrade per page.</p>
   <div class="callout sum-note" style="margin:0 0 var(--spacing--lg);max-width:60rem"><span class="msg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>A first proposal. Next step: give Upgrade its own colour and use it consistently across buttons, badges and callouts. Today it shows up pink, black and green. That is a separate piece of work.</span></span></div>
   <div class="rule-body">
@@ -476,7 +500,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   </div>
 </section>
 
-<!-- 8 -->
+<!-- 9 -->
 <section class="rule" id="tracking">
   <div class="rule-h"><h2>Tracking gaps</h2></div>
   <p class="rule-lead">From the CTA review doc (117 rows, n8n 3.6.3). Only buttons, menus and links are listed; fields, zoom and tabs are left out. A rule can only rest on data where both of its buttons are tracked.</p>
@@ -498,32 +522,32 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   <h3 class="tg-h">Buttons with no click event</h3>
   <div class="sum three">
     <div class="row"><span>Where</span><span>Not tracked</span><span>Rule it blocks</span></div>
-    <div class="row"><span>Workflows, Credentials, Executions, Data tables, Shared with you, and the same project pages</span><span class="d">The header create button on every one of them. Executions and Data tables also miss the empty-state button.</span><span class="d">1 Empty states</span></div>
-    <div class="row"><span>Create ▾ menu, every overview and project page</span><span class="d">Create workflow, Create credential, Create data table. Only Create agent is tracked.</span><span class="d">2 Row and card actions, 5 Icons</span></div>
-    <div class="row"><span>Self-healing</span><span class="d">Add configuration in the header and the empty state, and its ▾ menu.</span><span class="d">1 Empty states</span></div>
-    <div class="row"><span>Context: skills</span><span class="d">Create skills ▾ in the header and the empty state.</span><span class="d">1 Empty states</span></div>
-    <div class="row"><span>Card and row ⋯ menus</span><span class="d">Workflows: Open, Archive. Credentials: Open, Delete. Executions: Delete, Delete selected. API keys: Edit. Card and row clicks on all lists.</span><span class="d">2 Row and card actions</span></div>
-    <div class="row"><span>Workflow editor header</span><span class="d">Rename, Archive, Push to Git in the ⋯ menu; Publish ▾ menu; Delete execution.</span><span class="d">2 Row and card actions</span></div>
-    <div class="row"><span>Upgrade and paywalls</span><span class="d">Unlock on Usage and plan; Learn more on the Roles paywall; disabled toggles on Policies.</span><span class="d">7 Upgrade</span></div>
-    <div class="row"><span>Settings toggles</span><span class="d">MCP access, Context preferences, Log streaming Active, and the docs and More info links on most settings pages.</span><span class="d">4 Forms</span></div>
-    <div class="row"><span>Sign in</span><span class="d">Forgot my password.</span><span class="d">4 Forms</span></div>
+    <div class="row"><span>Workflows, Credentials, Executions, Data tables, Shared with you, and the same project pages</span><span class="d">The header create button on every one of them. Executions and Data tables also miss the empty-state button.</span><span class="d">2 Empty states</span></div>
+    <div class="row"><span>Create ▾ menu, every overview and project page</span><span class="d">Create workflow, Create credential, Create data table. Only Create agent is tracked.</span><span class="d">3 Row and card actions, 5 Icons</span></div>
+    <div class="row"><span>Self-healing</span><span class="d">Add configuration in the header and the empty state, and its ▾ menu.</span><span class="d">2 Empty states</span></div>
+    <div class="row"><span>Context: skills</span><span class="d">Create skills ▾ in the header and the empty state.</span><span class="d">2 Empty states</span></div>
+    <div class="row"><span>Card and row ⋯ menus</span><span class="d">Workflows: Open, Archive. Credentials: Open, Delete. Executions: Delete, Delete selected. API keys: Edit. Card and row clicks on all lists.</span><span class="d">3 Row and card actions</span></div>
+    <div class="row"><span>Workflow editor header</span><span class="d">Rename, Archive, Push to Git in the ⋯ menu; Publish ▾ menu; Delete execution.</span><span class="d">3 Row and card actions</span></div>
+    <div class="row"><span>Upgrade and paywalls</span><span class="d">Unlock on Usage and plan; Learn more on the Roles paywall; disabled toggles on Policies.</span><span class="d">8 Upgrade</span></div>
+    <div class="row"><span>Settings toggles</span><span class="d">MCP access, Context preferences, Log streaming Active, and the docs and More info links on most settings pages.</span><span class="d">5 Forms</span></div>
+    <div class="row"><span>Sign in</span><span class="d">Forgot my password.</span><span class="d">5 Forms</span></div>
   </div>
 
   <h3 class="tg-h">Pages with no telemetry at all</h3>
   <div class="sum three">
     <div class="row"><span>Page</span><span>Main actions not tracked</span><span>Rule it blocks</span></div>
-    <div class="row"><span>External secrets</span><span class="d">Add secrets vault, vault ⋯ menu.</span><span class="d">1, 2, 5</span></div>
-    <div class="row"><span>Log streaming, filled</span><span class="d">Add new destination, Active toggle, destination ⋯ menu.</span><span class="d">1, 2, 4</span></div>
-    <div class="row"><span>Chat: personal agents</span><span class="d">New Agent.</span><span class="d">1, 6</span></div>
-    <div class="row"><span>Chat: workflow agents</span><span class="d">Agent rows.</span><span class="d">2</span></div>
-    <div class="row"><span>n8n Assistant</span><span class="d">Get started, Set up later in Settings.</span><span class="d">1</span></div>
-    <div class="row"><span>Inbox</span><span class="d">Set up self-healing in the empty state.</span><span class="d">1</span></div>
-    <div class="row"><span>Settings: Personal</span><span class="d">Change password, Enable 2FA, Theme.</span><span class="d">4</span></div>
-    <div class="row"><span>Settings: Chat, Agents, Assistant</span><span class="d">The Enable toggles, Add sandbox, Connect model, web search Set up.</span><span class="d">4</span></div>
-    <div class="row"><span>Settings: Authentication</span><span class="d">Configure SSO, Configure LDAP.</span><span class="d">4</span></div>
-    <div class="row"><span>Settings: Encryption keys</span><span class="d">Rotate key.</span><span class="d">4</span></div>
-    <div class="row"><span>Settings: Context</span><span class="d">Preferences and Skills rows.</span><span class="d">2</span></div>
-    <div class="row"><span>Owner setup, Forgot password</span><span class="d">Next, Back to sign in.</span><span class="d">4</span></div>
+    <div class="row"><span>External secrets</span><span class="d">Add secrets vault, vault ⋯ menu.</span><span class="d">2, 3, 6</span></div>
+    <div class="row"><span>Log streaming, filled</span><span class="d">Add new destination, Active toggle, destination ⋯ menu.</span><span class="d">2, 3, 5</span></div>
+    <div class="row"><span>Chat: personal agents</span><span class="d">New Agent.</span><span class="d">2, 7</span></div>
+    <div class="row"><span>Chat: workflow agents</span><span class="d">Agent rows.</span><span class="d">3</span></div>
+    <div class="row"><span>n8n Assistant</span><span class="d">Get started, Set up later in Settings.</span><span class="d">2</span></div>
+    <div class="row"><span>Inbox</span><span class="d">Set up self-healing in the empty state.</span><span class="d">2</span></div>
+    <div class="row"><span>Settings: Personal</span><span class="d">Change password, Enable 2FA, Theme.</span><span class="d">5</span></div>
+    <div class="row"><span>Settings: Chat, Agents, Assistant</span><span class="d">The Enable toggles, Add sandbox, Connect model, web search Set up.</span><span class="d">5</span></div>
+    <div class="row"><span>Settings: Authentication</span><span class="d">Configure SSO, Configure LDAP.</span><span class="d">5</span></div>
+    <div class="row"><span>Settings: Encryption keys</span><span class="d">Rotate key.</span><span class="d">5</span></div>
+    <div class="row"><span>Settings: Context</span><span class="d">Preferences and Skills rows.</span><span class="d">3</span></div>
+    <div class="row"><span>Owner setup, Forgot password</span><span class="d">Next, Back to sign in.</span><span class="d">5</span></div>
   </div>
 
   <p class="tg-note">Not checked, because these pages don't open on an unlicensed instance: Folders, Project settings, Debug in editor, Test run detail, Templates, Chat conversation, Agent builder and sessions, Apps and MCP servers, Workflow review requirements, n8n AI, Gateway credits, Context collections, Resolvers, Migration report, Policies, Promotions, Execution limits, Sign up from invite, Change password.</p>
@@ -667,12 +691,12 @@ function buildEX() { return {
 'wf-create': { t: 'Overview › Workflows, create menu open',
   a: page(sidebar(), overview({ open: true, menu: menu(['Create agent', 'Create credential', 'Create variable', 'Create folder', 'Create data table'], 'right:0;top:40px;min-width:190px'), body: wfList })),
   ac: 'Create folder lives in the Create menu; only 3% of visitors use it.',
-  same: 'No change to where Create folder lives. It stays in the menu. Icons for this menu are proposed under rule 5.' },
+  same: 'No change to where Create folder lives. It stays in the menu. Icons for this menu are proposed under rule 6.' },
 'i-menu': { t: 'Overview › Workflows, create menu open',
   a: page(sidebar(), overview({ open: true, menu: menu(['Create agent', 'Create credential', 'Create variable', 'Create folder', 'Create data table'], 'right:0;top:40px;min-width:190px'), body: wfList })),
   ac: 'Menu items are text only.',
   b: page(sidebar(), overview({ open: true, menu: menu([{ t: 'Create agent', i: 'bot' }, { t: 'Create credential', i: 'keyround' }, { t: 'Create variable', i: 'variable' }, { t: 'Create data table', i: 'table' }, '-', { t: 'Create folder', i: 'folder' }], 'right:0;top:40px;min-width:200px'), body: wfList })),
-  bc: 'Each item shows the icon of what it creates, like the DS ActionDropdown with icons. Folder sits last, after a divider, because it organises rather than creates. The sidebar + menu uses the same icons (rule 6).' },
+  bc: 'Each item shows the icon of what it creates, like the DS ActionDropdown with icons. Folder sits last, after a divider, because it organises rather than creates. The sidebar + menu uses the same icons (rule 7).' },
 'm-folder': { t: 'Delete folder',
   a: page(sidebar(), overview({ body: wfList }), dlg('Delete \'Q4 reports\'', 'This folder contains 4 workflows. What should happen to them?', B('Delete', 'solid'))),
   ac: 'Only a dark Delete button, no Cancel.',
@@ -712,7 +736,7 @@ function buildEX() { return {
   a: page(ssidebar('External secrets'), settingsMain({ title: 'External secrets', sub: 'Use secrets from your vault in credentials.', act: B('Add secrets vault', 'brand', { icon: 'plus' }), body: vaultCards(false) })),
   ac: 'The header button has a plus icon, while Create workflow on other pages has none. Each vault row has three icon-only buttons: open the docs, sync, and more actions.',
   b: page(ssidebar('External secrets'), settingsMain({ title: 'External secrets', sub: 'Use secrets from your vault in credentials.', act: B('Create secrets vault', 'brand'), body: vaultCards(true) })),
-  bc: 'Three changes. The header button drops the plus, like every other create button. The docs button gets a label, Docs, and keeps the external-link icon because it opens a page outside n8n. The buttons that stay icon-only show a tooltip on hover, here More actions. The label also changes from Add to Create, following rule 6.' },
+  bc: 'Three changes. The header button drops the plus, like every other create button. The docs button gets a label, Docs, and keeps the external-link icon because it opens a page outside n8n. The buttons that stay icon-only show a tooltip on hover, here More actions. The label also changes from Add to Create, following rule 7.' },
 
 'v-plus': { t: 'Sidebar + menu',
   a: page(sidebar('Overview', { plusOn: true, extra: menu(['New workflow', 'New agent', 'New credential', 'New folder', 'New variable', 'New data table', 'New project'], 'left:110px;top:40px;min-width:180px') }), overview({ body: wfList })),
