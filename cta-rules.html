@@ -669,11 +669,11 @@ function buildEX() { return {
   ac: 'A disabled pink Create variable in the header, and a black Upgrade now in the middle. 63% of tracked clicks on this page are Upgrade.',
   b: page(sidebar(), overview({ btn: null, tab: 'Variables', noToolbar: true, body: varsPro(true) })),
   bc: 'No disabled pink button. The only action is the Upgrade in the middle, with the shared label View plans and never pink.' },
-'empty-two': { t: 'Personal › Workflows, empty, two ways to start',
-  a: page(sidebar('Personal'), overview({ title: 'Personal', sub: 'Workflows, credentials and data tables owned by you', noToolbar: true, body: empty('workflow', 'Create your first automation', 'Build multi-step automations connecting your apps and services', B('Create workflow', 'solid', { s: 'lg' })) })),
-  ac: 'One button in the middle, plus the header button. Where n8n offers a second start, like building an agent, it shows as a separate card instead.',
-  b: page(sidebar('Personal'), overview({ title: 'Personal', sub: 'Workflows, credentials and data tables owned by you', btn: null, noToolbar: true, body: empty('workflow', 'Create your first automation', 'Build multi-step automations connecting your apps and services', `<div style="display:flex;gap:8px">${B('Create workflow', 'brand', { s: 'lg' })}${B('Build an agent', 'outline', { s: 'lg' })}</div>`) })),
-  bc: 'Two actions side by side: the main one pink, the second outline.' },
+'empty-two': { t: 'Settings › Context › Preferences, empty',
+  a: page(ssidebar('Context'), settingsMain({ title: 'Preferences', sub: 'Share your preferred communication style, nodes, credentials, and ways of building workflows and agents.', act: '<span class="sw on"></span>', body: prefEmpty(false) })),
+  ac: 'Two ways to start, side by side: a solid Suggest preferences with a sparkle icon, and Write your own as plain text with no button shape.',
+  b: page(ssidebar('Context'), settingsMain({ title: 'Preferences', sub: 'Share your preferred communication style, nodes, credentials, and ways of building workflows and agents.', act: '<span class="sw on"></span>', body: prefEmpty(true) })),
+  bc: 'The main action stays first; the second becomes an outline button beside it. The sparkle icon goes (rule 6). Whether the main one is pink here depends on rule 1.' },
 'empty-link': { t: 'Overview › Variables, empty, button and link',
   a: page(sidebar(), overview({ btn: 'Create variable', tab: 'Variables', noToolbar: true, body: empty('variable', 'Create your first variable', 'Store values you can reference across all your workflows. <span class="link" style="font-weight:var(--font-weight--regular)">Learn more in the docs</span>', B('Create variable', 'solid', { s: 'lg' })) })),
   ac: 'The docs link sits inside the description.',
@@ -781,6 +781,13 @@ function agentEmpty(proposed) {
 }
 function varsPro(proposed) {
   return `<div class="empty"><div class="txt"><div class="hd">Available on Pro plan</div><div class="ds">Variables can be used to store and access data across workflows. Reference them in n8n using the prefix <code>$vars</code> (e.g. <code>$vars.myVariable</code>). Variables are immutable and cannot be modified within your workflows. <span class="link" style="font-weight:var(--font-weight--regular)">Learn more in the docs.</span></div></div>${proposed ? B('View plans', 'solid', { s: 'lg' }) : B('Upgrade now', 'solid', { s: 'lg' })}</div>`;
+}
+function prefEmpty(proposed) {
+  const steps = ['Reviews how you use n8n', 'Suggests up to 3 preferences that you can edit', 'Applies them when you build with the n8n Assistant or through MCP'];
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:40px">
+  <div style="font-size:var(--font-size--md);font-weight:var(--font-weight--medium)">Let the n8n Assistant set up your preferences</div>
+  <div style="display:flex;flex-direction:column;gap:10px">${steps.map((t, i) => `<div style="display:flex;gap:10px;align-items:center"><span style="width:22px;height:22px;border-radius:50%;border:var(--border);display:grid;place-items:center;font-size:var(--font-size--2xs)">${i + 1}</span>${t}</div>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:6px">${proposed ? B('Suggest preferences', 'solid', { s: 'lg' }) + B('Write your own', 'outline', { s: 'lg' }) : B('Suggest preferences', 'solid', { s: 'lg', icon: 'sparkle' }) + B('Write your own', 'ghost', { s: 'lg' })}</div></div>`;
 }
 function cnCards(open, today) {
   const pk = [['n8n-nodes-browserless', '2 nodes: Browserless, Browserless Trigger', 'v2.1.0', false], ['n8n-nodes-mcp', '1 node: MCP Client', 'v0.1.29', true], ['n8n-nodes-docx-converter', '1 node: DOCX to Text', 'v1.0.4', false]];
