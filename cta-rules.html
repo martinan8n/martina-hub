@@ -637,7 +637,7 @@ function buildEX() { return {
 'm-folder': { t: 'Delete folder',
   a: page(sidebar(), overview({ body: wfList }), dlg('Delete \'Q4 reports\'', 'This folder contains 4 workflows. What should happen to them?', B('Delete', 'solid'))),
   ac: 'Only a dark Delete button, no Cancel.',
-  b: page(sidebar(), overview({ body: wfList }), dlg('Delete \'Q4 reports\'?', 'This folder contains 4 workflows. What should happen to them?', B('Cancel', 'outline') + B('Delete', 'destructive'))),
+  b: page(sidebar(), overview({ body: wfList }), dlg('Delete \'Q4 reports\'?', 'This folder contains 4 workflows. What should happen to them?', B('Cancel', 'outline') + B('Delete', 'destructive'), false, true)),
   bc: 'Cancel outline and a red Delete, the same as the DS AlertDialog.' },
 'm-user': { t: 'Settings › Users, delete user',
   a: page(ssidebar('Users'), settingsMain({ title: 'Users', sub: '4 users', body: usersBody(false) }), dlg('Delete user', 'What should happen to the workflows and credentials owned by Sam Lee?', B('Delete', 'destructive'), true)),
@@ -707,8 +707,8 @@ function cnCards(open, today) {
   const pk = [['n8n-nodes-browserless', '2 nodes: Browserless, Browserless Trigger', 'v2.1.0', false], ['n8n-nodes-mcp', '1 node: MCP Client', 'v0.1.29', true], ['n8n-nodes-docx-converter', '1 node: DOCX to Text', 'v1.0.4', false]];
   return `<div class="list">${pk.map(([n, d, v, up], i) => `<div class="card"><div class="body"><span class="ti" style="font-size:var(--font-size--md)">${n}</span><span class="mt" style="font-size:var(--font-size--sm)">${d}</span></div><div class="ap"><span class="mut" style="color:var(--text-color--subtle)">${v}</span>${up ? B('Update', 'outline', { s: 'sm' }) : `<span style="color:var(--color--green-600);display:flex">${I('ccheck')}</span>`}${dotsBtn(i === 0 && open ? 'hov' : '')}${i === 0 && open ? menu(['Documentation', '-', { t: 'Uninstall package', i: today ? '' : 'trash', c: today ? '' : 'red' }], 'right:0;top:34px;min-width:180px') : ''}</div></div>`).join('')}</div>`;
 }
-function dlg(title, text, buttons, x) {
-  return `<div class="dlg"><div class="dh"><span class="dtt">${title}</span>${x ? `<span class="sib">${I('x')}</span>` : ''}</div><div class="dd">${text}</div><div class="db"><div class="fld"><label>Workflows in this folder</label><div class="inp"><span class="grow">Move them to another folder</span>${I('chev', 14)}</div></div></div><div class="df">${buttons}</div></div>`.replace(x ? 'Workflows in this folder' : '§', x ? 'Transfer their workflows and credentials to' : '§').replace(x ? 'Move them to another folder' : '§', x ? 'Alex Kim (Personal)' : '§');
+function dlg(title, text, buttons, x, close = x) {
+  return `<div class="dlg"><div class="dh"><span class="dtt">${title}</span>${close ? `<span class="sib">${I('x')}</span>` : ''}</div><div class="dd">${text}</div><div class="db"><div class="fld"><label>Workflows in this folder</label><div class="inp"><span class="grow">Move them to another folder</span>${I('chev', 14)}</div></div></div><div class="df">${buttons}</div></div>`.replace(x ? 'Workflows in this folder' : '§', x ? 'Transfer their workflows and credentials to' : '§').replace(x ? 'Move them to another folder' : '§', x ? 'Alex Kim (Personal)' : '§');
 }
 const credList = `<div class="list">${[['Slack account', 'Slack API', '#4A154B', 'S'], ['Google Sheets account', 'Google Sheets OAuth2 API', '#0F9D58', 'G'], ['OpenAI account', 'OpenAI API', '#111', 'O'], ['Postgres production', 'Postgres', '#336791', 'P']].map(([n, t, c, l]) => `<div class="card"><span class="ci" style="background:${c}">${l}</span><div class="body"><span class="ti">${n}</span><span class="mt">${t} | Last updated 3 days ago | Created 12 March</span></div><div class="ap"><span class="badge subtle">Personal</span>${dotsBtn()}</div></div>`).join('')}</div>`;
 function credDlg(proposed) {
