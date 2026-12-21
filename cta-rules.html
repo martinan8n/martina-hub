@@ -67,6 +67,8 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 .sum .row a:hover { text-decoration: underline; }
 .sum .n { color: var(--text-color--subtler); }
 .sum .d { color: var(--text-color--subtle); }
+.sum-note { margin-top: var(--spacing--sm); font-size: var(--font-size--xs); }
+.sum-note a.btn { text-decoration: none; }
 .sum.three .row { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) minmax(0, 1fr); }
 
 /* lightbox */
@@ -271,8 +273,8 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
   <div class="row"><span class="n">5</span><a href="#icons">Icons in buttons</a><span class="d">No icon on text buttons, except chevron for menus, external link and bin.</span></div>
   <div class="row"><span class="n">6</span><a href="#verbs">Create, Add, New</a><span class="d">Create for new items, Add for attaching to a parent. No New on buttons.</span></div>
   <div class="row"><span class="n">7</span><a href="#upgrade">Upgrade and callouts</a><span class="d">Upgrade is always a button, one label, info style.</span></div>
-  <div class="row"><span class="n">8</span><a href="#tracking">Tracking gaps</a><span class="d">Track both buttons wherever a rule depends on data.</span></div>
 </div>
+<div class="callout sum-note"><span class="msg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Rules 1, 2 and 7 depend on click data that is missing on several pages. Each button a rule depends on needs its own tracking.</span></span><a class="btn outline xs" href="#tracking">See tracking gaps</a></div>
 
 <!-- 1 -->
 <section class="rule" id="empty">
@@ -471,7 +473,7 @@ section.rule { padding-top: var(--spacing--2xl); margin-top: var(--spacing--2xl)
 
 <!-- 8 -->
 <section class="rule" id="tracking">
-  <div class="rule-h"><span class="rule-n">8</span><h2>Tracking gaps</h2></div>
+  <div class="rule-h"><h2>Tracking gaps</h2></div>
   <p class="rule-lead">These need tracking before any rule about them can rest on data.</p>
   <div class="sum three">
     <div class="row"><span>Where</span><span>What's missing</span><span>Fix</span></div>
