@@ -185,6 +185,7 @@
     openMenu.trigger.setAttribute('aria-expanded', 'false');
     openMenu.trigger.setAttribute('data-state', 'closed');
     openMenu.el.remove();
+    if (openMenu.onClose) openMenu.onClose();
     openMenu = null;
   }
   function wireCreateMenu(root) {
@@ -291,6 +292,72 @@
     return root;
   }
 
+  /* N8nSelect, cloned from the live "Sort by" select; dropdown is Element Plus markup the app CSS styles */
+  var picker = 'select';
+  try { picker = localStorage.getItem('ia-picker') || 'select'; } catch (e) { /* storage blocked */ }
+  var sortSelectHtml = '';
+  function selectPicker(options, value, onPick) {
+    var wrap = frag(sortSelectHtml).firstElementChild;
+    wrap.classList.add('ia-picker-select');
+    var sel = $(wrap, tid('resources-list-sort'));
+    sel.setAttribute('data-test-id', 'type-select');
+    var input = $(sel, 'input');
+    var current = options.filter(function (o) { return o[0] === value; })[0] || options[0];
+    input.setAttribute('value', current[1]);
+    input.removeAttribute('id');
+    var trigger = $(sel, '.select-trigger');
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (openMenu) { var same = openMenu.trigger === input; closeMenu(); if (same) return; }
+      var box = $(sel, '.el-input__wrapper');
+      var caret = $(sel, '.el-select__caret');
+      var pop = document.createElement('div');
+      pop.className = 'ia-popper';
+      var r = box.getBoundingClientRect();
+      var html = '<div class="el-select-dropdown el-popper is-light" style="position:static;min-width:' + r.width + 'px">' +
+        '<div class="el-scrollbar"><div class="el-select-dropdown__wrap el-scrollbar__wrap"><ul class="el-scrollbar__view el-select-dropdown__list">' +
+        options.map(function (o) {
+          return '<li class="el-select-dropdown__item' + (o[0] === current[0] ? ' selected' : '') + '" data-v="' + o[0] + '"><span>' + o[1] + '</span></li>';
+        }).join('') + '</ul></div></div></div>';
+      pop.innerHTML = html;
+      $$(pop, 'li').forEach(function (li) {
+        li.addEventListener('mouseenter', function () { $$(pop, 'li').forEach(function (x) { x.classList.toggle('hover', x === li); }); });
+        li.addEventListener('click', function () { closeMenu(); onPick(li.getAttribute('data-v')); });
+      });
+      document.body.appendChild(pop);
+      pop.style.top = r.bottom + 'px';
+      pop.style.left = r.left + 'px';
+      box.classList.add('is-focus');
+      if (caret) caret.classList.add('is-reverse');
+      input.setAttribute('aria-expanded', 'true');
+      openMenu = { el: pop, trigger: input, onClose: function () {
+        box.classList.remove('is-focus');
+        if (caret) caret.classList.remove('is-reverse');
+        input.setAttribute('aria-expanded', 'false');
+      } };
+    });
+    return wrap;
+  }
+
+  // the picker for a list: segment control (left of the row) or select (right, before search)
+  function placePicker(doc, options, value, onPick, main) {
+    if (picker === 'segment') { placeSegment(doc, segment(options, value, onPick), main); return; }
+    var el = selectPicker(options, value, onPick);
+    var row = $(doc, '._filters_1bzm6_122');
+    if (!row) {
+      var bar = document.createElement('div');
+      bar.className = '_filters_1bzm6_122 ia-seg-bar ia-select-bar';
+      bar.appendChild(el);
+      main.insertBefore(bar, main.firstChild);
+      return;
+    }
+    var crumbs = $(row, tid('main-breadcrumbs')) || $(row, tid('agent-folder-breadcrumbs'));
+    if (crumbs) crumbs.remove();
+    var search = $(row, tid('resources-list-search'));
+    var searchBox = search ? search.closest('.n8n-input') : null;
+    row.insertBefore(el, searchBox || row.firstChild);
+  }
+
   // segment control on the left of the search row; folder breadcrumb moves to its own line above
   function placeSegment(doc, seg, main) {
     var row = $(doc, '._filters_1bzm6_122');
@@ -357,9 +424,12 @@
     folders.concat(mixed).forEach(function (r) { items.appendChild(r); });
 
     // type filter: segment control in the search row
-    placeSegment(doc, segment([['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']], filter, function (k) {
+    var types = picker === 'segment'
+      ? [['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']]
+      : [['all', 'All types'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']];
+    placePicker(doc, types, filter, function (k) {
       go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k));
-    }), $(doc, '._content_172vb_134'));
+    }, $(doc, '._content_172vb_134'));
     if (filter !== 'all') {
       $$(items, '[data-ia-type]').forEach(function (r) {
         var t = r.getAttribute('data-ia-type');
@@ -400,9 +470,9 @@
       main.appendChild(box);
     }
     // resource type: segment control in the search row (or alone when the page has no search)
-    placeSegment(doc, segment(RESOURCE_TABS.map(function (t) { return [t.key, t.label]; }), sub, function (k) {
+    placePicker(doc, RESOURCE_TABS.map(function (t) { return [t.key, t.label]; }), sub, function (k) {
       go('#/' + project + '/resources/' + k);
-    }), main);
+    }, main);
     swapHeader(doc, project, parts);
     var list = projectTabs(doc, project, 'resources');
     return { doc: doc, lists: [list] };
@@ -491,6 +561,11 @@
     var parts = {};
     Promise.all(ALL.map(function (n) { return load(n).then(function (h) { parts[n] = h; }); }))
       .then(function () {
+        if (!sortSelectHtml) {
+          var srt = $(frag(parts.p_workflows), tid('resources-list-sort'));
+          var w = srt.closest('._sort-and-filter_1bzm6_140');
+          sortSelectHtml = w.outerHTML;
+        }
         if (!tabTemplate) {
           var t = $(frag(parts.p_workflows), tid('tab-ProjectsCredentials'));
           tabTemplate = t;
@@ -517,9 +592,14 @@
         view.appendChild(out.doc);
         out.lists.forEach(function (l) { if (l) placeIndicator(l); });
         wireCreateMenu(view);
-        modeSwitch.querySelectorAll('button').forEach(function (b) {
+        modeSwitch.querySelectorAll('button[value]').forEach(function (b) {
           b.setAttribute('aria-pressed', b.value === mode ? 'true' : 'false');
         });
+        modeSwitch.querySelectorAll('button[data-picker]').forEach(function (b) {
+          b.hidden = mode !== 'proposal';
+          b.setAttribute('aria-pressed', b.getAttribute('data-picker') === picker ? 'true' : 'false');
+        });
+        modeSwitch.querySelector('.ia-mode-sep').hidden = mode !== 'proposal';
         load('menu').then(function (h) { menuHtml = h; });
       });
   }
@@ -527,10 +607,17 @@
   /* ---------- Today / Proposal switch (outside the app UI) ---------- */
   var modeSwitch = document.createElement('div');
   modeSwitch.className = 'ia-mode';
-  modeSwitch.innerHTML = '<button type="button" value="today">Today</button><button type="button" value="proposal">Proposal</button>';
+  modeSwitch.innerHTML = '<button type="button" value="today">Today</button><button type="button" value="proposal">Proposal</button>' +
+    '<span class="ia-mode-sep"></span><button type="button" data-picker="select">Select</button><button type="button" data-picker="segment">Segment</button>';
   modeSwitch.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
+    if (b.hasAttribute('data-picker')) {
+      picker = b.getAttribute('data-picker');
+      try { localStorage.setItem('ia-picker', picker); } catch (err) { /* storage blocked */ }
+      render();
+      return;
+    }
     mode = b.value;
     try { localStorage.setItem('ia-mode', mode); } catch (err) { /* storage blocked */ }
     var seg = location.hash.replace(/^#\/?/, '').split('/');
