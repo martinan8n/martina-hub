@@ -121,7 +121,9 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .pk .ptabs span.on { border-bottom-color: var(--pk-edge); }
 .pk .sb .si.on { background: var(--pk-tint); color: var(--text-color); }
 .pk .tr.sel { background: color-mix(in srgb, var(--background--brand) 12%, var(--background--hover, var(--color--neutral-100))); }
-.pk .tag { background: var(--pk-tint); border-color: transparent; color: var(--text-color); }
+/* tags stay neutral: pink is kept for active or selected states, and the Preview badge */
+.pls { width: 37px; height: 37px; border-radius: 50%; background: rgba(var(--pc), .12); box-shadow: 0 0 0 0 rgba(var(--pc), .4); animation: plsg 2s infinite; }
+@keyframes plsg { 0% { box-shadow: 0 0 0 0 rgba(var(--pc), .4); } 70% { box-shadow: 0 0 0 22px rgba(var(--pc), 0); } 100% { box-shadow: 0 0 0 0 rgba(var(--pc), 0); } }
 .pk .ptabs i.pv { border: 0; background: var(--pk-tint); color: var(--text-color); border-radius: var(--radius--full); padding: 1px 7px; font-weight: var(--font-weight--medium); }
 .pk .menu .mi.fxm { background: var(--pk-tint); }
 .pk .fx, .pk .fxs, .pk .fxi { outline-offset: 1px; }
@@ -389,7 +391,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 <section class="rule" id="ideas">
   <div class="rule-h"><span class="rule-n">6</span><h2>Ideas to try</h2></div>
   <p class="rule-lead">From the Design Craft board. The reminder frame is already live and sets the tone: light, bright pink-150 with dark text. Each idea below follows it.</p>
-  <div class="exs" data-exs="pk-reminder id-pressed id-pinkbtn id-loading id-empty id-dark"></div>
+  <div class="exs" data-exs="pk-reminder id-pressed id-pinkbtn id-loading id-empty id-empty-ctx id-avatar id-badge id-charts id-table id-controls id-dark"></div>
 </section>
 </main>
 
@@ -546,6 +548,81 @@ const simpleCard = (n, m) => `<div class="card"><div class="body"><span class="t
 function ideaReminder() {
   return page(sidebar('Personal'), overview({ title: 'Personal', sub: 'Workflows, credentials and data tables owned by you', body: `<div style="background:var(--color--pink-150);border-radius:var(--radius--xs);padding:0 2px 2px"><div style="display:flex;align-items:center;gap:10px;padding:8px 14px">Tested and ready to go live<span class="btn sm" style="background:#fff">Publish</span></div>${simpleCard('Ora MCP Tests', 'Last updated 8 hours ago  |  Created 16 December')}</div><div class="list">${simpleCard('My chat workflow', 'Last updated 1 week ago  |  Created 2 December')}${simpleCard('My MCP MeLi workflow', 'Last updated 1 week ago  |  Created 2 December')}</div>` }));
 }
+/* ---------- avatar: same marble algorithm as vue-boring-avatars, checked against Storybook ---------- */
+const AV_D1 = 'M32.414 59.35L50.376 70.5H72.5v-71H33.728L26.5 13.381l19.057 27.08L32.414 59.35z';
+const AV_D2 = 'M22.216 24L0 46.75l14.108 38.129L78 86l-3.081-59.276-22.378 4.005 12.972 20.186-23.35 27.395L22.215 24z';
+const avHash = s => { let x = 0; for (const ch of s) { x = ((x << 5) - x) + ch.charCodeAt(0); x |= 0; } return Math.abs(x); };
+const avDigit = (n, i) => Math.floor((n / 10 ** i) % 10);
+const avUnit = (n, r, i) => { const v = n % r; return i && avDigit(n, i) % 2 === 0 ? -v : v; };
+let avN = 0;
+const AV_LIVE = ['oklch(26.86% 0 89.88)', 'oklch(54.05% 0.2811 292.85)', 'oklch(92.19% 0 89.88)', 'oklch(61.87% 0.2067 259.23)', 'oklch(55.55% 0 89.88)'];
+const AV_PINK = ['var(--color--pink-600)', 'var(--color--pink-300)', 'var(--color--pink-150)', 'var(--color--pink-500)', 'var(--color--pink-100)'];
+function marble(name, colors, size, darkText) {
+  const n = avHash(name);
+  const p = [0, 1, 2].map(i => ({ c: colors[(n + i) % colors.length], tx: avUnit(n * (i + 1), 8, 1), ty: avUnit(n * (i + 1), 8, 2), s: 1.2 + avUnit(n * (i + 1), 4) / 10, r: avUnit(n * (i + 1), 360, 1) }));
+  const id = 'avf' + (avN++);
+  const ini = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const fs = size >= 40 ? 11 : size >= 28 ? 10 : 7;
+  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex:none"><svg viewBox="0 0 80 80" width="${size}" height="${size}" style="border-radius:50%;display:block"><defs><filter id="${id}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter><clipPath id="${id}c"><circle cx="40" cy="40" r="40"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="80" height="80" style="fill:${p[0].c}"/><path filter="url(#${id})" d="${AV_D1}" style="fill:${p[1].c}" transform="translate(${p[1].tx} ${p[1].ty}) rotate(${p[1].r} 40 40) scale(${p[1].s})"/><path filter="url(#${id})" d="${AV_D2}" style="fill:${p[2].c};mix-blend-mode:overlay" transform="translate(${p[2].tx} ${p[2].ty}) rotate(${p[2].r} 40 40) scale(${p[2].s})"/></g></svg><span style="position:absolute;font-size:${fs}px;font-weight:var(--font-weight--medium);${darkText ? 'color:var(--color--neutral-900)' : 'color:#fff;text-shadow:0 1px 6px rgba(25,11,9,.3)'}">${ini}</span></span>`;
+}
+const AV_NAMES = ['Alex Kim', 'Sunny Side', 'Priya Shah', 'Noah Berg', 'Sam Ortiz'];
+function ideaAvatar(proposed) {
+  const set = size => AV_NAMES.map(nm => marble(nm, proposed ? AV_PINK : AV_LIVE, size, proposed)).join('');
+  const side = `<div class="sb-user" style="width:220px;border-top:0;background:var(--background--surface);border:var(--border);border-radius:var(--radius--xs)">${marble('Alex Kim', proposed ? AV_PINK : AV_LIVE, 20, proposed)}<span>Alex Kim</span>${I('updown', 14)}</div>`;
+  return sheet(`${row('Large, 48px', set(48))}${row('Medium, 40px', set(40))}${row('Sidebar, 20px', side)}`, false, 1.6);
+}
+
+/* ---------- badge: the pink "primary" badge is the filter count; checked live ---------- */
+const filterBtn = (n, proposed) => `<button class="btn outline" style="box-shadow:inset 0 0 0 1px var(--color--neutral-900);gap:6px;padding:0 6px 0 10px">${I('funnel', 14)}<span style="display:inline-grid;place-items:center;min-width:22px;height:24px;border-radius:6px;font-size:10px;font-weight:var(--font-weight--medium);color:var(--color--neutral-black);background:${proposed ? 'var(--color--pink-150)' : 'var(--color--pink-500)'};${proposed ? '' : 'box-shadow:var(--shadow--xs)'}">${n}</span></button>`;
+function ideaBadge(proposed) {
+  const tb = `<div class="tb"><div class="inp ph2 w196">${I('search', 14)}<span class="grow">Search</span></div><div class="inp w196"><span class="grow">Sort by last updated</span>${I('chev', 14)}</div>${filterBtn(1, proposed)}</div>`;
+  const html = page(sidebar(), overview({ noToolbar: true, body: tb + wfList }));
+  return proposed ? pk(html) : html;
+}
+
+/* ---------- empty state in context: an empty project, as it is live ---------- */
+function ideaEmptyCtx(proposed) {
+  const ico = proposed
+    ? `<div style="width:64px;height:64px;border-radius:50%;background:var(--color--pink-50);display:grid;place-items:center;color:color-mix(in srgb, var(--color--pink-600) 75%, var(--color--pink-700))">${I('workflow', 32)}</div>`
+    : `<div class="ico">${I('workflow', 40)}</div>`;
+  const box = `<div class="empty">${ico}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'solid', { s: 'lg' })}</div>`;
+  const html = page(sidebar('Marketing ops'), `<main class="pm">${header({ title: 'Marketing ops', sub: '', star: true })}${ptabs('Workflows', ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables', 'Project settings'])}${box}</main>`);
+  return proposed ? pk(html) : html;
+}
+
+/* ---------- charts: Insights colours from source (InsightsChart*.vue) ---------- */
+function ideaCharts(proposed) {
+  const pts = [3.2, 4.1, 3.6, 5.2, 4.4, 6.1, 5.4];
+  const W = 300, H = 120, x = i => 10 + i * (W - 20) / 6, y = v => H - 10 - (v - 2) * (H - 20) / 5;
+  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const stroke = proposed ? 'var(--color--pink-600)' : 'rgba(255, 64, 39, 1)';
+  const fillTop = proposed ? 'var(--color--pink-300)' : 'rgba(255, 64, 39, .35)';
+  const gid = 'cg' + (proposed ? 'p' : 't');
+  const grid = [0, 1, 2, 3].map(k => `<line x1="10" x2="${W - 10}" y1="${10 + k * (H - 20) / 3}" y2="${10 + k * (H - 20) / 3}" stroke="var(--border-color)" stroke-width="1"/>`).join('');
+  const lc = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${fillTop};stop-opacity:${proposed ? .7 : 1}"/><stop offset="1" style="stop-color:${fillTop};stop-opacity:0"/></linearGradient></defs>${grid}<path d="${line} L${x(6)} ${H - 10} L${x(0)} ${H - 10} Z" fill="url(#${gid})"/><path d="${line}" fill="none" style="stroke:${stroke}" stroke-width="2"/></svg>`;
+  const bars = [[14, 2], [20, 1], [11, 3], [15, 0], [26, 2], [5, 0], [6, 1]];
+  const bw = 26, bc = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${grid}${bars.map(([s, f], i) => { const bx = 18 + i * 40, sh = s * 3.2, fh = f * 3.2; return `<rect x="${bx}" y="${H - 10 - sh - fh}" width="${bw}" height="${sh}" fill="#3E999F"/><rect x="${bx}" y="${H - 10 - fh}" width="${bw}" height="${fh}" style="fill:var(--color--primary)"/>`; }).join('')}</svg>`;
+  return sheet(`${row('Insights › Time saved and Run time (line charts)', lc)}${row('Insights › Prod. executions (bars: succeeded teal, failed dark)', bc)}`, false, 1.6);
+}
+
+/* ---------- data table: pagination on the workflows list, checked live ---------- */
+function ideaTable(proposed) {
+  const cur = proposed ? 'background:var(--color--pink-150);color:var(--color--neutral-black)' : 'background:color-mix(in srgb, black 10%, transparent);color:var(--color--neutral-black)';
+  const pag = `<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;color:var(--text-color--subtle);font-size:var(--font-size--xs)"><span>Total 40</span><span style="width:32px;height:32px;display:grid;place-items:center;opacity:.4;transform:rotate(90deg)">${I('chev', 12)}</span><span style="width:32px;height:32px;border-radius:4px;display:grid;place-items:center;font-size:var(--font-size--sm);${cur}">1</span><span style="width:32px;height:32px;display:grid;place-items:center;opacity:.4;transform:rotate(-90deg)">${I('chev', 12)}</span><div class="inp" style="width:96px"><span class="grow">50/page</span>${I('chev', 12)}</div></div>`;
+  const shortList = `<div class="list">${wfCard('Sync CRM leads to Slack', 'Last updated 2 hours ago | Created 12 March', ['sales'])}${wfCard('Daily KPI report', 'Last updated yesterday | Created 3 February', ['reporting', 'finance'])}${wfCard('Support ticket triage agent', 'Last updated 3 days ago | Created 28 January', ['support'], false)}</div>`;
+  const html = page(sidebar(), overview({ body: shortList + pag }));
+  return proposed ? pk(html) : html;
+}
+
+/* ---------- segment control, slider, pulse: values from the DS source ---------- */
+function ideaControls(proposed) {
+  const seg = `<div style="display:inline-flex;height:32px;padding:2px;gap:2px;border-radius:var(--radius--2xs);background:var(--color--foreground)">${['Day', 'Week', 'Month'].map((t, i) => `<span style="display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--radius--3xs);font-size:var(--font-size--2xs);font-weight:var(--font-weight--medium);${i === 1 ? (proposed ? 'background:var(--color--pink-150);color:var(--text-color)' : 'background:var(--color--foreground--tint-2);color:var(--text-color)') : 'color:var(--text-color--subtle)'}">${t}</span>`).join('')}</div>`;
+  const fill = proposed ? 'var(--color--pink-150)' : 'color-mix(in oklch, var(--background--subtle), black 8%)';
+  const slider = `<div style="display:flex;flex-direction:column;gap:4px;width:260px"><div style="display:flex;justify-content:space-between;font-size:var(--font-size--2xs)"><span>Temperature</span><span style="color:var(--text-color--subtle)">0.6</span></div><div style="position:relative;height:40px;border:1px solid var(--border-color);border-radius:var(--radius--3xs);background:var(--background--subtle);overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:60%;background:${fill};border-radius:0 var(--radius--3xs) var(--radius--3xs) 0"><span style="position:absolute;right:1px;top:1px;bottom:1px;aspect-ratio:1;border-radius:var(--radius--3xs);background:var(--background--surface);box-shadow:var(--shadow--xs);display:grid;place-items:center;color:${proposed ? 'var(--color--pink-600)' : 'var(--text-color--disabled)'};font-weight:600">⋮</span></div></div></div>`;
+  const pulse = `<div style="width:120px;height:90px;display:grid;place-items:center"><span class="pls" style="--pc:${proposed ? '255, 145, 172' : '40, 40, 40'}"></span></div>`;
+  return sheet(`${row('Segment control, Week selected', seg)}${row('Slider', slider)}${row('Pulse', pulse)}`, false, 1.6);
+}
+
 function buildEX() { return {
 'pk-reminder': { t: 'Personal › Workflows, unpublished reminder (live today)',
   a: ideaReminder(), ac: 'Already live: a pink-150 frame, dark text and a white pill. This is the direction for every new pink.',
@@ -554,6 +631,12 @@ function buildEX() { return {
 'id-pinkbtn': { t: 'The pink button', a: ideaPinkBtn(false), ac: 'pink-500 with black text.', b: ideaPinkBtn(true), bc: 'Lighter or darker options, always with black text. Lighter is softer; darker stands out more.' },
 'id-loading': { t: 'Loading states (from Storybook)', a: ideaLoading(false), ac: 'Grid (default) and dots take the text colour, the shimmer and skeleton are grey. Only the brand spinner, used while a page loads, is pink.', b: ideaLoading(true), bc: 'The grid and dots turn pink-600 (the grid keeps its own half-opacity pulse), the shimmer sweeps pink across the text, the skeleton takes pink-50. Text stays dark.' },
 'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'A bright pink icon on a very light pink-50 circle, 3.1:1 contrast.' },
+'id-empty-ctx': { t: 'Empty state in context: an empty project (as it is live)', a: ideaEmptyCtx(false), ac: 'Live today: grey icon, solid black Create workflow in the middle, pink Create workflow in the header.', b: ideaEmptyCtx(true), bc: 'Only the icon circle, the tab underline and the sidebar item turn pink. The buttons stay as they are, so there is still one pink button.' },
+'id-avatar': { t: 'Avatar (from Storybook)', a: ideaAvatar(false), ac: 'Live: a blurred "marble" in dark grey, purple, light grey and blue, with white initials. Same names give the same pattern.', b: ideaAvatar(true), bc: 'The same marble in five pinks (pink-100 to pink-600), with dark initials instead of white, since white on light pink fails contrast.' },
+'id-badge': { t: 'Badges: Overview › Workflows with one filter on (checked live)', a: ideaBadge(false), ac: 'The only pink badge today is the filter count: solid pink-500 with a shadow. The badges on the cards are neutral or semantic (Published).', b: ideaBadge(true), bc: 'The filter count and the Preview badge go light pink (pink-150, black text, no shadow). Card badges stay as they are.' },
+'id-charts': { t: 'Charts (Insights)', a: ideaCharts(false), ac: 'Line charts still use the old orange-red (rgba 255, 64, 39). Bars use teal for succeeded and dark for failed. Sample data; colours from source.', b: ideaCharts(true), bc: 'Line charts take pink-600 with a pink fade. The bars keep their meaning-based colours.' },
+'id-controls': { t: 'Segment control, slider and pulse (from Storybook)', a: ideaControls(false), ac: 'Selected segment is white on grey. The slider fill is a darker grey. The pulse glows in the primary colour, which is now near-black.', b: ideaControls(true), bc: 'Selected segment and slider fill go light pink (pink-150), the handle marks turn pink-600, and the pulse glows pink.' },
+'id-table': { t: 'Data table: pagination on Overview › Workflows (checked live)', a: ideaTable(false), ac: 'The current page is a grey square (black at 10%).', b: ideaTable(true), bc: 'The current page goes light pink, like a selected item. Black text.' },
 'id-dark': { t: 'Dark theme switch', a: ideaDark(false), ac: 'The pink-500 track glares on dark.', b: ideaDark(true), bc: 'A darker pink-700 track, as in Jeroen\'s proposal.' },
 
 'pk-focus': { t: 'Keyboard focus, across components',
@@ -565,7 +648,7 @@ function buildEX() { return {
   a: page(sidebar(), overview({ body: wfList })),
   ac: 'Black tab underline, grey active sidebar item, grey Preview badge and tags.',
   b: pk(page(sidebar(), overview({ body: wfList }))),
-  bc: 'Pink underline, pink-tinted sidebar item, light pink Preview badge and tags. One pink button.' },
+  bc: 'Pink underline, pink-tinted sidebar item and a light pink Preview badge. Tags stay grey, so they don\'t read like the Preview badge. One pink button.' },
 'pk-exec': { t: 'Overview › Executions, two rows selected',
   a: page(sidebar(), overview({ tab: 'Executions', noToolbar: true, body: execSel() })),
   ac: 'Black checkboxes; selected rows look the same as the others.',
