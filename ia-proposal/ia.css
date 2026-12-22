@@ -62,3 +62,6 @@
 }
 .ia-mode button:hover { background: #f4f4f6; color: #222; }
 .ia-mode button[aria-pressed="true"] { background: #1f1f23; color: #fff; }
+
+/* tab with a menu: chevron after the label, same colour as the label */
+.ia-tab-chevron { margin-left: var(--spacing--4xs, 4px); vertical-align: middle; flex: none; }

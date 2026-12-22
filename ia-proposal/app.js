@@ -326,9 +326,16 @@
 
   function projectTabs(doc, project, active) {
     var tabs = $(doc, tid('project-tabs'));
-    return buildTabs(tabs, PROJECT_TABS[project], active, function (k) {
+    var list = buildTabs(tabs, PROJECT_TABS[project], active, function (k) {
       go('#/' + project + '/' + (k === 'resources' ? 'resources/data-tables' : k));
     });
+    if (picker === 'tab') {
+      var seg = location.hash.replace(/^#\/?/, '').split('/');
+      var cur = active === 'automations' && seg[2] ? seg[2] : 'all';
+      tabMenu(doc, list, [['all', 'All automations', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']],
+        cur, function (k) { go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k)); });
+    }
+    return list;
   }
 
   /* N8nSegmentControl (design system), classes from the app CSS */
@@ -392,8 +399,10 @@
       var pop = document.createElement('div');
       pop.className = 'ia-popper';
       var r = box.getBoundingClientRect();
-      pop.innerHTML = '<div class="el-select-dropdown el-popper is-light" style="position:static;min-width:' + r.width + 'px">' +
-        '<div class="el-scrollbar"><div class="el-select-dropdown__wrap el-scrollbar__wrap"><ul class="el-scrollbar__view el-select-dropdown__list"></ul></div></div></div>';
+      // same markup as the live sort select's popper
+      pop.innerHTML = '<div class="el-popper is-pure is-light el-select__popper" role="tooltip" style="position:static">' +
+        '<div class="el-select-dropdown" style="min-width:' + r.width + 'px"><div class="el-scrollbar"><div class="el-select-dropdown__wrap el-scrollbar__wrap">' +
+        '<ul class="el-scrollbar__view el-select-dropdown__list" role="listbox"></ul></div></div></div></div>';
       var ul = $(pop, 'ul');
       options.forEach(function (o) {
         var li = document.createElement('li');
@@ -559,9 +568,12 @@
       : picker === 'chips'
       ? [['all', 'All', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']]
       : [['all', 'All automations', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']];
-    placePicker(doc, types, filter, function (k) {
-      go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k));
-    }, $(doc, '._content_172vb_134'));
+    var pickType = function (k) { go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k)); };
+    if (picker === 'tab') {
+      // the type lives in the tab's own menu; the row keeps search, sort and filter
+      var frow = $(doc, '._filters_1bzm6_122');
+      if (frow) remove(frow, tid('main-breadcrumbs') + ',' + tid('agent-folder-breadcrumbs'));
+    } else placePicker(doc, types, filter, pickType, $(doc, '._content_172vb_134'));
     if (filter !== 'all') {
       $$(items, '[data-ia-type]').forEach(function (r) {
         var t = r.getAttribute('data-ia-type');
@@ -573,6 +585,29 @@
     swapHeader(doc, project, parts);
     var list = projectTabs(doc, project, 'automations');
     return { doc: doc, lists: [list] };
+  }
+
+  /* tab with a menu (Navan, Podia, Wrike): the Automations tab opens the type list; its label shows the pick */
+  function tabMenu(doc, list, types, value, onPick) {
+    var a = $(list, '#ia-tab-automations a');
+    if (!a) return;
+    var cur = types.filter(function (t) { return t[0] === value; })[0] || types[0];
+    var label = $(a, '._label_1lyqh_833');
+    label.textContent = value === 'all' ? 'Automations' : cur[1];
+    var chev = $(frag(window.__iaParts.p_workflows), tid('add-resource') + ' svg');
+    if (chev) {
+      chev = chev.cloneNode(true);
+      chev.setAttribute('width', '14px'); chev.setAttribute('height', '14px');
+      chev.classList.add('ia-tab-chevron');
+      label.after(chev);
+    }
+    a.setAttribute('aria-haspopup', 'menu');
+    a.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
+      openPopup(a, types.map(function (t) {
+        return [t[1], function () { onPick(t[0]); }, t[2]];
+      }), 'start');
+    }, true);
   }
 
   // copy from n8n's own strings (mcpServers.empty.*, settings.context.skills.empty.*)
@@ -693,6 +728,7 @@
     var parts = {};
     Promise.all(ALL.map(function (n) { return load(n).then(function (h) { parts[n] = h; }); }))
       .then(function () {
+        window.__iaParts = parts;
         if (!sortSelectHtml) {
           var srt = $(frag(parts.p_workflows), tid('resources-list-sort'));
           var w = srt.closest('._sort-and-filter_1bzm6_140');
@@ -749,7 +785,7 @@
   var modeSwitch = document.createElement('div');
   modeSwitch.className = 'ia-mode';
   modeSwitch.innerHTML = '<button type="button" value="today">Today</button><button type="button" value="proposal">Proposal</button>' +
-    '<span class="ia-mode-sep"></span><button type="button" data-picker="select">Select</button><button type="button" data-picker="segment">Segment</button><button type="button" data-picker="chips">Chips</button>';
+    '<span class="ia-mode-sep"></span><button type="button" data-picker="select">Select</button><button type="button" data-picker="segment">Segment</button><button type="button" data-picker="chips">Chips</button><button type="button" data-picker="tab">Tab menu</button>';
   modeSwitch.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
