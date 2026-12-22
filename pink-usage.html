@@ -125,6 +125,10 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .pk .ptabs i.pv { border: 0; background: var(--pk-tint); color: var(--text-color); border-radius: var(--radius--full); padding: 1px 7px; font-weight: var(--font-weight--medium); }
 .pk .menu .mi.fxm { background: var(--pk-tint); }
 .pk .fx, .pk .fxs, .pk .fxi { outline-offset: 1px; }
+/* keyboard focus, from the DS focus tokens: 2px ring; inputs also get a 1px border in the focus border colour */
+.fx, .fxs, .fxi { outline: var(--focus--border-width, 2px) solid var(--focus--outline-color); outline-offset: 1px; }
+.fxi { box-shadow: inset 0 0 0 1px var(--focus--border-color); }
+.menu .mi.fxm { background: var(--background--hover, var(--color--neutral-100)); }
 
 
 /* N8nSpinner, copied from Spinner.vue: grid = 4 blocks of 2x2 squares pulsing 0.5 -> 1, currentColor */
@@ -556,7 +560,7 @@ function buildEX() { return {
   a: focusSheet(),
   ac: 'A 2px light grey ring (black at 20%). Inputs also get a black border.',
   b: pk(focusSheet()),
-  bc: 'The ring takes the brand at 24%, and inputs get a pink border. Same width and shape.' },
+  bc: 'The ring turns pink-600 (3:1 on white, enough for a focus ring), and inputs get a pink-600 border. Same width and shape.' },
 'pk-overview': { t: 'Overview › Workflows',
   a: page(sidebar(), overview({ body: wfList })),
   ac: 'Black tab underline, grey active sidebar item, grey Preview badge and tags.',
