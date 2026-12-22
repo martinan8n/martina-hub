@@ -127,8 +127,11 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 /* tags stay neutral: pink is kept for active or selected states, and the Preview badge */
 .pls { width: 37px; height: 37px; border-radius: 50%; background: rgba(var(--pc), .12); box-shadow: 0 0 0 0 rgba(var(--pc), .4); animation: plsg 2s infinite; }
 @keyframes plsg { 0% { box-shadow: 0 0 0 0 rgba(var(--pc), .4); } 70% { box-shadow: 0 0 0 22px rgba(var(--pc), 0); } 100% { box-shadow: 0 0 0 0 rgba(var(--pc), 0); } }
-.pk .ptabs i.pv { border: 0; background: var(--color--pink-300); color: var(--text-color); border-radius: var(--radius--full); padding: 1px 7px; font-weight: var(--font-weight--medium); }
-.pk .menu .mi.fxm { background: var(--pk-tint); }
+.pk .ptabs i.pv { border: 0; background: var(--color--pink-300); color: var(--color--neutral-black); border-radius: var(--radius--full); padding: 1px 7px; font-weight: var(--font-weight--medium); }
+.pk .menu .mi.fxm { background: var(--color--pink-100); }
+.pg { --sk-pk: var(--color--pink-150); }
+.pg.theme-dark.pkd { --sk-pk: oklch(86.04% 0.0791 5.02); }
+.pg.theme-dark.pkd .menu .mi.fxm { background: oklch(90.05% 0.0541 5.33); color: var(--color--neutral-900); }
 .pk .fx, .pk .fxs, .pk .fxi { outline-offset: 1px; }
 /* keyboard focus, from the DS focus tokens: 2px ring; inputs also get a 1px border in the focus border colour */
 .fx, .fxs, .fxi { outline: var(--focus--border-width, 2px) solid var(--focus--outline-color); outline-offset: 1px; }
@@ -145,18 +148,21 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 @keyframes ldsh { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 .ld-skel { height: 10px; border-radius: 4px; animation: ldsk 1.6s ease-in-out infinite; }
 @keyframes ldsk { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+/* on dark, a half-opacity pulse turns the pink muddy; pulse less */
+.pg.theme-dark.pkd .ld-skel { animation-name: ldskd; }
+@keyframes ldskd { 0%, 100% { opacity: 1; } 50% { opacity: .8; } }
 
 /* lightbox */
 /* dark theme: frames get the DS dark tokens; Proposed also remaps the light pinks to dark tints */
 .pg.theme-dark { --pag-cur: rgba(255, 255, 255, .15); --pulse-rgb: 255, 255, 255; --ink: var(--color--neutral-white); --ink-inv: var(--color--neutral-900); }
 .pg.theme-dark.pkd {
-  /* palette steps only (literal values, so the remaps can't loop): light rose on dark, dark text on pink */
-  --color--pink-50: oklch(68.08% 0.148 5.02);
-  --color--pink-100: oklch(68.08% 0.148 5.02);
-  --color--pink-150: oklch(68.08% 0.148 5.02);
-  --color--pink-300: oklch(78.07% 0.136 5.02);
-  --color--pink-600: oklch(86.04% 0.0791 5.02);
-  --ico-pk: oklch(82.05% 0.1071 4.98);
+  /* palette steps only (literal values, so the remaps can't loop): bright, light rose on dark, dark text on pink */
+  --color--pink-50: oklch(82.05% 0.1071 4.98);
+  --color--pink-100: oklch(82.05% 0.1071 4.98);
+  --color--pink-150: oklch(82.05% 0.1071 4.98);
+  --color--pink-300: oklch(86.04% 0.0791 5.02);
+  --color--pink-600: oklch(90.05% 0.0541 5.33);
+  --ico-pk: oklch(86.04% 0.0791 5.02);
   --on-pink: var(--color--neutral-900);
 }
 /* unpublished-workflows reminder frame, from UnpublishedWorkflowsReminderCardHighlight.vue */
@@ -293,7 +299,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .empty .hd { font-size: var(--font-size--xl); line-height: var(--line-height--md); }
 .empty .ds { color: var(--text-color--subtle); }
 .empty .ico svg { width: 40px; height: 40px; stroke-width: 1.5; color: var(--ico-pk, var(--text-color--subtler)); }
-.pg.theme-dark.pkd .empty .ico svg { color: var(--color--pink-400); }
+.pg.theme-dark.pkd .empty .ico svg { color: var(--ico-pk); }
 /* DS: card, table, menu */
 .list { display: flex; flex-direction: column; gap: var(--spacing--2xs); }
 .card { background: var(--background--surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow--xs); padding: var(--spacing--sm); display: flex; align-items: center; gap: var(--spacing--sm); position: relative; }
@@ -378,7 +384,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <p>Today pink is only on the main create button, switches and the chat send. The proposal makes pink the accent for anything selected, active or on, across the same components. Buttons still follow Button rules: one pink action per screen.</p>
 </header>
 
-<div class="callout dark-note"><span class="msg"><span>Dark theme: every example uses the product's own dark tokens. In Proposed, the pinks use lighter steps of the same palette: tints become pink-600, fills pink-500, edges and rings pink-300, with dark text on pink (4.8:1 on pink-600). Pink-500, the brand button, does not change. Captions describe the light theme.</span></span></div>
+<div class="callout dark-note"><span class="msg"><span>Dark theme: every example uses the product's own dark tokens. In Proposed, the pinks use bright, light steps of the same palette: tints become pink-400, fills pink-300, edges and rings pink-200, with dark text on pink. Pink-500, the brand button, does not change. Captions describe the light theme.</span></span></div>
 <div class="sum">
   <div class="row"><span>#</span><span>Component</span><span>Today</span><span>Proposed</span></div>
   <div class="row"><span class="n">1</span><span>Checkbox</span><span class="d">Black when checked</span><span class="d">Pink when checked</span></div>
@@ -571,7 +577,7 @@ function ideaLoading(proposed) {
   const g = proposed ? grid('var(--color--pink-600)') : grid('var(--text-color)');
   const d = proposed ? dots('var(--color--pink-600)') : dots('var(--text-color)');
   const sh = proposed ? shimmer('var(--color--pink-600)') : shimmer('var(--text-color--subtle)');
-  const sk = proposed ? skel('var(--color--pink-50)') : skel('var(--color--neutral-150, #eee)');
+  const sk = proposed ? skel('var(--sk-pk)') : skel('var(--color--neutral-150, #eee)');
   return sheet(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px 64px">${row('Spinner, grid (the default)', g)}${row('Spinner, dots', d)}${row('Spinner, brand (page loading, already pink)', brand)}${row('Thinking text with a shimmer', sh)}${row('Skeleton', sk)}</div>`, false, 1.7);
 }
 function ideaEmpty(proposed) {
@@ -700,7 +706,7 @@ function buildEX() { return {
   same: 'This is the reference, not a change.' },
 'id-pressed': { t: 'Pressed state', a: ideaPressed(false), ac: 'Pressed is a slightly lighter grey or black.', b: ideaPressed(true), bc: 'Pressed turns light pink with a pink-600 edge.' },
 'id-pinkbtn': { t: 'The pink button', a: ideaPinkBtn(false), ac: 'pink-500 with black text.', b: ideaPinkBtn(true), bc: 'The black text is fine on any of these pinks. The problem is the button shape: pink-500 is only 2.1:1 against white, under the 3:1 needed to see a control. A: darken the fill to pink-600 (3.1:1). B: keep the brand pink and add a pink-700 edge (4.5:1). Pink-300 is out (1.6:1).' },
-'id-loading': { t: 'Loading states (from Storybook)', a: ideaLoading(false), ac: 'Grid (default) and dots take the text colour, the shimmer and skeleton are grey. Only the brand spinner, used while a page loads, is pink.', b: ideaLoading(true), bc: 'The grid and dots turn pink-600 (the grid keeps its own half-opacity pulse), the shimmer sweeps pink across the text, the skeleton takes pink-50. Text stays dark.' },
+'id-loading': { t: 'Loading states (from Storybook)', a: ideaLoading(false), ac: 'Grid (default) and dots take the text colour, the shimmer and skeleton are grey. Only the brand spinner, used while a page loads, is pink.', b: ideaLoading(true), bc: 'The grid and dots turn pink-600 (the grid keeps its own half-opacity pulse), the shimmer sweeps pink across the text, the skeleton takes pink-150. Text stays dark.' },
 'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'The icon turns bright pink, same size, no circle. 3:1 contrast, enough for an icon.' },
 'id-empty-ctx': { t: 'Empty state in context: an empty project (as it is live)', a: ideaEmptyCtx(false), ac: 'Live today: grey icon, solid black Create workflow in the middle, pink Create workflow in the header.', b: ideaEmptyCtx(true), bc: 'The header button is hidden while the project is empty, and the button in the middle becomes the one pink button (Button rules, rule 3). The icon, tab underline and sidebar item turn pink.' },
 'id-avatar': { t: 'Avatar (from Storybook)', a: ideaAvatar(false), ac: 'Live: a blurred "marble" in dark grey, purple, light grey and blue, with white initials. Same names give the same pattern.', b: ideaAvatar(true), bc: 'No blur: a few bright pink squares (pink-300, some pink-500) on pink-100, in the dither order used by the grid on the Assistant page. Each name always gets the same pattern, and the middle stays clear for the initials.' },
