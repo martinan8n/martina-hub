@@ -631,24 +631,32 @@ function ideaCharts(proposed) {
 
 /* ---------- data table: pagination on the workflows list, checked live ---------- */
 function ideaTable(proposed) {
-  const cur = 'background:color-mix(in srgb, black 10%, transparent);color:var(--color--neutral-black)';
-  const ring = proposed ? 'outline:2px solid var(--color--pink-600)' : 'outline:2px solid rgba(0, 0, 0, .2)';
+  const grey = 'background:color-mix(in srgb, black 10%, transparent);color:var(--color--neutral-black)';
+  const pinkCur = 'background:var(--color--pink-150);color:var(--color--neutral-black)';
+  const ringGrey = 'outline:2px solid rgba(0, 0, 0, .2)', ringPink = 'outline:2px solid var(--color--pink-600)';
   const pg = (t, st = '') => `<span style="width:32px;height:32px;border-radius:4px;display:grid;place-items:center;font-size:var(--font-size--sm);color:var(--color--neutral-black);${st}">${t}</span>`;
   const arrow = rot => `<span style="width:32px;height:32px;display:grid;place-items:center;transform:rotate(${rot}deg)">${I('chev', 12)}</span>`;
-  const pag = `<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;color:var(--text-color--subtle);font-size:var(--font-size--xs)"><span>Total 140</span><span style="opacity:.4">${arrow(90)}</span>${pg('1', cur)}${pg('2', ring)}${pg('3')}${arrow(-90)}<div class="inp" style="width:96px"><span class="grow">50/page</span>${I('chev', 12)}</div></div>`;
-  const shortList = `<div class="list">${wfCard('Sync CRM leads to Slack', 'Last updated 2 hours ago | Created 12 March', ['sales'])}${wfCard('Daily KPI report', 'Last updated yesterday | Created 3 February', ['reporting', 'finance'])}${wfCard('Support ticket triage agent', 'Last updated 3 days ago | Created 28 January', ['support'], false)}</div>`;
-  const html = page(sidebar(), overview({ body: shortList + pag }));
+  const pag = (cur, focus, label) => `<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;color:var(--text-color--subtle);font-size:var(--font-size--xs)">${label ? `<span style="margin-right:auto;color:var(--text-color)">${label}</span>` : ''}<span>Total 140</span><span style="opacity:.4">${arrow(90)}</span>${pg('1', cur)}${pg('2', focus)}${pg('3')}${arrow(-90)}<div class="inp" style="width:96px"><span class="grow">50/page</span>${I('chev', 12)}</div></div>`;
+  const shortList = `<div class="list">${wfCard('Sync CRM leads to Slack', 'Last updated 2 hours ago | Created 12 March', ['sales'])}${wfCard('Daily KPI report', 'Last updated yesterday | Created 3 February', ['reporting', 'finance'])}</div>`;
+  const pags = proposed
+    ? pag(grey, ringPink, 'Option A: pink only on keyboard focus') + pag(pinkCur, '', 'Option B: current page light pink')
+    : pag(grey, ringGrey);
+  const html = page(sidebar(), overview({ body: shortList + pags }));
   return proposed ? pk(html) : html;
 }
 
 /* ---------- segment control, slider, pulse: values from the DS source ---------- */
 function ideaControls(proposed) {
   const seg = `<div style="display:inline-flex;height:32px;padding:2px;gap:2px;border-radius:var(--radius--2xs);background:var(--color--foreground)">${['Day', 'Week', 'Month'].map((t, i) => `<span style="display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--radius--3xs);font-size:var(--font-size--2xs);font-weight:var(--font-weight--medium);${i === 1 ? 'background:var(--color--foreground--tint-2);color:var(--text-color)' : 'color:var(--text-color--subtle)'}${i === 2 ? `;outline:2px solid ${proposed ? 'var(--color--pink-600)' : 'var(--color--neutral-black)'};outline-offset:2px` : ''}">${t}</span>`).join('')}</div>`;
-  const fill = 'color-mix(in oklch, var(--background--subtle), black 8%)';
-  const sfocus = proposed ? 'outline:2px solid var(--color--pink-600);border-color:var(--color--pink-600)' : 'outline:2px solid var(--color--black-alpha-200, rgba(0,0,0,.2));border-color:var(--color--neutral-black)';
-  const slider = `<div style="display:flex;flex-direction:column;gap:4px;width:260px"><div style="display:flex;justify-content:space-between;font-size:var(--font-size--2xs)"><span>Temperature</span><span style="color:var(--text-color--subtle)">0.6</span></div><div style="position:relative;height:40px;border:1px solid var(--border-color);border-radius:var(--radius--3xs);background:var(--background--subtle);overflow:hidden;${sfocus}"><div style="position:absolute;left:0;top:0;bottom:0;width:60%;background:${fill};border-radius:0 var(--radius--3xs) var(--radius--3xs) 0"><span style="position:absolute;right:1px;top:1px;bottom:1px;aspect-ratio:1;border-radius:var(--radius--3xs);background:var(--background--surface);box-shadow:var(--shadow--xs);display:grid;place-items:center;color:var(--text-color--disabled);font-weight:600">⋮</span></div></div></div>`;
+  const grey = 'color-mix(in oklch, var(--background--subtle), black 8%)';
+  const ringToday = 'outline:2px solid var(--color--black-alpha-200, rgba(0,0,0,.2));border-color:var(--color--neutral-black)';
+  const ringPink = 'outline:2px solid var(--color--pink-600);border-color:var(--color--pink-600)';
+  const mkSlider = (fill, focus, mark) => `<div style="display:flex;flex-direction:column;gap:4px;width:260px"><div style="display:flex;justify-content:space-between;font-size:var(--font-size--2xs)"><span>Temperature</span><span style="color:var(--text-color--subtle)">0.6</span></div><div style="position:relative;height:40px;border:1px solid var(--border-color);border-radius:var(--radius--3xs);background:var(--background--subtle);overflow:hidden;${focus}"><div style="position:absolute;left:0;top:0;bottom:0;width:60%;background:${fill};border-radius:0 var(--radius--3xs) var(--radius--3xs) 0"><span style="position:absolute;right:1px;top:1px;bottom:1px;aspect-ratio:1;border-radius:var(--radius--3xs);background:var(--background--surface);box-shadow:var(--shadow--xs);display:grid;place-items:center;color:${mark};font-weight:600">⋮</span></div></div></div>`;
+  const sliders = proposed
+    ? row('Slider, option A: pink only on keyboard focus', mkSlider(grey, ringPink, 'var(--text-color--disabled)')) + row('Slider, option B: pink fill (pink-150) and pink handle marks', mkSlider('var(--color--pink-150)', '', 'var(--color--pink-600)'))
+    : row('Slider, focused with the keyboard', mkSlider(grey, ringToday, 'var(--text-color--disabled)'));
   const pulse = `<div style="width:120px;height:90px;display:grid;place-items:center"><span class="pls" style="--pc:${proposed ? '255, 145, 172' : '40, 40, 40'}"></span></div>`;
-  return sheet(`${row('Segment control: Week selected, Month focused with the keyboard', seg)}${row('Slider, focused with the keyboard', slider)}${row('Pulse', pulse)}`, false, 1.6);
+  return sheet(`${row('Segment control: Week selected, Month focused with the keyboard', seg)}${sliders}${row('Pulse', pulse)}`, false, proposed ? 1.35 : 1.6);
 }
 
 function buildEX() { return {
@@ -663,8 +671,8 @@ function buildEX() { return {
 'id-avatar': { t: 'Avatar (from Storybook)', a: ideaAvatar(false), ac: 'Live: a blurred "marble" in dark grey, purple, light grey and blue, with white initials. Same names give the same pattern.', b: ideaAvatar(true), bc: 'No blur: a few light pink squares on pink-50, in the dither order used by the grid on the Assistant page. Each name always gets the same pattern, and the middle stays clear for the initials.' },
 'id-badge': { t: 'Badges: Overview › Workflows with one filter on (checked live)', a: ideaBadge(false), ac: 'The only pink badge today is the filter count: solid pink-500 with a shadow. The badges on the cards are neutral or semantic (Published).', b: ideaBadge(true), bc: 'The filter count and the Preview badge go light pink (pink-150, black text, no shadow). Card badges stay as they are.' },
 'id-charts': { t: 'Charts (Insights)', a: ideaCharts(false), ac: 'Insights sets its own colours: an orange-red line (255, 64, 39) over a salmon fade, and teal and dark bars. Storybook\'s charts are grey only because the stories pass no colours. Sample data; colours from source.', b: ideaCharts(true), bc: 'Line charts take pink-600 with a pink fade. The bars keep their meaning-based colours.' },
-'id-controls': { t: 'Segment control, slider and pulse (from Storybook)', a: ideaControls(false), ac: 'Selected segment is white on grey; keyboard focus is a black ring. The focused slider gets a grey ring and a black border. The pulse glows in the primary colour, which is now near-black.', b: ideaControls(true), bc: 'Selected segment and slider fill stay as they are. Only the keyboard focus turns pink-600, on both. The pulse glows pink.' },
-'id-table': { t: 'Data table: pagination on Overview › Workflows (style checked live; 3 pages to show focus)', a: ideaTable(false), ac: 'Current page 1 is a grey square (black at 10%). Page 2 is focused with the keyboard: the page buttons are ghost buttons, so focus is the grey button ring.', b: ideaTable(true), bc: 'The current page stays grey. Only the keyboard focus ring turns pink-600.' },
+'id-controls': { t: 'Segment control, slider and pulse (from Storybook)', a: ideaControls(false), ac: 'Selected segment is white on grey; keyboard focus is a black ring. The focused slider gets a grey ring and a black border. The pulse glows in the primary colour, which is now near-black.', b: ideaControls(true), bc: 'The selected segment stays white; only the keyboard focus turns pink-600. Two slider options: A keeps the grey fill and turns only the focus pink, B fills the track light pink. The pulse glows pink.' },
+'id-table': { t: 'Data table: pagination on Overview › Workflows (style checked live; 3 pages to show focus)', a: ideaTable(false), ac: 'Current page 1 is a grey square (black at 10%). Page 2 is focused with the keyboard: the page buttons are ghost buttons, so focus is the grey button ring.', b: ideaTable(true), bc: 'Two options. A: the current page stays grey and only the keyboard focus ring turns pink-600. B: the current page goes light pink (pink-150), like a selected item.' },
 'id-dark': { t: 'Dark theme switch', a: ideaDark(false), ac: 'The pink-500 track glares on dark.', b: ideaDark(true), bc: 'A darker pink-700 track, as in Jeroen\'s proposal.' },
 
 'pk-focus': { t: 'Keyboard focus, across components',
