@@ -59,7 +59,8 @@
   function placeIndicator(list) {
     var active = $(list, 'a[data-state="active"]');
     var ind = $(list, '._indicator_1lyqh_683');
-    if (!active || !ind) return;
+    if (!ind) return;
+    if (!active) { ind.style.transition = 'none'; setInd(ind, 0, 0); lastIndicator = null; return; }
     var item = active.parentElement;
     var key = item.id;
     var prev = lastIndicator;
@@ -108,6 +109,10 @@
     var src = headerBlock(frag(project === 'marketing' ? parts.t_workflows : parts.p_workflows));
     var dst = headerBlock(doc);
     if (src && dst) $(dst, '._projectHeader_e1k9j_113').replaceWith($(src, '._projectHeader_e1k9j_113'));
+    if (mode === 'proposal') {
+      projectTitle(doc, project, parts);
+      return;
+    }
     // list breadcrumb starts at the project
     if (project === 'marketing') {
       var crumb = $(doc, tid('home-project') + ' a');
@@ -124,6 +129,38 @@
           if (walker.currentNode.nodeValue.trim() === 'Personal') walker.currentNode.nodeValue = walker.currentNode.nodeValue.replace('Personal', 'Marketing ops');
         }
       }
+    }
+  }
+
+  /* ---------- proposal: project icon left of the title, ⋯ right of it ---------- */
+  function projectTitle(doc, project, parts) {
+    var details = $(doc, '._projectDetails_e1k9j_121');
+    if (!details) return;
+    if (project === 'personal' && !$(details, ':scope > ._container_nhfjm_1')) {
+      // same icon container team projects use (medium, borderless), with the Personal icon
+      var team = $(frag(parts.t_workflows), '._projectDetails_e1k9j_121 > ._container_nhfjm_1');
+      var userIcon = $(frag(parts.p_workflows), tid('home-project') + ' svg');
+      if (team && userIcon) {
+        var svg = $(team, 'svg');
+        userIcon.setAttribute('class', svg.getAttribute('class'));
+        userIcon.setAttribute('height', svg.getAttribute('height'));
+        userIcon.setAttribute('width', svg.getAttribute('width'));
+        svg.replaceWith(userIcon);
+        team.setAttribute('title', 'Personal');
+        details.insertBefore(team, details.firstChild);
+      }
+    }
+    var row = $(details, '._titleRow_e1k9j_188');
+    var more = $(frag(parts.p_workflows), tid('folder-breadcrumbs-actions'));
+    if (row && more) {
+      more.setAttribute('data-test-id', 'project-header-actions');
+      more.setAttribute('aria-label', 'More options');
+      more.removeAttribute('id');
+      row.appendChild(more);
+      more.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        openPopup(more, [['Project settings', function () { go('#/' + project + '/settings'); }]], 'start');
+      });
     }
   }
 
@@ -161,21 +198,45 @@
     if (openMenu && !openMenu.el.contains(e.target)) closeMenu();
   });
 
+  // the live dropdown menu with our own items; align 'start' = left edge of the trigger
+  function openPopup(trigger, items, align) {
+    if (openMenu) { var same = openMenu.trigger === trigger; closeMenu(); if (same) return; }
+    var wrap = document.createElement('div');
+    wrap.className = 'ia-popper';
+    wrap.appendChild(frag(menuHtml));
+    var holder = $(wrap, '[data-menu-items]');
+    var proto = $(holder, '._wrapper_1hg95_122');
+    holder.innerHTML = '';
+    items.forEach(function (it) {
+      var w = proto.cloneNode(true);
+      var item = $(w, '[role="menuitem"]');
+      item.setAttribute('data-test-id', 'action-' + it[0].toLowerCase().replace(/\s+/g, '-'));
+      $(item, '._item-label_1hg95_202').textContent = it[0];
+      item.addEventListener('click', function () { closeMenu(); it[1](); });
+      holder.appendChild(w);
+    });
+    document.body.appendChild(wrap);
+    var r = trigger.getBoundingClientRect();
+    wrap.style.top = (r.bottom + 4) + 'px';
+    wrap.style.left = (align === 'start' ? r.left : r.right - wrap.firstElementChild.offsetWidth) + 'px';
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.setAttribute('data-state', 'open');
+    openMenu = { el: wrap, trigger: trigger };
+  }
+
   /* ---------- views ---------- */
   var PROJECT_TABS = {
     marketing: [
       { key: 'automations', label: 'Automations' },
       { key: 'resources', label: 'Resources' },
       { key: 'credentials', label: 'Credentials' },
-      { key: 'executions', label: 'Executions' },
-      { key: 'settings', label: 'Project settings' }
+      { key: 'executions', label: 'Executions' }
     ],
     personal: [
       { key: 'automations', label: 'Automations' },
       { key: 'resources', label: 'Resources' },
       { key: 'credentials', label: 'Credentials' },
-      { key: 'executions', label: 'Executions' },
-      { key: 'settings', label: 'Project settings' }
+      { key: 'executions', label: 'Executions' }
     ]
   };
   var RESOURCE_TABS = [
@@ -228,13 +289,8 @@
       return;
     }
     var crumbs = $(row, tid('main-breadcrumbs')) || $(row, tid('agent-folder-breadcrumbs'));
-    if (crumbs) {
-      var line = document.createElement('div');
-      line.className = 'ia-crumbs';
-      line.appendChild(crumbs);
-      var outer = row.closest('._filters-row_1bzm6_122');
-      outer.parentNode.insertBefore(line, outer);
-    }
+    // project root: the breadcrumb only repeated the title; its ⋯ moved next to the title
+    if (crumbs) crumbs.remove();
     row.insertBefore(seg, row.firstChild);
   }
 
@@ -362,6 +418,8 @@
       });
       // Personal has no name, description or members to edit, so no "Project info" row and no Save
       remove(doc, '._headerRow_12zdg_31');
+    } else {
+      projectTitle(doc, project, parts);
     }
     return { doc: doc, lists: [projectTabs(doc, project, 'settings')] };
   }
