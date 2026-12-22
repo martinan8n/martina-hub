@@ -11,6 +11,12 @@
 .ia-project-filter { display: flex; align-items: center; gap: var(--spacing--2xs, 8px); }
 .ia-project-filter > button { display: none; }
 
+/* header: icon + title on one line, subtitle under it from the icon's left edge */
+.ia-details { flex-wrap: wrap; align-items: center; }
+.ia-details > ._projectInfo_e1k9j_128 { flex: 1 1 0; }
+/* 16px glyph centred in the 32px icon box: inset 8px so the text starts where the glyph does */
+.ia-subtitle { flex-basis: 100%; margin-top: var(--spacing--4xs, 2px); padding-left: var(--spacing--2xs, 8px); }
+
 /* create menu, positioned under its trigger */
 .ia-popper { position: fixed; z-index: 2000; }
 

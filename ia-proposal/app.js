@@ -133,23 +133,36 @@
   }
 
   /* ---------- proposal: project icon left of the title, ⋯ right of it ---------- */
+  // project = 'personal' | 'marketing' | 'overview'
   function projectTitle(doc, project, parts) {
     var details = $(doc, '._projectDetails_e1k9j_121');
     if (!details) return;
-    if (project === 'personal' && !$(details, ':scope > ._container_nhfjm_1')) {
-      // same icon container team projects use (medium, borderless), with the Personal icon
+    details.classList.add('ia-details');
+    if (!$(details, ':scope > ._container_nhfjm_1')) {
+      // same icon container team projects use (medium, borderless), with this page's sidebar icon
       var team = $(frag(parts.t_workflows), '._projectDetails_e1k9j_121 > ._container_nhfjm_1');
-      var userIcon = $(frag(parts.p_workflows), tid('home-project') + ' svg');
-      if (team && userIcon) {
+      var icon = project === 'personal'
+        ? $(frag(parts.p_workflows), tid('home-project') + ' svg')
+        : $(document, tid('project-home-menu-item') + ' svg');
+      if (team && icon) {
+        icon = icon.cloneNode(true);
         var svg = $(team, 'svg');
-        userIcon.setAttribute('class', svg.getAttribute('class'));
-        userIcon.setAttribute('height', svg.getAttribute('height'));
-        userIcon.setAttribute('width', svg.getAttribute('width'));
-        svg.replaceWith(userIcon);
-        team.setAttribute('title', 'Personal');
+        ['class', 'height', 'width', 'style'].forEach(function (k) {
+          if (svg.hasAttribute(k)) icon.setAttribute(k, svg.getAttribute(k));
+        });
+        svg.replaceWith(icon);
+        team.setAttribute('title', project === 'personal' ? 'Personal' : 'Overview');
         details.insertBefore(team, details.firstChild);
       }
     }
+    // subtitle starts at the icon's left edge, on its own line under icon + title
+    var sub = $(details, tid('project-subtitle'));
+    if (!sub && project === 'marketing') {
+      sub = $(frag(parts.p_workflows), tid('project-subtitle'));
+      sub.textContent = 'Campaigns, leads and reporting for the marketing team';
+    }
+    if (sub) { sub.classList.add('ia-subtitle'); details.appendChild(sub); }
+    if (project === 'overview') return;
     var row = $(details, '._titleRow_e1k9j_188');
     var more = $(frag(parts.p_workflows), tid('folder-breadcrumbs-actions'));
     if (row && more) {
@@ -427,7 +440,8 @@
   function overviewExecutions(parts) {
     var doc = frag(parts.g_executions);
     var tabs = $(doc, tid('project-tabs'));
-    // Overview is unchanged in the proposal
+    // Overview: only the header matches the project pages (icon left, subtitle aligned under it)
+    projectTitle(doc, 'overview', parts);
     $$(tabs, 'a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
     return { doc: doc, lists: [$(tabs, '[role="tablist"]')] };
   }
