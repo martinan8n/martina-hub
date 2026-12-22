@@ -123,7 +123,7 @@ for t in pages.values():
             have.add(l)
             extra.append(l)
 shell = shell.replace('</head>', ''.join(extra) + '</head>', 1)
-shell = shell.replace('</body>', '<link rel="stylesheet" href="ia.css"><script>window.onerror=function(m,s,l){(window.__err=window.__err||[]).push(m+" @"+l)}</script><script src="app.js"></script></body>')
+shell = shell.replace('</body>', '<link rel="stylesheet" href="ia.css"><script>window.onerror=function(m,s,l){(window.__err=window.__err||[]).push(m+" @"+l)}</script><script src="icons.js"></script><script src="app.js"></script></body>')
 shell = re.sub(r'<title>[^<]*</title>', '<title>IA proposal: Projects</title>', shell)
 open(os.path.join(HERE, 'index.html'), 'w').write(shell)
 

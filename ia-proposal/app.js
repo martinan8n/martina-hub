@@ -177,6 +177,45 @@
     }
   }
 
+  /* ---------- icons: n8n design-system set, see icons.js ---------- */
+  function icon(name, size, cls) {
+    var svg = frag(window.IA_ICONS[name]).firstElementChild;
+    svg.setAttribute('width', size + 'px');
+    svg.setAttribute('height', size + 'px');
+    svg.removeAttribute('style');
+    svg.setAttribute('class', 'n8n-icon ' + (cls || ''));
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('data-icon', name);
+    return svg;
+  }
+
+  /* ---------- proposal: one "Create automation" button with a menu ---------- */
+  function createAutomationButton(root, project) {
+    var group = $(root, tid('add-resource-buttons'));
+    if (!group) return;
+    var main = $(group, tid('add-resource-workflow'));
+    var chevron = $(group, tid('add-resource') + ' svg');
+    main.setAttribute('data-test-id', 'add-resource-automation');
+    var inner = $(main, '._button-inner_uctyu_254');
+    inner.innerHTML = '<span>Create automation</span>';
+    if (chevron) inner.appendChild(chevron.cloneNode(true));
+    main.setAttribute('aria-haspopup', 'menu');
+    group.replaceWith(main);
+    var todo = function () {};
+    main.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      openPopup(main, [
+        ['Create workflow', todo, 'workflow'],
+        ['Create agent', todo, 'agent'],
+        ['Create app', todo, 'app'],
+        '-',
+        ['Create folder', todo, 'folder'],
+        ['Create credential', todo, 'credential'],
+        ['Create data table', todo, 'data-tables']
+      ], 'end');
+    });
+  }
+
   /* ---------- create menu ---------- */
   var menuHtml = '';
   var openMenu = null;
@@ -222,10 +261,22 @@
     var proto = $(holder, '._wrapper_1hg95_122');
     holder.innerHTML = '';
     items.forEach(function (it) {
+      if (it === '-') {
+        var sep = document.createElement('div');
+        sep.className = '_separator_1hg95_293';
+        sep.setAttribute('role', 'separator');
+        holder.appendChild(sep);
+        return;
+      }
       var w = proto.cloneNode(true);
       var item = $(w, '[role="menuitem"]');
       item.setAttribute('data-test-id', 'action-' + it[0].toLowerCase().replace(/\s+/g, '-'));
-      $(item, '._item-label_1hg95_202').textContent = it[0];
+      var label = $(item, '._item-label_1hg95_202');
+      label.textContent = it[0];
+      // DropdownMenuItem leading icon: N8nIcon, text-light, 16px
+      if (it[2]) item.insertBefore(icon(it[2], 16, '_item-leading_1hg95_271 _icon_1hg95_205 ia-menu-icon'), label);
+      item.addEventListener('pointerenter', function () { item.setAttribute('data-highlighted', ''); });
+      item.addEventListener('pointerleave', function () { item.removeAttribute('data-highlighted'); });
       item.addEventListener('click', function () { closeMenu(); it[1](); });
       holder.appendChild(w);
     });
@@ -296,6 +347,7 @@
   var picker = 'select';
   try { picker = localStorage.getItem('ia-picker') || 'select'; } catch (e) { /* storage blocked */ }
   var sortSelectHtml = '';
+  // options: [value, label, iconKey]
   function selectPicker(options, value, onPick) {
     var wrap = frag(sortSelectHtml).firstElementChild;
     wrap.classList.add('ia-picker-select');
@@ -305,28 +357,46 @@
     var current = options.filter(function (o) { return o[0] === value; })[0] || options[0];
     input.setAttribute('value', current[1]);
     input.removeAttribute('id');
+    // prefix icon, the way the Insights project select shows one (el-input--prefix)
+    var elInput = $(sel, '.el-input');
+    var box = $(sel, '.el-input__wrapper');
+    if (current[2]) {
+      elInput.classList.add('el-input--prefix');
+      var pre = document.createElement('span');
+      pre.className = 'el-input__prefix';
+      pre.innerHTML = '<span class="el-input__prefix-inner"></span>';
+      pre.firstChild.appendChild(icon(current[2], 14, 'ia-select-icon'));
+      box.insertBefore(pre, box.firstChild);
+    }
+    // fit the longest option instead of the fixed 196px sort width
+    var longest = options.reduce(function (m, o) { return o[1].length > m.length ? o[1] : m; }, '');
+    wrap.setAttribute('data-fit', longest);
     var trigger = $(sel, '.select-trigger');
     trigger.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
       if (openMenu) { var same = openMenu.trigger === input; closeMenu(); if (same) return; }
-      var box = $(sel, '.el-input__wrapper');
       var caret = $(sel, '.el-select__caret');
       var pop = document.createElement('div');
       pop.className = 'ia-popper';
       var r = box.getBoundingClientRect();
-      var html = '<div class="el-select-dropdown el-popper is-light" style="position:static;min-width:' + r.width + 'px">' +
-        '<div class="el-scrollbar"><div class="el-select-dropdown__wrap el-scrollbar__wrap"><ul class="el-scrollbar__view el-select-dropdown__list">' +
-        options.map(function (o) {
-          return '<li class="el-select-dropdown__item' + (o[0] === current[0] ? ' selected' : '') + '" data-v="' + o[0] + '"><span>' + o[1] + '</span></li>';
-        }).join('') + '</ul></div></div></div>';
-      pop.innerHTML = html;
-      $$(pop, 'li').forEach(function (li) {
+      pop.innerHTML = '<div class="el-select-dropdown el-popper is-light" style="position:static;min-width:' + r.width + 'px">' +
+        '<div class="el-scrollbar"><div class="el-select-dropdown__wrap el-scrollbar__wrap"><ul class="el-scrollbar__view el-select-dropdown__list"></ul></div></div></div>';
+      var ul = $(pop, 'ul');
+      options.forEach(function (o) {
+        var li = document.createElement('li');
+        li.className = 'el-select-dropdown__item' + (o[0] === current[0] ? ' selected' : '');
+        li.setAttribute('data-v', o[0]);
+        if (o[2]) li.appendChild(icon(o[2], 16, 'ia-option-icon'));
+        var sp = document.createElement('span');
+        sp.textContent = o[1];
+        li.appendChild(sp);
         li.addEventListener('mouseenter', function () { $$(pop, 'li').forEach(function (x) { x.classList.toggle('hover', x === li); }); });
-        li.addEventListener('click', function () { closeMenu(); onPick(li.getAttribute('data-v')); });
+        li.addEventListener('click', function () { closeMenu(); onPick(o[0]); });
+        ul.appendChild(li);
       });
       document.body.appendChild(pop);
       pop.style.top = r.bottom + 'px';
-      pop.style.left = r.left + 'px';
+      pop.style.left = (r.right - pop.firstElementChild.offsetWidth) + 'px';
       box.classList.add('is-focus');
       if (caret) caret.classList.add('is-reverse');
       input.setAttribute('aria-expanded', 'true');
@@ -339,7 +409,22 @@
     return wrap;
   }
 
-  // the picker for a list: segment control (left of the row) or select (right, before search)
+  // width the select needs for its longest label (+ prefix icon, padding, caret)
+  function fitSelects(root) {
+    $$(root, '[data-fit]').forEach(function (w) {
+      var input = $(w, 'input');
+      var cs = getComputedStyle(input);
+      var c = document.createElement('canvas').getContext('2d');
+      c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var text = Math.ceil(c.measureText(w.getAttribute('data-fit')).width);
+      // the input is border-box; its padding already leaves room for the prefix icon and caret
+      var used = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6;
+      w.style.width = Math.ceil(text + used) + 'px';
+      input.style.width = '100%';
+    });
+  }
+
+  // the picker for a list: segment control (left of the row) or select (right, next to the filter button)
   function placePicker(doc, options, value, onPick, main) {
     if (picker === 'segment') { placeSegment(doc, segment(options, value, onPick), main); return; }
     var el = selectPicker(options, value, onPick);
@@ -353,9 +438,36 @@
     }
     var crumbs = $(row, tid('main-breadcrumbs')) || $(row, tid('agent-folder-breadcrumbs'));
     if (crumbs) crumbs.remove();
-    var search = $(row, tid('resources-list-search'));
-    var searchBox = search ? search.closest('.n8n-input') : null;
-    row.insertBefore(el, searchBox || row.firstChild);
+    var filterBtn = $(row, tid('resources-list-filters-trigger'));
+    var filterBox = filterBtn ? filterBtn.closest('._sort-and-filter_1bzm6_140') : null;
+    if (filterBox) { row.insertBefore(el, filterBox); el.classList.add('ia-next-to-filter'); }
+    else row.appendChild(el);
+  }
+
+  /* chips for Resources: N8nButton small outline; the selected one keeps the button's pressed style */
+  function chips(options, value, onPick) {
+    var g = document.createElement('div');
+    g.className = 'ia-chips';
+    g.setAttribute('role', 'tablist');
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var on = o[0] === value;
+      b.className = 'button _button_uctyu_7 _outline_uctyu_132 _small_uctyu_65 ia-chip' + (on ? ' ia-chip-on' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('data-test-id', 'resource-chip-' + o[0]);
+      var inner = document.createElement('div');
+      inner.className = '_button-inner_uctyu_254';
+      if (o[2]) inner.appendChild(icon(o[2], 14, ''));
+      var sp = document.createElement('span');
+      sp.textContent = o[1];
+      inner.appendChild(sp);
+      b.appendChild(inner);
+      b.addEventListener('click', function () { onPick(o[0]); });
+      g.appendChild(b);
+    });
+    return g;
   }
 
   // segment control on the left of the search row; folder breadcrumb moves to its own line above
@@ -426,7 +538,7 @@
     // type filter: segment control in the search row
     var types = picker === 'segment'
       ? [['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']]
-      : [['all', 'All automations'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']];
+      : [['all', 'All automations', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']];
     placePicker(doc, types, filter, function (k) {
       go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k));
     }, $(doc, '._content_172vb_134'));
@@ -470,9 +582,9 @@
       main.appendChild(box);
     }
     // resource type: segment control in the search row (or alone when the page has no search)
-    placePicker(doc, RESOURCE_TABS.map(function (t) { return [t.key, t.label]; }), sub, function (k) {
+    placeSegment(doc, chips(RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; }), sub, function (k) {
       go('#/' + project + '/resources/' + k);
-    }, main);
+    }), main);
     swapHeader(doc, project, parts);
     var list = projectTabs(doc, project, 'resources');
     return { doc: doc, lists: [list] };
@@ -591,7 +703,16 @@
         view.innerHTML = '';
         view.appendChild(out.doc);
         out.lists.forEach(function (l) { if (l) placeIndicator(l); });
-        wireCreateMenu(view);
+        if (mode === 'proposal') {
+          // Sort select: fit its longest live option instead of the fixed 196px
+          $$(view, tid('resources-list-sort')).forEach(function (srt) {
+            var w = srt.closest('._sort-and-filter_1bzm6_140');
+            if (w && !w.classList.contains('ia-picker-select')) { w.setAttribute('data-fit', 'Sort by last updated'); w.style.flex = 'none'; }
+          });
+        }
+        if (mode === 'proposal' && project !== 'insights') createAutomationButton(view, project);
+        else wireCreateMenu(view);
+        fitSelects(view);
         modeSwitch.querySelectorAll('button[value]').forEach(function (b) {
           b.setAttribute('aria-pressed', b.value === mode ? 'true' : 'false');
         });

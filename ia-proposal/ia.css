@@ -23,6 +23,24 @@
 .ia-mode-sep { width: 1px; margin: 4px 4px; background: #e1e1e5; }
 .ia-mode [hidden] { display: none; }
 
+.ia-picker-select.ia-next-to-filter { margin-left: 0; }
+.ia-picker-select input { width: auto; }
+
+/* icons (N8nIcon colour "text-light") */
+.ia-menu-icon, .ia-option-icon, .ia-select-icon { color: var(--color--text--tint-1); flex: none; }
+.el-select-dropdown__item .ia-option-icon { margin-right: var(--spacing--2xs, 8px); }
+.ia-select-icon { display: block; }
+
+/* Resources chips: N8nButton small outline; selected keeps the pressed look */
+.ia-chips { display: flex; gap: var(--spacing--4xs, 4px); margin-right: auto; flex-wrap: wrap; }
+.ia-chip ._button-inner_uctyu_254 { gap: var(--spacing--4xs, 4px); }
+.ia-chip svg { color: var(--color--text--tint-1); }
+.ia-chip.ia-chip-on {
+  background-color: var(--button--color--background-active);
+  box-shadow: inset var(--button--border--shadow--active), var(--button--shadow--active);
+}
+.ia-chip.ia-chip-on svg { color: currentColor; }
+
 /* create menu, positioned under its trigger */
 .ia-popper { position: fixed; z-index: 2000; }
 
