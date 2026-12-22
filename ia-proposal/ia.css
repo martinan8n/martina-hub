@@ -1,12 +1,11 @@
 /* Only what the composition needs. App styles come from assets/. */
 #ia-view { display: contents; }
 
-/* type filter under the search row */
-.ia-type-filter { display: flex; gap: var(--spacing--4xs, 4px); margin-top: var(--spacing--xs, 12px); }
-
-/* Resources sub-tabs: same tabs component, sits above the list */
-.ia-subtabs { margin-bottom: var(--spacing--sm, 16px); }
-._content_172vb_134:has(> .ia-subtabs) { grid-template-rows: auto 1fr; }
+/* segment control leads the search row and pushes search, sort and filter right */
+.ia-seg { margin-right: auto; flex: none; }
+.ia-crumbs { margin-bottom: var(--spacing--2xs, 8px); }
+.ia-seg-bar { margin-bottom: var(--spacing--sm, 16px); }
+._content_172vb_134:has(> .ia-seg-bar) { grid-template-rows: auto 1fr; }
 
 /* project filter on Overview > Executions */
 .ia-project-filter { display: flex; align-items: center; gap: var(--spacing--2xs, 8px); }

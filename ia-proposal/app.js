@@ -49,13 +49,27 @@
     });
     return list;
   }
+  // The page is rebuilt on every route, so the indicator would replay its slide from 0.
+  // Slide only when the active tab really changed (from where it was); otherwise jump into place.
+  var lastIndicator = null;
+  function setInd(ind, size, pos) {
+    ind.style.setProperty('--reka-tabs-indicator-size', size + 'px');
+    ind.style.setProperty('--reka-tabs-indicator-position', pos + 'px');
+  }
   function placeIndicator(list) {
     var active = $(list, 'a[data-state="active"]');
     var ind = $(list, '._indicator_1lyqh_683');
     if (!active || !ind) return;
     var item = active.parentElement;
-    ind.style.setProperty('--reka-tabs-indicator-size', item.offsetWidth + 'px');
-    ind.style.setProperty('--reka-tabs-indicator-position', item.offsetLeft + 'px');
+    var key = item.id;
+    var prev = lastIndicator;
+    ind.style.transition = 'none';
+    if (prev && prev.key !== key) setInd(ind, prev.size, prev.pos);
+    else setInd(ind, item.offsetWidth, item.offsetLeft);
+    void ind.offsetWidth;
+    ind.style.transition = '';
+    setInd(ind, item.offsetWidth, item.offsetLeft);
+    lastIndicator = { key: key, size: item.offsetWidth, pos: item.offsetLeft };
   }
 
   /* ---------- sidebar ---------- */
@@ -176,6 +190,52 @@
     });
   }
 
+  /* N8nSegmentControl (design system), classes from the app CSS */
+  function segment(options, value, onPick) {
+    var root = document.createElement('div');
+    root.className = 'n8n-segment-control _segmentControl_50s7f_11 _default_50s7f_48 ia-seg';
+    var group = document.createElement('div');
+    group.className = '_group_50s7f_75';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-orientation', 'horizontal');
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      var on = o[0] === value;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.setAttribute('data-state', on ? 'checked' : 'unchecked');
+      b.setAttribute('data-test-id', 'radio-button-' + o[0]);
+      b.className = 'n8n-segment-control-item _item_1tinm_7';
+      b.textContent = o[1];
+      b.addEventListener('click', function () { onPick(o[0]); });
+      group.appendChild(b);
+    });
+    root.appendChild(group);
+    return root;
+  }
+
+  // segment control on the left of the search row; folder breadcrumb moves to its own line above
+  function placeSegment(doc, seg, main) {
+    var row = $(doc, '._filters_1bzm6_122');
+    if (!row) {
+      var bar = document.createElement('div');
+      bar.className = 'ia-seg-bar';
+      bar.appendChild(seg);
+      main.insertBefore(bar, main.firstChild);
+      return;
+    }
+    var crumbs = $(row, tid('main-breadcrumbs')) || $(row, tid('agent-folder-breadcrumbs'));
+    if (crumbs) {
+      var line = document.createElement('div');
+      line.className = 'ia-crumbs';
+      line.appendChild(crumbs);
+      var outer = row.closest('._filters-row_1bzm6_122');
+      outer.parentNode.insertBefore(line, outer);
+    }
+    row.insertBefore(seg, row.firstChild);
+  }
+
   function typeBadge(card, label) {
     var actions = $(card, '[data-test-id="card-append"] > div');
     if (!actions) return;
@@ -225,20 +285,10 @@
     items.innerHTML = '';
     folders.concat(mixed).forEach(function (r) { items.appendChild(r); });
 
-    // type filter, under the search row
-    var filtersRow = $(doc, '._filters-row_1bzm6_122');
-    var chips = document.createElement('div');
-    chips.className = 'ia-type-filter';
-    [['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']].forEach(function (f) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'button _button_uctyu_7 ' + (f[0] === filter ? '_outline_uctyu_132' : '_ghost_uctyu_162') + ' _small_uctyu_65';
-      b.setAttribute('aria-pressed', f[0] === filter ? 'true' : 'false');
-      b.innerHTML = '<div class="_button-inner_uctyu_254"><span>' + f[1] + '</span></div>';
-      b.addEventListener('click', function () { go('#/' + project + '/automations' + (f[0] === 'all' ? '' : '/' + f[0])); });
-      chips.appendChild(b);
-    });
-    filtersRow.parentNode.insertBefore(chips, filtersRow.nextSibling);
+    // type filter: segment control in the search row
+    placeSegment(doc, segment([['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']], filter, function (k) {
+      go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k));
+    }), $(doc, '._content_172vb_134'));
     if (filter !== 'all') {
       $$(items, '[data-ia-type]').forEach(function (r) {
         var t = r.getAttribute('data-ia-type');
@@ -278,15 +328,13 @@
         : emptyState(parts, 'No skills yet', 'Add a skill by hand or upload a SKILL.md file. Agents that have access to the skill can then use it.', 'Create skills'));
       main.appendChild(box);
     }
-    // second row of tabs: the same tabs component
-    var sub_ = $(frag(parts.p_workflows), tid('project-tabs'));
-    sub_.setAttribute('data-test-id', 'resource-tabs');
-    sub_.classList.add('ia-subtabs');
-    var subList = buildTabs(sub_, RESOURCE_TABS, sub, function (k) { go('#/' + project + '/resources/' + k); });
-    main.insertBefore(sub_, main.firstChild);
+    // resource type: segment control in the search row (or alone when the page has no search)
+    placeSegment(doc, segment(RESOURCE_TABS.map(function (t) { return [t.key, t.label]; }), sub, function (k) {
+      go('#/' + project + '/resources/' + k);
+    }), main);
     swapHeader(doc, project, parts);
     var list = projectTabs(doc, project, 'resources');
-    return { doc: doc, lists: [list, subList] };
+    return { doc: doc, lists: [list] };
   }
 
   function credentials(project, parts) {
