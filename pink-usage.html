@@ -149,10 +149,10 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .pg.theme-dark { --pulse-rgb: 255, 255, 255; --ink: var(--color--neutral-white); --ink-inv: var(--color--neutral-900); }
 .pg.theme-dark.pkd {
   /* same recipe as the live reminder frame in dark: the brand pink mixed into the surface (oklab) */
-  --color--pink-50: color-mix(in oklab, var(--background--brand) 16%, var(--color--neutral-900));
-  --color--pink-100: color-mix(in oklab, var(--background--brand) 22%, var(--color--neutral-900));
-  --color--pink-150: color-mix(in oklab, var(--background--brand) 30%, var(--color--neutral-900));
-  --color--pink-300: color-mix(in oklab, var(--background--brand) 45%, var(--color--neutral-900));
+  --color--pink-50: color-mix(in oklab, var(--background--brand) 22%, var(--color--pink-950));
+  --color--pink-100: color-mix(in oklab, var(--background--brand) 30%, var(--color--pink-950));
+  --color--pink-150: color-mix(in oklab, var(--background--brand) 38%, var(--color--pink-950));
+  --color--pink-300: color-mix(in oklab, var(--background--brand) 55%, var(--color--pink-950));
   --ico-pk: var(--color--pink-400);
   --color--pink-600: var(--color--pink-400);
   --on-pink: var(--color--neutral-white);
@@ -373,7 +373,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <p>Today pink is only on the main create button, switches and the chat send. The proposal makes pink the accent for anything selected, active or on, across the same components. Buttons still follow Button rules: one pink action per screen.</p>
 </header>
 
-<div class="callout dark-note"><span class="msg"><span>Dark theme: every example uses the product's own dark tokens. In Proposed, the light pinks swap for the dark end of the same scale (the brand pink mixed into the dark surface at 16–45%, the same recipe the live reminder frame uses in dark), edges and rings use pink-400 instead of pink-600 so they stay visible, and text on pink turns white. Pink-500 itself, the brand button, does not change. Captions describe the light theme.</span></span></div>
+<div class="callout dark-note"><span class="msg"><span>Dark theme: every example uses the product's own dark tokens. In Proposed, the light pinks swap for the dark end of the same scale (the brand pink mixed 22–55% into the darkest pink, pink-950, so they stay pink instead of turning brown), edges and rings use pink-400 instead of pink-600 so they stay visible, and text on pink turns white. Pink-500 itself, the brand button, does not change. Captions describe the light theme.</span></span></div>
 <div class="sum">
   <div class="row"><span>#</span><span>Component</span><span>Today</span><span>Proposed</span></div>
   <div class="row"><span class="n">1</span><span>Checkbox</span><span class="d">Black when checked</span><span class="d">Pink when checked</span></div>
@@ -607,7 +607,7 @@ function ditherAv(name, size) {
     const centre = cx === 1 && cy === 1;
     let level = rnd() % 3;                   // 0..2 of the 4 squares in a cell
     if (centre) level = 0;                   // the middle stays clear for the initials
-    const tone = rnd() % 4 === 0 ? 'var(--color--pink-300)' : 'var(--color--pink-150)';
+    const tone = rnd() % 4 === 0 ? 'var(--color--pink-500)' : 'var(--color--pink-300)';
     for (let y = 0; y < ppc; y++) for (let x = 0; x < ppc; x++) {
       if ([0, 2, 3, 1][y * 2 + x] < level) rects += `<rect x="${((cx * ppc + x) * px).toFixed(2)}" y="${((cy * ppc + y) * px).toFixed(2)}" width="${px.toFixed(2)}" height="${px.toFixed(2)}" style="fill:${tone}"/>`;
     }
@@ -615,7 +615,7 @@ function ditherAv(name, size) {
   const ini = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const fs = size >= 40 ? 11 : size >= 28 ? 10 : 7;
   const id = 'dav' + (avN++);
-  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex:none"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" shape-rendering="crispEdges" style="display:block"><defs><clipPath id="${id}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${size}" height="${size}" style="fill:var(--color--pink-50)"/>${rects}</g></svg><span style="position:absolute;font-size:${fs}px;font-weight:var(--font-weight--medium);color:var(--on-pink)">${ini}</span></span>`;
+  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex:none"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" shape-rendering="crispEdges" style="display:block"><defs><clipPath id="${id}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${size}" height="${size}" style="fill:var(--color--pink-100)"/>${rects}</g></svg><span style="position:absolute;font-size:${fs}px;font-weight:var(--font-weight--medium);color:var(--on-pink)">${ini}</span></span>`;
 }
 const AV_NAMES = ['Alex Kim', 'Sunny Side', 'Priya Shah', 'Noah Berg', 'Sam Ortiz'];
 function ideaAvatar(proposed) {
@@ -697,7 +697,7 @@ function buildEX() { return {
 'id-loading': { t: 'Loading states (from Storybook)', a: ideaLoading(false), ac: 'Grid (default) and dots take the text colour, the shimmer and skeleton are grey. Only the brand spinner, used while a page loads, is pink.', b: ideaLoading(true), bc: 'The grid and dots turn pink-600 (the grid keeps its own half-opacity pulse), the shimmer sweeps pink across the text, the skeleton takes pink-50. Text stays dark.' },
 'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'The icon turns bright pink, same size, no circle. 3:1 contrast, enough for an icon.' },
 'id-empty-ctx': { t: 'Empty state in context: an empty project (as it is live)', a: ideaEmptyCtx(false), ac: 'Live today: grey icon, solid black Create workflow in the middle, pink Create workflow in the header.', b: ideaEmptyCtx(true), bc: 'The header button is hidden while the project is empty, and the button in the middle becomes the one pink button (Button rules, rule 3). The icon, tab underline and sidebar item turn pink.' },
-'id-avatar': { t: 'Avatar (from Storybook)', a: ideaAvatar(false), ac: 'Live: a blurred "marble" in dark grey, purple, light grey and blue, with white initials. Same names give the same pattern.', b: ideaAvatar(true), bc: 'No blur: a few light pink squares on pink-50, in the dither order used by the grid on the Assistant page. Each name always gets the same pattern, and the middle stays clear for the initials.' },
+'id-avatar': { t: 'Avatar (from Storybook)', a: ideaAvatar(false), ac: 'Live: a blurred "marble" in dark grey, purple, light grey and blue, with white initials. Same names give the same pattern.', b: ideaAvatar(true), bc: 'No blur: a few bright pink squares (pink-300, some pink-500) on pink-100, in the dither order used by the grid on the Assistant page. Each name always gets the same pattern, and the middle stays clear for the initials.' },
 'id-badge': { t: 'Badges: Overview › Workflows with one filter on (checked live)', a: ideaBadge(false), ac: 'The only pink badge today is the filter count: solid pink-500 with a shadow. The badges on the cards are neutral or semantic (Published).', b: ideaBadge(true), bc: 'The filter count goes very light pink (pink-100) and the Preview badge light pink (pink-150), black text, no shadow. Card badges stay as they are.' },
 'id-charts': { t: 'Charts (Insights)', a: ideaCharts(false), ac: 'Insights sets its own colours: an orange-red line (255, 64, 39) over a salmon fade, and teal and dark bars. Storybook\'s charts are grey only because the stories pass no colours. Sample data; colours from source.', b: ideaCharts(true), bc: 'Line charts take pink-600 with a pink fade. The bars keep their meaning-based colours.' },
 'id-controls': { t: 'Segment control, slider and pulse (from Storybook)', a: ideaControls(false), ac: 'Selected segment is white on grey; keyboard focus is a black ring. The focused slider gets a grey ring and a black border. The pulse glows in the primary colour, which is now near-black.', b: ideaControls(true), bc: 'The selected segment stays white; only the keyboard focus turns pink-600. Two slider options: A keeps the grey fill and turns only the focus pink, B fills the track light pink. The pulse glows pink.' },
