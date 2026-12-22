@@ -123,9 +123,11 @@ for t in pages.values():
             have.add(l)
             extra.append(l)
 shell = shell.replace('</head>', ''.join(extra) + '</head>', 1)
-shell = shell.replace('</body>', '<link rel="stylesheet" href="ia.css"><script>window.onerror=function(m,s,l){(window.__err=window.__err||[]).push(m+" @"+l)}</script><script src="icons.js"></script><script src="app.js"></script></body>')
+V = str(int(__import__('time').time()))  # cache-bust our own files on every build
+shell = shell.replace('</body>', '<link rel="stylesheet" href="ia.css?v=' + V + '"><script>window.onerror=function(m,s,l){(window.__err=window.__err||[]).push(m+" @"+l)}</script><script src="icons.js?v=' + V + '"></script><script src="app.js?v=' + V + '"></script></body>')
 shell = re.sub(r'<title>[^<]*</title>', '<title>IA proposal: Projects</title>', shell)
-open(os.path.join(HERE, 'index.html'), 'w').write(shell)
+# standards mode, like the live app (quirks mode stops tables inheriting font size)
+open(os.path.join(HERE, 'index.html'), 'w').write('<!doctype html>\n' + shell)
 
 for k in sorted(os.listdir(OUT)):
     print(k, os.path.getsize(os.path.join(OUT, k)))

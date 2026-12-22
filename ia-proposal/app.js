@@ -96,7 +96,7 @@
     if (!a) return;
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      go(k === 'overview' ? '#/overview/executions' : k === 'insights' ? '#/insights' : '#/' + k + '/' + (mode === 'today' ? 'workflows' : 'automations'));
+      go(k === 'overview' ? '#/overview/' + (mode === 'today' ? 'executions' : 'automations') : k === 'insights' ? '#/insights' : '#/' + k + '/' + (mode === 'today' ? 'workflows' : 'automations'));
     });
   });
 
@@ -106,9 +106,16 @@
     return h ? h.parentElement : null;
   }
   function swapHeader(doc, project, parts) {
-    var src = headerBlock(frag(project === 'marketing' ? parts.t_workflows : parts.p_workflows));
+    var src = headerBlock(frag(project === 'marketing' ? parts.t_workflows : project === 'overview' ? parts.g_executions : parts.p_workflows));
     var dst = headerBlock(doc);
+    // Overview keeps its insights summary on every tab, as live
+    var stats = null;
+    if (project === 'overview' && src && dst && !$(dst, tid('insights-summary-tabs'))) {
+      stats = $(src, tid('insights-summary-tabs'));
+      while (stats && stats.parentElement !== src) stats = stats.parentElement;
+    }
     if (src && dst) $(dst, '._projectHeader_e1k9j_113').replaceWith($(src, '._projectHeader_e1k9j_113'));
+    if (stats) $(dst, '._projectHeader_e1k9j_113').after(stats);
     if (mode === 'proposal') {
       projectTitle(doc, project, parts);
       return;
@@ -297,6 +304,12 @@
       { key: 'credentials', label: 'Credentials' },
       { key: 'executions', label: 'Executions' }
     ],
+    overview: [
+      { key: 'automations', label: 'Automations' },
+      { key: 'resources', label: 'Resources' },
+      { key: 'credentials', label: 'Credentials' },
+      { key: 'executions', label: 'Executions' }
+    ],
     personal: [
       { key: 'automations', label: 'Automations' },
       { key: 'resources', label: 'Resources' },
@@ -427,6 +440,7 @@
   // the picker for a list: segment control (left of the row) or select (right, next to the filter button)
   function placePicker(doc, options, value, onPick, main) {
     if (picker === 'segment') { placeSegment(doc, segment(options, value, onPick), main); return; }
+    if (picker === 'chips') { placeSegment(doc, chips(options, value, onPick), main); return; }
     var el = selectPicker(options, value, onPick);
     var row = $(doc, '._filters_1bzm6_122');
     if (!row) {
@@ -538,6 +552,8 @@
     // type filter: segment control in the search row
     var types = picker === 'segment'
       ? [['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']]
+      : picker === 'chips'
+      ? [['all', 'All', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']]
       : [['all', 'All automations', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']];
     placePicker(doc, types, filter, function (k) {
       go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k));
@@ -598,7 +614,7 @@
   }
 
   function executions(project, parts) {
-    var doc = frag(parts.p_executions);
+    var doc = frag(project === 'overview' ? parts.g_executions : parts.p_executions);
     swapHeader(doc, project, parts);
     return { doc: doc, lists: [projectTabs(doc, project, 'executions')] };
   }
@@ -686,9 +702,9 @@
         var project = seg[0];
         var out;
         if (project === 'insights') { out = { doc: frag(parts.g_insights), lists: [] }; setSidebar('insights'); }
-        else if (project === 'overview') { out = overviewExecutions(parts); setSidebar('overview'); }
+        else if (project === 'overview' && mode === 'today') { out = overviewExecutions(parts); setSidebar('overview'); }
         else {
-          if (project !== 'marketing') project = 'personal';
+          if (project !== 'marketing' && project !== 'overview') project = 'personal';
           var page = seg[1] || (mode === 'today' ? 'workflows' : 'automations');
           if (mode === 'today') out = today(project, page, parts);
           else if (page === 'resources') out = resources(project, parts, seg[2] || 'data-tables');
@@ -729,7 +745,7 @@
   var modeSwitch = document.createElement('div');
   modeSwitch.className = 'ia-mode';
   modeSwitch.innerHTML = '<button type="button" value="today">Today</button><button type="button" value="proposal">Proposal</button>' +
-    '<span class="ia-mode-sep"></span><button type="button" data-picker="select">Select</button><button type="button" data-picker="segment">Segment</button>';
+    '<span class="ia-mode-sep"></span><button type="button" data-picker="select">Select</button><button type="button" data-picker="segment">Segment</button><button type="button" data-picker="chips">Chips</button>';
   modeSwitch.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
@@ -743,7 +759,8 @@
     try { localStorage.setItem('ia-mode', mode); } catch (err) { /* storage blocked */ }
     var seg = location.hash.replace(/^#\/?/, '').split('/');
     var project = seg[0] === 'marketing' ? 'marketing' : seg[0] || 'personal';
-    if (project === 'overview' || project === 'insights') { render(); return; }
+    if (project === 'insights') { render(); return; }
+    if (project === 'overview') { go('#/overview/' + (mode === 'today' ? 'executions' : 'automations')); return; }
     go('#/' + project + '/' + (mode === 'today' ? 'workflows' : 'automations'));
   });
   document.body.appendChild(modeSwitch);
