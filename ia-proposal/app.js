@@ -1,0 +1,423 @@
+/* IA proposal prototype: composes live-page snapshots (frags/) into the proposed Projects IA.
+   Only structure changes; every element keeps the app's own classes, so hover, pressed and
+   focus states come from the real n8n CSS. */
+(function () {
+  'use strict';
+
+  var cache = {};
+  function load(name) {
+    if (!cache[name]) {
+      cache[name] = fetch('frags/' + name + '.html').then(function (r) { return r.text(); });
+    }
+    return cache[name];
+  }
+  function frag(html) {
+    var t = document.createElement('template');
+    t.innerHTML = html;
+    return t.content;
+  }
+  function $(root, sel) { return root.querySelector(sel); }
+  function $$(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+  function tid(id) { return '[data-test-id="' + id + '"]'; }
+  function remove(root, sel) { $$(root, sel).forEach(function (n) { n.remove(); }); }
+
+  var view = document.getElementById('ia-view');
+  var mode = 'proposal'; // or 'today'
+  try { mode = localStorage.getItem('ia-mode') || 'proposal'; } catch (e) { /* storage blocked */ }
+
+  /* ---------- tabs ---------- */
+  var tabTemplate = null; // a single inactive tab item from the live tabs
+  function buildTabs(tabsRoot, items, activeKey, onPick) {
+    var list = $(tabsRoot, '[role="tablist"]');
+    var indicator = $(list, '._indicator_1lyqh_683');
+    $$(list, '._tabItem_1lyqh_710').forEach(function (n) { n.remove(); });
+    items.forEach(function (it) {
+      var item = tabTemplate.cloneNode(true);
+      item.id = 'ia-tab-' + it.key;
+      item.setAttribute('data-test-id', 'tab-' + it.key);
+      var a = $(item, 'a');
+      var on = it.key === activeKey;
+      a.setAttribute('data-state', on ? 'active' : 'inactive');
+      a.setAttribute('aria-selected', on ? 'true' : 'false');
+      a.className = (on ? 'router-link-active router-link-exact-active ' : '') + '_tab_1lyqh_609';
+      if (on) { a.setAttribute('aria-current', 'page'); a.setAttribute('data-active', ''); }
+      else { a.removeAttribute('aria-current'); a.removeAttribute('data-active'); }
+      $(a, '._label_1lyqh_833').textContent = it.label;
+      remove(a, '.n8n-badge');
+      a.addEventListener('click', function (e) { e.preventDefault(); onPick(it.key); });
+      list.insertBefore(item, indicator);
+    });
+    return list;
+  }
+  function placeIndicator(list) {
+    var active = $(list, 'a[data-state="active"]');
+    var ind = $(list, '._indicator_1lyqh_683');
+    if (!active || !ind) return;
+    var item = active.parentElement;
+    ind.style.setProperty('--reka-tabs-indicator-size', item.offsetWidth + 'px');
+    ind.style.setProperty('--reka-tabs-indicator-position', item.offsetLeft + 'px');
+  }
+
+  /* ---------- sidebar ---------- */
+  var sideItems = {
+    overview: tid('project-home-menu-item'),
+    personal: tid('project-personal-menu-item'),
+    marketing: tid('project-menu-item'),
+    insights: tid('main-sidebar-insights')
+  };
+  function setSidebar(key) {
+    Object.keys(sideItems).forEach(function (k) {
+      var a = $(document, sideItems[k] + ' a');
+      if (!a) return;
+      var on = k === key;
+      a.classList.toggle('_active_15oet_601', on);
+      a.classList.toggle('router-link-active', on);
+      a.classList.toggle('router-link-exact-active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+  Object.keys(sideItems).forEach(function (k) {
+    var a = $(document, sideItems[k] + ' a');
+    if (!a) return;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      go(k === 'overview' ? '#/overview/executions' : k === 'insights' ? '#/insights' : '#/' + k + '/' + (mode === 'today' ? 'workflows' : 'automations'));
+    });
+  });
+
+  /* ---------- project header ---------- */
+  function headerBlock(doc) {
+    var h = $(doc, '._projectHeader_e1k9j_113');
+    return h ? h.parentElement : null;
+  }
+  function swapHeader(doc, project, parts) {
+    var src = headerBlock(frag(project === 'marketing' ? parts.t_workflows : parts.p_workflows));
+    var dst = headerBlock(doc);
+    if (src && dst) $(dst, '._projectHeader_e1k9j_113').replaceWith($(src, '._projectHeader_e1k9j_113'));
+    // list breadcrumb starts at the project
+    if (project === 'marketing') {
+      var crumb = $(doc, tid('home-project') + ' a');
+      var icon = $(doc, '._projectHeader_e1k9j_113 svg');
+      if (crumb) {
+        var old = $(crumb, 'svg');
+        if (old && icon) {
+          var ni = icon.cloneNode(true);
+          ['width', 'height', 'class'].forEach(function (k) { if (old.hasAttribute(k)) ni.setAttribute(k, old.getAttribute(k)); });
+          old.replaceWith(ni);
+        }
+        var walker = document.createTreeWalker(crumb, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          if (walker.currentNode.nodeValue.trim() === 'Personal') walker.currentNode.nodeValue = walker.currentNode.nodeValue.replace('Personal', 'Marketing ops');
+        }
+      }
+    }
+  }
+
+  /* ---------- create menu ---------- */
+  var menuHtml = '';
+  var openMenu = null;
+  function closeMenu() {
+    if (!openMenu) return;
+    openMenu.trigger.setAttribute('aria-expanded', 'false');
+    openMenu.trigger.setAttribute('data-state', 'closed');
+    openMenu.el.remove();
+    openMenu = null;
+  }
+  function wireCreateMenu(root) {
+    var trigger = $(root, tid('add-resource') + ' button');
+    if (!trigger) return;
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (openMenu) { closeMenu(); return; }
+      var wrap = document.createElement('div');
+      wrap.className = 'ia-popper';
+      wrap.appendChild(frag(menuHtml));
+      document.body.appendChild(wrap);
+      var r = trigger.getBoundingClientRect();
+      var group = trigger.closest(tid('add-resource-buttons')) || trigger;
+      var gr = group.getBoundingClientRect();
+      wrap.style.top = (r.bottom + 4) + 'px';
+      wrap.style.left = (gr.right - wrap.firstElementChild.offsetWidth) + 'px';
+      trigger.setAttribute('aria-expanded', 'true');
+      trigger.setAttribute('data-state', 'open');
+      openMenu = { el: wrap, trigger: trigger };
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (openMenu && !openMenu.el.contains(e.target)) closeMenu();
+  });
+
+  /* ---------- views ---------- */
+  var PROJECT_TABS = {
+    marketing: [
+      { key: 'automations', label: 'Automations' },
+      { key: 'resources', label: 'Resources' },
+      { key: 'credentials', label: 'Credentials' },
+      { key: 'settings', label: 'Project settings' }
+    ],
+    personal: [
+      { key: 'automations', label: 'Automations' },
+      { key: 'resources', label: 'Resources' },
+      { key: 'credentials', label: 'Credentials' },
+      { key: 'settings', label: 'Settings' }
+    ]
+  };
+  var RESOURCE_TABS = [
+    { key: 'data-tables', label: 'Data tables' },
+    { key: 'variables', label: 'Variables' },
+    { key: 'mcp-servers', label: 'MCP servers' },
+    { key: 'skills', label: 'Skills' }
+  ];
+
+  function projectTabs(doc, project, active) {
+    var tabs = $(doc, tid('project-tabs'));
+    return buildTabs(tabs, PROJECT_TABS[project], active, function (k) {
+      go('#/' + project + '/' + (k === 'resources' ? 'resources/data-tables' : k));
+    });
+  }
+
+  function typeBadge(card, label) {
+    var actions = $(card, '[data-test-id="card-append"] > div');
+    if (!actions) return;
+    var b = document.createElement('span');
+    b.className = 'n8n-badge _badge_1gjr7_7 _outline_1gjr7_119 _xsmall_1gjr7_63';
+    b.innerHTML = '<span class="n8n-text _step-2xs_1txi9_46 _bold_1txi9_1 _label_1gjr7_31">' + label + '</span>';
+    actions.insertBefore(b, actions.firstChild);
+  }
+
+  function automations(project, parts, filter) {
+    var doc = frag(parts.p_workflows);
+    remove(doc, tid('resources-list-filters-applied-info'));
+    var items = $(doc, '._listItems_1bzm6_185');
+    var rows = Array.prototype.slice.call(items.children);
+    rows.forEach(function (r) {
+      r.setAttribute('data-ia-type', $(r, tid('folder-card')) ? 'folder' : 'workflow');
+    });
+    // agents from the live Agents page, mixed in by last updated
+    var agentDoc = frag(parts.p_agents);
+    var agentRows = $$(agentDoc, tid('agent-card')).map(function (c) {
+      var row = c.parentElement.parentElement;
+      row.setAttribute('data-ia-type', 'agent');
+      typeBadge(c, 'Agent');
+      return row;
+    });
+    // apps: same card as a workflow, renamed
+    var wfRows = rows.filter(function (r) { return r.getAttribute('data-ia-type') === 'workflow'; });
+    var apps = ['Campaign request form', 'Event sign-up page'].map(function (name, i) {
+      var row = wfRows[i + 2].cloneNode(true);
+      row.setAttribute('data-ia-type', 'app');
+      var card = $(row, tid('resources-list-item-workflow'));
+      $(card, tid('workflow-card-name')).textContent = name + ' ';
+      remove(card, tid('workflow-card-dependencies'));
+      typeBadge(card, 'App');
+      return row;
+    });
+    var folders = rows.filter(function (r) { return r.getAttribute('data-ia-type') === 'folder'; });
+    var mixed = [];
+    var a = 0;
+    wfRows.forEach(function (r, i) {
+      mixed.push(r);
+      if (i % 2 === 0 && a < agentRows.length) mixed.push(agentRows[a++]);
+      if (i === 3) mixed.push(apps[0]);
+      if (i === 8) mixed.push(apps[1]);
+    });
+    while (a < agentRows.length) mixed.push(agentRows[a++]);
+    items.innerHTML = '';
+    folders.concat(mixed).forEach(function (r) { items.appendChild(r); });
+
+    // type filter, under the search row
+    var filtersRow = $(doc, '._filters-row_1bzm6_122');
+    var chips = document.createElement('div');
+    chips.className = 'ia-type-filter';
+    [['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']].forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'button _button_uctyu_7 ' + (f[0] === filter ? '_outline_uctyu_132' : '_ghost_uctyu_162') + ' _small_uctyu_65';
+      b.setAttribute('aria-pressed', f[0] === filter ? 'true' : 'false');
+      b.innerHTML = '<div class="_button-inner_uctyu_254"><span>' + f[1] + '</span></div>';
+      b.addEventListener('click', function () { go('#/' + project + '/automations' + (f[0] === 'all' ? '' : '/' + f[0])); });
+      chips.appendChild(b);
+    });
+    filtersRow.parentNode.insertBefore(chips, filtersRow.nextSibling);
+    if (filter !== 'all') {
+      $$(items, '[data-ia-type]').forEach(function (r) {
+        var t = r.getAttribute('data-ia-type');
+        if (t !== 'folder' && t !== filter) r.remove();
+      });
+    }
+    var shown = $$(items, '[data-ia-type]').length;
+    $$(doc, tid('pagination-total')).forEach(function (n) { n.textContent = 'Total ' + shown; });
+    swapHeader(doc, project, parts);
+    var list = projectTabs(doc, project, 'automations');
+    return { doc: doc, lists: [list] };
+  }
+
+  // copy from n8n's own strings (mcpServers.empty.*, settings.context.skills.empty.*)
+  function emptyState(parts, heading, text, button, icon) {
+    var e = $(frag(parts.t_workflows), tid('empty-resources-list'));
+    $(e, '._heading_1m2gr_35 span').textContent = heading;
+    $(e, '._description_1m2gr_39 span').textContent = text;
+    $(e, 'button span').textContent = button;
+    var slot = $(e, '._icon_1m2gr_14');
+    if (icon) { slot.innerHTML = ''; slot.appendChild(icon); } else slot.remove();
+    return e;
+  }
+
+  function resources(project, parts, sub) {
+    var src = sub === 'variables' ? parts.p_variables : parts.p_datatables;
+    var doc = frag(src);
+    var main = $(doc, '._content_172vb_134');
+    if (sub === 'mcp-servers' || sub === 'skills') {
+      main.innerHTML = '';
+      var box = document.createElement('div');
+      box.className = '_wrapper_183my_1';
+      var mcpIcon = $(frag(parts.p_agents), tid('agent-card-mcp') + ' svg');
+      if (mcpIcon) { mcpIcon.setAttribute('width', '40'); mcpIcon.setAttribute('height', '40'); }
+      box.appendChild(sub === 'mcp-servers'
+        ? emptyState(parts, 'Package workflows into an MCP server', 'Share one server with your team and their AI clients, with only the tools you choose.', 'Create MCP server', mcpIcon)
+        : emptyState(parts, 'No skills yet', 'Add a skill by hand or upload a SKILL.md file. Agents that have access to the skill can then use it.', 'Create skills'));
+      main.appendChild(box);
+    }
+    // second row of tabs: the same tabs component
+    var sub_ = $(frag(parts.p_workflows), tid('project-tabs'));
+    sub_.setAttribute('data-test-id', 'resource-tabs');
+    sub_.classList.add('ia-subtabs');
+    var subList = buildTabs(sub_, RESOURCE_TABS, sub, function (k) { go('#/' + project + '/resources/' + k); });
+    main.insertBefore(sub_, main.firstChild);
+    swapHeader(doc, project, parts);
+    var list = projectTabs(doc, project, 'resources');
+    return { doc: doc, lists: [list, subList] };
+  }
+
+  function credentials(project, parts) {
+    var doc = frag(parts.p_credentials);
+    remove(doc, tid('resources-list-filters-applied-info'));
+    swapHeader(doc, project, parts);
+    return { doc: doc, lists: [projectTabs(doc, project, 'credentials')] };
+  }
+
+  function settings(project, parts) {
+    var doc = frag(parts.t_settings);
+    if (project === 'personal') {
+      swapHeader(doc, project, parts);
+      var form = $(doc, 'form');
+      $$(form, ':scope > *').forEach(function (n) {
+        if (n.getAttribute('data-test-id') !== 'project-self-healing') n.remove();
+      });
+      $(doc, '._headerRow_12zdg_31 h1').textContent = 'Settings';
+      remove(doc, '._headerButtons_12zdg_38');
+    }
+    return { doc: doc, lists: [projectTabs(doc, project, 'settings')] };
+  }
+
+  function overviewExecutions(parts) {
+    var doc = frag(parts.g_executions);
+    var tabs = $(doc, tid('project-tabs'));
+    // project filter, the same select Insights uses
+    var sel = $(frag(parts.g_insights), '._projectSelect_1xu2k_86');
+    var right = $(doc, '._execHeaderRight_9tell_145');
+    if (sel && right) {
+      sel.classList.add('ia-project-filter');
+      right.insertBefore(sel, right.firstChild);
+    }
+    $$(tabs, 'a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+    return { doc: doc, lists: [$(tabs, '[role="tablist"]')] };
+  }
+
+  /* ---------- today: the live pages, unchanged ---------- */
+  var TODAY = {
+    'ProjectsWorkflows': 'workflows', 'ProjectAgents': 'agents', 'ProjectsCredentials': 'credentials',
+    'ProjectsExecutions': 'executions', 'ProjectsVariables': 'variables', 'project-data-tables': 'data-tables',
+    'personal-self-healing': 'self-healing', 'ProjectSettings': 'settings'
+  };
+  var TODAY_FRAG = {
+    workflows: 'p_workflows', agents: 'p_agents', credentials: 'p_credentials', executions: 'p_executions',
+    variables: 'p_variables', 'data-tables': 'p_datatables', 'self-healing': 'p_selfhealing', settings: 't_settings'
+  };
+  function today(project, page, parts) {
+    var name = TODAY_FRAG[page] || 'p_workflows';
+    if (project === 'marketing' && page === 'workflows') name = 't_workflows';
+    if (project === 'personal' && page === 'settings') page = 'workflows', name = 'p_workflows';
+    var doc = frag(parts[name]);
+    remove(doc, tid('resources-list-filters-applied-info'));
+    if (project === 'marketing' && name.indexOf('p_') === 0) {
+      swapHeader(doc, project, parts);
+      var tabs = $(doc, tid('project-tabs'));
+      tabs.replaceWith($(frag(parts.t_workflows), tid('project-tabs')));
+    }
+    var list = $(doc, tid('project-tabs') + ' [role="tablist"]');
+    $$(list, '._tabItem_1lyqh_710').forEach(function (item) {
+      var key = TODAY[item.id];
+      var a = $(item, 'a');
+      var on = key === page;
+      a.setAttribute('data-state', on ? 'active' : 'inactive');
+      a.setAttribute('aria-selected', on ? 'true' : 'false');
+      a.classList.toggle('router-link-active', on);
+      a.classList.toggle('router-link-exact-active', on);
+      a.addEventListener('click', function (e) { e.preventDefault(); if (key) go('#/' + project + '/' + key); });
+    });
+    return { doc: doc, lists: [list] };
+  }
+
+  /* ---------- router ---------- */
+  var ALL = ['p_workflows', 'p_agents', 'p_credentials', 'p_datatables', 'p_variables', 'p_executions',
+    'p_selfhealing', 't_workflows', 't_settings', 'g_executions', 'g_insights'];
+  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+
+  function render() {
+    closeMenu();
+    var parts = {};
+    Promise.all(ALL.map(function (n) { return load(n).then(function (h) { parts[n] = h; }); }))
+      .then(function () {
+        if (!tabTemplate) {
+          var t = $(frag(parts.p_workflows), tid('tab-ProjectsCredentials'));
+          tabTemplate = t;
+        }
+        var seg = (location.hash.replace(/^#\/?/, '') || 'personal/' + (mode === 'today' ? 'workflows' : 'automations')).split('/');
+        var project = seg[0];
+        var out;
+        if (project === 'insights') { out = { doc: frag(parts.g_insights), lists: [] }; setSidebar('insights'); }
+        else if (project === 'overview') { out = overviewExecutions(parts); setSidebar('overview'); }
+        else {
+          if (project !== 'marketing') project = 'personal';
+          var page = seg[1] || (mode === 'today' ? 'workflows' : 'automations');
+          if (mode === 'today') out = today(project, page, parts);
+          else if (page === 'resources') out = resources(project, parts, seg[2] || 'data-tables');
+          else if (page === 'credentials') out = credentials(project, parts);
+          else if (page === 'settings') out = settings(project, parts);
+          else out = automations(project, parts, seg[1] === 'automations' && seg[2] ? seg[2] : 'all');
+          setSidebar(project);
+        }
+        // the snapshot caught the sort select before its label rendered
+        $$(out.doc, tid('resources-list-sort') + ' input').forEach(function (i) { i.setAttribute('value', 'Sort by last updated'); });
+        view.innerHTML = '';
+        view.appendChild(out.doc);
+        out.lists.forEach(function (l) { if (l) placeIndicator(l); });
+        wireCreateMenu(view);
+        modeSwitch.querySelectorAll('button').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.value === mode ? 'true' : 'false');
+        });
+        load('menu').then(function (h) { menuHtml = h; });
+      });
+  }
+
+  /* ---------- Today / Proposal switch (outside the app UI) ---------- */
+  var modeSwitch = document.createElement('div');
+  modeSwitch.className = 'ia-mode';
+  modeSwitch.innerHTML = '<button type="button" value="today">Today</button><button type="button" value="proposal">Proposal</button>';
+  modeSwitch.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    mode = b.value;
+    try { localStorage.setItem('ia-mode', mode); } catch (err) { /* storage blocked */ }
+    var seg = location.hash.replace(/^#\/?/, '').split('/');
+    var project = seg[0] === 'marketing' ? 'marketing' : seg[0] || 'personal';
+    if (project === 'overview' || project === 'insights') { render(); return; }
+    go('#/' + project + '/' + (mode === 'today' ? 'workflows' : 'automations'));
+  });
+  document.body.appendChild(modeSwitch);
+
+  window.addEventListener('hashchange', render);
+  window.addEventListener('resize', function () { $$(view, '[role="tablist"]').forEach(placeIndicator); });
+  render();
+})();

@@ -1,0 +1,31 @@
+/* Only what the composition needs. App styles come from assets/. */
+#ia-view { display: contents; }
+
+/* type filter under the search row */
+.ia-type-filter { display: flex; gap: var(--spacing--4xs, 4px); margin-top: var(--spacing--xs, 12px); }
+
+/* Resources sub-tabs: same tabs component, sits above the list */
+.ia-subtabs { margin-bottom: var(--spacing--sm, 16px); }
+._content_172vb_134:has(> .ia-subtabs) { grid-template-rows: auto 1fr; }
+
+/* project filter on Overview > Executions */
+.ia-project-filter { display: flex; align-items: center; gap: var(--spacing--2xs, 8px); }
+.ia-project-filter > button { display: none; }
+
+/* create menu, positioned under its trigger */
+.ia-popper { position: fixed; z-index: 2000; }
+
+/* Today / Proposal switch, outside the product UI */
+.ia-mode {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 3000;
+  display: flex; padding: 3px; gap: 2px;
+  background: #fff; border: 1px solid #e1e1e5; border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+  font: 500 13px/1 Inter, system-ui, sans-serif;
+}
+.ia-mode button {
+  font: inherit; border: 0; background: none; color: #555; cursor: pointer;
+  padding: 7px 12px; border-radius: 6px;
+}
+.ia-mode button:hover { background: #f4f4f6; color: #222; }
+.ia-mode button[aria-pressed="true"] { background: #1f1f23; color: #fff; }
