@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pink usage</title>
 <link rel="stylesheet" href="styles/ds-tokens.css?v=1">
+<link rel="stylesheet" href="styles/ds-tokens-dark.css?v=1">
 <style>
 @font-face { font-family: Geist; font-style: normal; font-weight: 100 900; font-display: swap; src: url('styles/fonts/Geist-Variable.woff2') format('woff2'); }
 :root { color-scheme: light; }
@@ -144,13 +145,29 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 @keyframes ldsk { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
 
 /* lightbox */
+/* dark theme: frames get the DS dark tokens; Proposed also remaps the light pinks to dark tints */
+.pg.theme-dark { --pulse-rgb: 255, 255, 255; --ink: var(--color--neutral-white); --ink-inv: var(--color--neutral-900); }
+.pg.theme-dark.pkd {
+  --color--pink-50: var(--color--pink-950);
+  --color--pink-100: color-mix(in srgb, var(--color--pink-900) 55%, var(--color--pink-950));
+  --color--pink-150: var(--color--pink-900);
+  --color--pink-300: var(--color--pink-800);
+  --color--pink-600: var(--color--pink-400);
+  --on-pink: var(--color--neutral-white);
+}
+.theme-sw { display: flex; align-items: center; gap: 2px; margin-left: auto; padding: 2px; border-radius: var(--radius--2xs); background: var(--color--foreground); align-self: center; }
+.theme-sw button { border: 0; background: transparent; padding: 0 var(--spacing--xs); height: 28px; border-radius: var(--radius--3xs); font: inherit; font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); color: var(--text-color--subtle); cursor: pointer; }
+.theme-sw button.on { background: var(--color--foreground--tint-2); color: var(--text-color); }
+.top-in { display: flex; }
+.dark-note { display: none; margin-bottom: var(--spacing--md); }
+.dark-view .dark-note { display: block; }
 .lb { position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, var(--color--neutral-900) 70%, transparent); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
 .lb.on { display: flex; }
 .lb .holder { position: relative; overflow: hidden; border-radius: var(--radius--xs); box-shadow: var(--shadow--xl); }
 .lb .holder > .pg { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 
 /* ========== product page (fixed design size, scaled) ========== */
-.pg { width: 1200px; height: 720px; display: flex; background: var(--color--neutral-50); overflow: hidden; font-size: var(--font-size--sm); color: var(--text-color); text-align: left; }
+.pg { --pulse-rgb: 40, 40, 40; --ink: var(--color--neutral-900); --ink-inv: #fff; --on-pink: var(--color--neutral-900); width: 1200px; height: 720px; display: flex; background: var(--color--background--light-2); overflow: hidden; font-size: var(--font-size--sm); color: var(--text-color); text-align: left; }
 .pg.center { align-items: center; justify-content: center; }
 /* main sidebar */
 .sb { width: 200px; flex: none; background: var(--background--surface); border-right: var(--border); display: flex; flex-direction: column; padding: var(--spacing--2xs) var(--spacing--3xs); gap: 2px; position: relative; }
@@ -301,9 +318,9 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .dclose { width: 24px; height: 24px; border-radius: var(--radius); display: grid; place-items: center; color: var(--text-color); flex: none; }
 .dlg.wide { width: 640px; }
 .dlg .dh { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing--sm); }
-.dlg .dtt { font-size: var(--font-size--lg); font-weight: var(--font-weight--medium); line-height: var(--line-height--xl); color: var(--color--neutral-900); display: flex; align-items: center; gap: var(--spacing--xs); }
+.dlg .dtt { font-size: var(--font-size--lg); font-weight: var(--font-weight--medium); line-height: var(--line-height--xl); color: var(--ink, var(--color--neutral-900)); display: flex; align-items: center; gap: var(--spacing--xs); }
 .dlg .dsub { font-size: var(--font-size--2xs); color: var(--text-color--subtle); font-weight: var(--font-weight--regular); }
-.dlg .dd { color: var(--color--neutral-800); line-height: 1.25; }
+.dlg .dd { color: var(--text-color); line-height: 1.25; }
 .dlg .df { display: flex; justify-content: flex-end; gap: var(--spacing--2xs); margin-top: var(--spacing--md); align-items: center; }
 .dlg .df .lft { margin-right: auto; }
 .dlg .db { display: flex; flex-direction: column; gap: var(--spacing--sm); margin-top: var(--spacing--xs); }
@@ -339,6 +356,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
     <a href="#focus">Focus</a>
     <a href="#ideas">Ideas to try</a>
   </nav>
+  <div class="theme-sw" role="tablist" aria-label="Theme"><button class="on" data-theme="light">Light theme</button><button data-theme="dark">Dark theme</button></div>
 </div></div>
 
 <main class="wrap">
@@ -347,6 +365,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <p>Today pink is only on the main create button, switches and the chat send. The proposal makes pink the accent for anything selected, active or on, across the same components. Buttons still follow Button rules: one pink action per screen.</p>
 </header>
 
+<div class="callout dark-note"><span class="msg"><span>Dark theme: every example uses the product's own dark tokens. In Proposed, the light pinks swap for the dark end of the same scale (pink-50 → pink-950, pink-150 → pink-900, pink-300 → pink-800), edges and rings use pink-400 instead of pink-600 so they stay visible, and text on pink turns white. Pink-500 itself, the brand button, does not change. Captions describe the light theme.</span></span></div>
 <div class="sum">
   <div class="row"><span>#</span><span>Component</span><span>Today</span><span>Proposed</span></div>
   <div class="row"><span class="n">1</span><span>Checkbox</span><span class="d">Black when checked</span><span class="d">Pink when checked</span></div>
@@ -474,7 +493,7 @@ function execSel() {
   return `<div class="tb"><span class="crumb" style="display:flex;gap:6px;align-items:center">No active executions ${I('info', 14)}</span>${B('', 'outline', { icon: 'funnel' })}</div>
   <div class="dt" style="position:relative"><div class="tr th" style="${cols}"><span class="cb"></span><span>Workflow</span><span>Status</span><span>Started</span><span>Run Time</span><span>Exec. ID</span><span></span><span></span></div>
   ${rows.map(([w, d, r, id, sel]) => `<div class="tr${sel ? ' sel' : ''}" style="${cols}"><span class="cb${sel ? ' on' : ''}"></span><span>${w}</span><span class="st ok">${I('ccheck', 14)}<span style="color:var(--text-color)">Success</span></span><span>${d}</span><span>${r}</span><span>${id}</span><span></span><span class="end">${dotsBtn('', 'outline')}</span></div>`).join('')}</div>
-  <div style="position:absolute;left:50%;bottom:24px;transform:translateX(-30%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--color--neutral-900);color:#fff;border-radius:10px;font-size:var(--font-size--xs)">2 rows selected ${B('Delete', '', { s: 'sm', st: 'background:#fff' })}${B('Clear selection', '', { s: 'sm', st: 'background:#fff' })}</div>`;
+  <div style="position:absolute;left:50%;bottom:24px;transform:translateX(-30%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--ink);color:var(--ink-inv);border-radius:10px;font-size:var(--font-size--xs)">2 rows selected ${B('Delete', '', { s: 'sm', st: 'background:var(--ink-inv);color:var(--ink)' })}${B('Clear selection', '', { s: 'sm', st: 'background:var(--ink-inv);color:var(--ink)' })}</div>`;
 }
 const radioC = (on, label, extra = '') => `<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:flex-start"><span class="rd${on ? ' on' : ''}"></span><span>${label}</span></div>${extra}</div>`;
 function userDlgPk() {
@@ -513,14 +532,14 @@ function focusSheet() {
     ${cell('Card', `<div class="card fx" style="width:220px"><div class="body"><span class="ti">Sync CRM leads</span><span class="mt">Last updated 2 hours ago</span></div></div>`)}
   </div>`;
 }
-const sheet = (inner, dark, z = 2) => `<div class="pg" style="background:${dark ? '#151517' : 'var(--background--surface)'};color:${dark ? '#eee' : 'inherit'};display:flex;align-items:center;justify-content:center"><div style="zoom:${z};display:flex;flex-direction:column;gap:28px">${inner}</div></div>`;
+const sheet = (inner, dark, z = 2) => `<div class="pg" style="background:${dark ? '#151517' : 'var(--background--surface)'};color:${dark ? '#eee' : 'var(--text-color)'};display:flex;align-items:center;justify-content:center"><div style="zoom:${z};display:flex;flex-direction:column;gap:28px">${inner}</div></div>`;
 const lbl = t => `<span style="font-size:var(--font-size--xs);color:var(--text-color--subtle)">${t}</span>`;
 const row = (label, html) => `<div style="display:flex;flex-direction:column;gap:10px">${lbl(label)}<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${html}</div></div>`;
 const btnState = (txt, bg, fg, extra = '') => `<span class="btn" style="background:${bg};color:${fg};${extra}">${txt}</span>`;
 function ideaPressed(proposed) {
-  const pressed = proposed ? btnState('Save', 'var(--color--pink-300)', 'var(--color--neutral-900)', 'box-shadow:inset 0 0 0 1.5px var(--color--pink-600)') : btnState('Save', 'color-mix(in srgb, var(--color--neutral-900), white 18%)', '#fff');
-  return sheet(`${row('Solid button: default, hover, pressed', btnState('Save', 'var(--color--neutral-900)', '#fff') + btnState('Save', 'color-mix(in srgb, var(--color--neutral-900), white 10%)', '#fff') + pressed)}
-  ${row('Outline button: default, pressed', B('Cancel', 'outline') + (proposed ? btnState('Cancel', 'var(--color--pink-150)', 'var(--color--neutral-900)', 'box-shadow:inset 0 0 0 1.5px var(--color--pink-600)') : btnState('Cancel', 'var(--background--active, #eee)', 'var(--color--neutral-900)', 'box-shadow:inset 0 0 0 1px var(--border-color)')))}`);
+  const pressed = proposed ? btnState('Save', 'var(--color--pink-300)', 'var(--on-pink)', 'box-shadow:inset 0 0 0 1.5px var(--color--pink-600)') : btnState('Save', 'color-mix(in srgb, var(--ink), var(--ink-inv) 18%)', 'var(--ink-inv)');
+  return sheet(`${row('Solid button: default, hover, pressed', btnState('Save', 'var(--ink)', 'var(--ink-inv)') + btnState('Save', 'color-mix(in srgb, var(--ink), var(--ink-inv) 10%)', 'var(--ink-inv)') + pressed)}
+  ${row('Outline button: default, pressed', B('Cancel', 'outline') + (proposed ? btnState('Cancel', 'var(--color--pink-150)', 'var(--on-pink)', 'box-shadow:inset 0 0 0 1.5px var(--color--pink-600)') : btnState('Cancel', 'var(--background--active, #eee)', 'var(--ink)', 'box-shadow:inset 0 0 0 1px var(--border-color)')))}`);
 }
 function ideaPinkBtn(proposed) {
   const v = (bg, t) => `<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">${btnState('Create workflow', bg, 'var(--color--neutral-900)')}${lbl(t)}</div>`;
@@ -586,18 +605,18 @@ function ditherAv(name, size) {
   const ini = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const fs = size >= 40 ? 11 : size >= 28 ? 10 : 7;
   const id = 'dav' + (avN++);
-  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex:none"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" shape-rendering="crispEdges" style="display:block"><defs><clipPath id="${id}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${size}" height="${size}" style="fill:var(--color--pink-50)"/>${rects}</g></svg><span style="position:absolute;font-size:${fs}px;font-weight:var(--font-weight--medium);color:var(--color--neutral-900)">${ini}</span></span>`;
+  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex:none"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" shape-rendering="crispEdges" style="display:block"><defs><clipPath id="${id}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="${size}" height="${size}" style="fill:var(--color--pink-50)"/>${rects}</g></svg><span style="position:absolute;font-size:${fs}px;font-weight:var(--font-weight--medium);color:var(--on-pink)">${ini}</span></span>`;
 }
 const AV_NAMES = ['Alex Kim', 'Sunny Side', 'Priya Shah', 'Noah Berg', 'Sam Ortiz'];
 function ideaAvatar(proposed) {
   const av = (nm, size) => proposed ? ditherAv(nm, size) : marble(nm, AV_LIVE, size, false);
   const set = size => AV_NAMES.map(nm => av(nm, size)).join('');
-  const side = `<div class="sb-user" style="width:220px;border-top:0;background:var(--background--surface);border:var(--border);border-radius:var(--radius--xs)">${av('Alex Kim', 20)}<span>Alex Kim</span>${I('updown', 14)}</div>`;
+  const side = `<div class="sb-user" style="width:220px;border-top:0;background:var(--background--surface);color:var(--text-color);border:var(--border);border-radius:var(--radius--xs)">${av('Alex Kim', 20)}<span>Alex Kim</span>${I('updown', 14)}</div>`;
   return sheet(`${row('Large, 48px', set(48))}${row('Medium, 40px', set(40))}${row('Sidebar, 20px', side)}`, false, 1.6);
 }
 
 /* ---------- badge: the pink "primary" badge is the filter count; checked live ---------- */
-const filterBtn = (n, proposed) => `<button class="btn outline" style="box-shadow:inset 0 0 0 1px var(--color--neutral-900);gap:6px;padding:0 6px 0 10px">${I('funnel', 14)}<span style="display:inline-grid;place-items:center;min-width:22px;height:24px;border-radius:6px;font-size:10px;font-weight:var(--font-weight--medium);color:var(--color--neutral-black);background:${proposed ? 'var(--color--pink-150)' : 'var(--color--pink-500)'};${proposed ? '' : 'box-shadow:var(--shadow--xs)'}">${n}</span></button>`;
+const filterBtn = (n, proposed) => `<button class="btn outline" style="box-shadow:inset 0 0 0 1px var(--ink);gap:6px;padding:0 6px 0 10px">${I('funnel', 14)}<span style="display:inline-grid;place-items:center;min-width:22px;height:24px;border-radius:6px;font-size:10px;font-weight:var(--font-weight--medium);color:${proposed ? 'var(--on-pink)' : 'var(--color--neutral-black)'};background:${proposed ? 'var(--color--pink-150)' : 'var(--color--pink-500)'};${proposed ? '' : 'box-shadow:var(--shadow--xs)'}">${n}</span></button>`;
 function ideaBadge(proposed) {
   const tb = `<div class="tb"><div class="inp ph2 w196">${I('search', 14)}<span class="grow">Search</span></div><div class="inp w196"><span class="grow">Sort by last updated</span>${I('chev', 14)}</div>${filterBtn(1, proposed)}</div>`;
   const html = page(sidebar(), overview({ noToolbar: true, body: tb + wfList }));
@@ -631,10 +650,10 @@ function ideaCharts(proposed) {
 
 /* ---------- data table: pagination on the workflows list, checked live ---------- */
 function ideaTable(proposed) {
-  const grey = 'background:color-mix(in srgb, black 10%, transparent);color:var(--color--neutral-black)';
-  const pinkCur = 'background:var(--color--pink-150);color:var(--color--neutral-black)';
-  const ringGrey = 'outline:2px solid rgba(0, 0, 0, .2)', ringPink = 'outline:2px solid var(--color--pink-600)';
-  const pg = (t, st = '') => `<span style="width:32px;height:32px;border-radius:4px;display:grid;place-items:center;font-size:var(--font-size--sm);color:var(--color--neutral-black);${st}">${t}</span>`;
+  const grey = 'background:color-mix(in srgb, var(--ink) 10%, transparent);color:var(--ink)';
+  const pinkCur = 'background:var(--color--pink-150);color:var(--on-pink)';
+  const ringGrey = 'outline:2px solid var(--focus--outline-color)', ringPink = 'outline:2px solid var(--color--pink-600)';
+  const pg = (t, st = '') => `<span style="width:32px;height:32px;border-radius:4px;display:grid;place-items:center;font-size:var(--font-size--sm);color:var(--ink);${st}">${t}</span>`;
   const arrow = rot => `<span style="width:32px;height:32px;display:grid;place-items:center;transform:rotate(${rot}deg)">${I('chev', 12)}</span>`;
   const pag = (cur, focus, label) => `<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;color:var(--text-color--subtle);font-size:var(--font-size--xs)">${label ? `<span style="margin-right:auto;color:var(--text-color)">${label}</span>` : ''}<span>Total 140</span><span style="opacity:.4">${arrow(90)}</span>${pg('1', cur)}${pg('2', focus)}${pg('3')}${arrow(-90)}<div class="inp" style="width:96px"><span class="grow">50/page</span>${I('chev', 12)}</div></div>`;
   const shortList = `<div class="list">${wfCard('Sync CRM leads to Slack', 'Last updated 2 hours ago | Created 12 March', ['sales'])}${wfCard('Daily KPI report', 'Last updated yesterday | Created 3 February', ['reporting', 'finance'])}</div>`;
@@ -647,15 +666,15 @@ function ideaTable(proposed) {
 
 /* ---------- segment control, slider, pulse: values from the DS source ---------- */
 function ideaControls(proposed) {
-  const seg = `<div style="display:inline-flex;height:32px;padding:2px;gap:2px;border-radius:var(--radius--2xs);background:var(--color--foreground)">${['Day', 'Week', 'Month'].map((t, i) => `<span style="display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--radius--3xs);font-size:var(--font-size--2xs);font-weight:var(--font-weight--medium);${i === 1 ? 'background:var(--color--foreground--tint-2);color:var(--text-color)' : 'color:var(--text-color--subtle)'}${i === 2 ? `;outline:2px solid ${proposed ? 'var(--color--pink-600)' : 'var(--color--neutral-black)'};outline-offset:2px` : ''}">${t}</span>`).join('')}</div>`;
+  const seg = `<div style="display:inline-flex;height:32px;padding:2px;gap:2px;border-radius:var(--radius--2xs);background:var(--color--foreground)">${['Day', 'Week', 'Month'].map((t, i) => `<span style="display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--radius--3xs);font-size:var(--font-size--2xs);font-weight:var(--font-weight--medium);${i === 1 ? 'background:var(--color--foreground--tint-2);color:var(--text-color)' : 'color:var(--text-color--subtle)'}${i === 2 ? `;outline:2px solid ${proposed ? 'var(--color--pink-600)' : 'var(--focus--border-color)'};outline-offset:2px` : ''}">${t}</span>`).join('')}</div>`;
   const grey = 'color-mix(in oklch, var(--background--subtle), black 8%)';
-  const ringToday = 'outline:2px solid var(--color--black-alpha-200, rgba(0,0,0,.2));border-color:var(--color--neutral-black)';
+  const ringToday = 'outline:2px solid var(--focus--outline-color);border-color:var(--focus--border-color)';
   const ringPink = 'outline:2px solid var(--color--pink-600);border-color:var(--color--pink-600)';
   const mkSlider = (fill, focus, mark) => `<div style="display:flex;flex-direction:column;gap:4px;width:260px"><div style="display:flex;justify-content:space-between;font-size:var(--font-size--2xs)"><span>Temperature</span><span style="color:var(--text-color--subtle)">0.6</span></div><div style="position:relative;height:40px;border:1px solid var(--border-color);border-radius:var(--radius--3xs);background:var(--background--subtle);overflow:hidden;${focus}"><div style="position:absolute;left:0;top:0;bottom:0;width:60%;background:${fill};border-radius:0 var(--radius--3xs) var(--radius--3xs) 0"><span style="position:absolute;right:1px;top:1px;bottom:1px;aspect-ratio:1;border-radius:var(--radius--3xs);background:var(--background--surface);box-shadow:var(--shadow--xs);display:grid;place-items:center;color:${mark};font-weight:600">⋮</span></div></div></div>`;
   const sliders = proposed
     ? row('Slider, option A: pink only on keyboard focus', mkSlider(grey, ringPink, 'var(--text-color--disabled)')) + row('Slider, option B: pink fill (pink-150) and pink handle marks', mkSlider('var(--color--pink-150)', '', 'var(--color--pink-600)'))
     : row('Slider, focused with the keyboard', mkSlider(grey, ringToday, 'var(--text-color--disabled)'));
-  const pulse = `<div style="width:120px;height:90px;display:grid;place-items:center"><span class="pls" style="--pc:${proposed ? '255, 145, 172' : '40, 40, 40'}"></span></div>`;
+  const pulse = `<div style="width:120px;height:90px;display:grid;place-items:center"><span class="pls" style="--pc:${proposed ? '255, 145, 172' : 'var(--pulse-rgb)'}"></span></div>`;
   return sheet(`${row('Segment control: Week selected, Month focused with the keyboard', seg)}${sliders}${row('Pulse', pulse)}`, false, proposed ? 1.35 : 1.6);
 }
 
@@ -873,8 +892,8 @@ document.querySelectorAll('.exs').forEach(box => {
   box.dataset.exs.split(' ').forEach(k => {
     const e = EX[k]; if (!e) return;
     html += `<div class="pair"><div class="ex-t">${e.t}</div>
-      <div class="side"><span class="lbl today">Today</span><div class="frame">${e.a}</div><p class="cap">${e.ac}</p></div>
-      ${e.same ? `<div class="side"><span class="lbl proposed">Proposed</span><p class="cap nochange">${e.same}</p></div>` : `<div class="side"><span class="lbl proposed">Proposed</span><div class="frame">${e.b}</div><p class="cap">${e.bc}</p></div>`}</div>`;
+      <div class="side"><span class="lbl today">Today</span><div class="frame" data-s="a">${e.a}</div><p class="cap">${e.ac}</p></div>
+      ${e.same ? `<div class="side"><span class="lbl proposed">Proposed</span><p class="cap nochange">${e.same}</p></div>` : `<div class="side"><span class="lbl proposed">Proposed</span><div class="frame" data-s="b">${e.b}</div><p class="cap">${e.bc}</p></div>`}</div>`;
   });
   box.innerHTML = html;
 });
@@ -885,6 +904,17 @@ function fit() {
   });
 }
 addEventListener('resize', fit); fit();
+
+/* theme switch: frames take the DS dark tokens; Proposed frames also get the dark pink mapping */
+function setTheme(dark) {
+  document.querySelectorAll('.frame').forEach(f => { const pg = f.firstElementChild; if (!pg) return; pg.classList.toggle('theme-dark', dark); pg.classList.toggle('pkd', dark && f.dataset.s === 'b'); });
+  document.querySelectorAll('.theme-sw button').forEach(b => b.classList.toggle('on', (b.dataset.theme === 'dark') === dark));
+  document.body.classList.toggle('dark-view', dark);
+  try { localStorage.setItem('pk-theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+document.querySelectorAll('.theme-sw button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme === 'dark')));
+let startDark = location.hash === '#dark'; try { startDark = startDark || localStorage.getItem('pk-theme') === 'dark'; } catch (e) {}
+if (startDark) setTheme(true);
 if (document.fonts) document.fonts.ready.then(fit);
 
 /* lightbox */
