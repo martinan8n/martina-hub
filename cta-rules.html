@@ -236,6 +236,8 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .dt { background: var(--background--surface); border: var(--border); border-radius: var(--radius--xs); }
 .dt .tr { display: grid; align-items: center; min-height: 44px; padding: 0 var(--spacing--sm); gap: var(--spacing--sm); border-top: var(--border); position: relative; }
 .dt .tr:first-child { border-top: 0; }
+/* live row hover: N8nDataTableServer and N8nTableBase use --color--background--light-2 on tbody tr:hover */
+.dt .tr.hov { background: var(--color--background--light-2) !important; }
 .dt .th { min-height: 36px; background: var(--background--subtle); color: var(--text-color--subtle); font-size: var(--font-size--2xs); font-weight: var(--font-weight--medium); border-radius: var(--radius--xs) var(--radius--xs) 0 0; }
 .dt .mono { font-family: var(--font-family--monospace); font-size: var(--font-size--xs); color: var(--text-color--subtle); }
 .dt .mut { color: var(--text-color--subtle); }
@@ -557,7 +559,7 @@ const wfList = `<div class="list">
 const VARS = [['API_BASE_URL', 'https://api.acme.io'], ['SLACK_CHANNEL', '#alerts'], ['RETRY_LIMIT', '3'], ['REGION', 'eu-west-1'], ['SUPPORT_EMAIL', 'help@acme.io']];
 const varTable = (actions) => `<div class="dt">
   <div class="tr th" style="grid-template-columns:1.1fr 1.2fr 1.4fr .7fr 150px"><span>Key</span><span>Value</span><span>Usage Syntax</span><span>Scope</span><span></span></div>
-  ${VARS.map(([k, v], i) => `<div class="tr" style="grid-template-columns:1.1fr 1.2fr 1.4fr .7fr 150px"><span>${k}</span><span class="mono">${v}</span><span class="mono">{{ $vars.${k} }}</span><span><span class="badge">Global</span></span><span class="end">${actions(i)}</span></div>`).join('')}
+  ${VARS.map(([k, v], i) => `<div class="tr${i === 1 ? ' hov' : ''}" style="grid-template-columns:1.1fr 1.2fr 1.4fr .7fr 150px"><span>${k}</span><span class="mono">${v}</span><span class="mono">{{ $vars.${k} }}</span><span><span class="badge">Global</span></span><span class="end">${actions(i)}</span></div>`).join('')}
 </div>`;
 
 /* ---------- examples ---------- */
@@ -690,7 +692,7 @@ function execTable(today) {
   const cols = 'grid-template-columns:20px 1.9fr .8fr 1.1fr .6fr .5fr 30px ' + (today ? '40px' : '120px');
   const rows = [['Avisos diarios (agenda y pendientes)', 'Dec 15, 11:07:58', '3.809s', '151'], ['buscar_registros', 'Dec 15, 10:55:24', '399ms', '135'], ['buscar_registros', 'Dec 15, 10:54:55', '620ms', '133'], ['Resumen semanal (horas y gastos)', 'Dec 13, 18:18:53', '590ms', '118']];
   return `<div class="dt"><div class="tr th" style="${cols}"><span class="cb"></span><span>Workflow</span><span>Status</span><span>Started</span><span>Run Time</span><span>Exec. ID</span><span></span><span></span></div>
-  ${rows.map(([w, d, r, id], i) => `<div class="tr" style="${cols};background:color-mix(in srgb, var(--color--red-500) 9%, var(--background--surface))"><span class="cb"></span><span>${w}</span><span class="st fail">${I('cx', 14)}<span style="color:var(--text-color)">Error</span></span><span>${d}</span><span>${r}</span><span>${id}</span><span></span><span class="end">${i === 0
+  ${rows.map(([w, d, r, id], i) => `<div class="tr${i === 0 ? ' hov' : ''}" style="${cols};background:color-mix(in srgb, var(--color--red-500) 9%, var(--background--surface))"><span class="cb"></span><span>${w}</span><span class="st fail">${I('cx', 14)}<span style="color:var(--text-color)">Error</span></span><span>${d}</span><span>${r}</span><span>${id}</span><span></span><span class="end">${i === 0
     ? (today ? dotsBtn('hov', 'outline') + menu(['Retry with currently saved workflow (from node with error)', 'Retry with original workflow (from node with error)', 'Delete'], 'right:0;top:32px;min-width:300px')
       : B('Retry', 'ghost', { s: 'sm', right: 'chev', c: 'hov' }) + dotsBtn('') + menu(['Retry with currently saved workflow', 'Retry with original workflow'], 'right:36px;top:32px'))
     : (today ? dotsBtn('', 'outline') : B('Retry', 'ghost', { s: 'sm', right: 'chev' }) + dotsBtn(''))}</span></div>`).join('')}</div>`;
