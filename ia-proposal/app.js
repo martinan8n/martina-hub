@@ -426,7 +426,7 @@
     // type filter: segment control in the search row
     var types = picker === 'segment'
       ? [['all', 'All'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']]
-      : [['all', 'All types'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']];
+      : [['all', 'All automations'], ['workflow', 'Workflows'], ['agent', 'Agents'], ['app', 'Apps']];
     placePicker(doc, types, filter, function (k) {
       go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k));
     }, $(doc, '._content_172vb_134'));
