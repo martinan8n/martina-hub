@@ -400,7 +400,7 @@
       pop.className = 'ia-popper';
       var r = box.getBoundingClientRect();
       // same markup as the live sort select's popper
-      pop.innerHTML = '<div class="el-popper is-pure is-light el-select__popper" role="tooltip" style="position:static">' +
+      pop.innerHTML = '<div class="el-popper is-pure is-light el-select__popper _selectPopper_1cgni_120" role="tooltip" style="position:static">' +
         '<div class="el-select-dropdown" style="min-width:' + r.width + 'px"><div class="el-scrollbar"><div class="el-select-dropdown__wrap el-scrollbar__wrap">' +
         '<ul class="el-scrollbar__view el-select-dropdown__list" role="listbox"></ul></div></div></div></div>';
       var ul = $(pop, 'ul');
