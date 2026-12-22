@@ -262,7 +262,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 .empty .txt { display: flex; flex-direction: column; gap: var(--spacing--2xs); max-width: 32rem; }
 .empty .hd { font-size: var(--font-size--xl); line-height: var(--line-height--md); }
 .empty .ds { color: var(--text-color--subtle); }
-.empty .ico svg { width: 40px; height: 40px; stroke-width: 1.5; color: var(--text-color--subtler); }
+.empty .ico svg { width: 40px; height: 40px; stroke-width: 1.5; color: var(--ico-pk, var(--text-color--subtler)); }
 /* DS: card, table, menu */
 .list { display: flex; flex-direction: column; gap: var(--spacing--2xs); }
 .card { background: var(--background--surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow--xs); padding: var(--spacing--sm); display: flex; align-items: center; gap: var(--spacing--sm); position: relative; }
@@ -538,7 +538,7 @@ function ideaLoading(proposed) {
   return sheet(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px 64px">${row('Spinner, grid (the default)', g)}${row('Spinner, dots', d)}${row('Spinner, brand (page loading, already pink)', brand)}${row('Thinking text with a shimmer', sh)}${row('Skeleton', sk)}</div>`, false, 1.7);
 }
 function ideaEmpty(proposed) {
-  return sheet(`<div class="empty" style="width:640px;align-self:center">${proposed ? `<div style="width:64px;height:64px;border-radius:50%;background:var(--color--pink-50);display:grid;place-items:center;color:color-mix(in srgb, var(--color--pink-600) 75%, var(--color--pink-700))">${I('workflow', 32)}</div>` : `<div class="ico">${I('workflow', 40)}</div>`}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'brand', { s: 'lg' })}</div>`);
+  return sheet(`<div class="empty" style="width:640px;align-self:center">${proposed ? `<div class="ico" style="--ico-pk:color-mix(in srgb, var(--color--pink-600) 75%, var(--color--pink-700))">${I('workflow', 40)}</div>` : `<div class="ico">${I('workflow', 40)}</div>`}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'brand', { s: 'lg' })}</div>`);
 }
 function ideaDark(proposed) {
   const sw = c => `<span style="width:32px;height:18px;border-radius:48px;background:${c};position:relative;display:inline-block"><span style="position:absolute;top:2px;left:16px;width:14px;height:14px;border-radius:50%;background:#fff"></span></span>`;
@@ -583,7 +583,7 @@ function ideaBadge(proposed) {
 /* ---------- empty state in context: an empty project, as it is live ---------- */
 function ideaEmptyCtx(proposed) {
   const ico = proposed
-    ? `<div style="width:64px;height:64px;border-radius:50%;background:var(--color--pink-50);display:grid;place-items:center;color:color-mix(in srgb, var(--color--pink-600) 75%, var(--color--pink-700))">${I('workflow', 32)}</div>`
+    ? `<div class="ico" style="--ico-pk:color-mix(in srgb, var(--color--pink-600) 75%, var(--color--pink-700))">${I('workflow', 40)}</div>`
     : `<div class="ico">${I('workflow', 40)}</div>`;
   const box = `<div class="empty">${ico}<div class="txt"><div class="hd">Create your first automation</div><div class="ds">Build multi-step automations connecting your apps and services</div></div>${B('Create workflow', 'solid', { s: 'lg' })}</div>`;
   const html = page(sidebar('Marketing ops'), `<main class="pm">${header({ title: 'Marketing ops', sub: '', star: true })}${ptabs('Workflows', ['Workflows', 'Agents', 'Credentials', 'Executions', 'Variables', 'Data tables', 'Project settings'])}${box}</main>`);
@@ -630,8 +630,8 @@ function buildEX() { return {
 'id-pressed': { t: 'Pressed state', a: ideaPressed(false), ac: 'Pressed is a slightly lighter grey or black.', b: ideaPressed(true), bc: 'Pressed turns light pink with a pink-600 edge.' },
 'id-pinkbtn': { t: 'The pink button', a: ideaPinkBtn(false), ac: 'pink-500 with black text.', b: ideaPinkBtn(true), bc: 'Lighter or darker options, always with black text. Lighter is softer; darker stands out more.' },
 'id-loading': { t: 'Loading states (from Storybook)', a: ideaLoading(false), ac: 'Grid (default) and dots take the text colour, the shimmer and skeleton are grey. Only the brand spinner, used while a page loads, is pink.', b: ideaLoading(true), bc: 'The grid and dots turn pink-600 (the grid keeps its own half-opacity pulse), the shimmer sweeps pink across the text, the skeleton takes pink-50. Text stays dark.' },
-'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'A bright pink icon on a very light pink-50 circle, 3.1:1 contrast.' },
-'id-empty-ctx': { t: 'Empty state in context: an empty project (as it is live)', a: ideaEmptyCtx(false), ac: 'Live today: grey icon, solid black Create workflow in the middle, pink Create workflow in the header.', b: ideaEmptyCtx(true), bc: 'Only the icon circle, the tab underline and the sidebar item turn pink. The buttons stay as they are, so there is still one pink button.' },
+'id-empty': { t: 'Empty state', a: ideaEmpty(false), ac: 'A grey icon.', b: ideaEmpty(true), bc: 'The icon turns bright pink, same size, no circle. 3:1 contrast, enough for an icon.' },
+'id-empty-ctx': { t: 'Empty state in context: an empty project (as it is live)', a: ideaEmptyCtx(false), ac: 'Live today: grey icon, solid black Create workflow in the middle, pink Create workflow in the header.', b: ideaEmptyCtx(true), bc: 'Only the icon, the tab underline and the sidebar item turn pink. The buttons stay as they are, so there is still one pink button.' },
 'id-avatar': { t: 'Avatar (from Storybook)', a: ideaAvatar(false), ac: 'Live: a blurred "marble" in dark grey, purple, light grey and blue, with white initials. Same names give the same pattern.', b: ideaAvatar(true), bc: 'The same marble in five pinks (pink-100 to pink-600), with dark initials instead of white, since white on light pink fails contrast.' },
 'id-badge': { t: 'Badges: Overview › Workflows with one filter on (checked live)', a: ideaBadge(false), ac: 'The only pink badge today is the filter count: solid pink-500 with a shadow. The badges on the cards are neutral or semantic (Published).', b: ideaBadge(true), bc: 'The filter count and the Preview badge go light pink (pink-150, black text, no shadow). Card badges stay as they are.' },
 'id-charts': { t: 'Charts (Insights)', a: ideaCharts(false), ac: 'Line charts still use the old orange-red (rgba 255, 64, 39). Bars use teal for succeeded and dark for failed. Sample data; colours from source.', b: ideaCharts(true), bc: 'Line charts take pink-600 with a pink fade. The bars keep their meaning-based colours.' },
