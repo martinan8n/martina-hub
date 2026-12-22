@@ -409,7 +409,7 @@
       });
       document.body.appendChild(pop);
       pop.style.top = r.bottom + 'px';
-      pop.style.left = (r.right - pop.firstElementChild.offsetWidth) + 'px';
+      pop.style.left = r.left + 'px';
       box.classList.add('is-focus');
       if (caret) caret.classList.add('is-reverse');
       input.setAttribute('aria-expanded', 'true');
@@ -442,6 +442,10 @@
     if (picker === 'segment') { placeSegment(doc, segment(options, value, onPick), main); return; }
     if (picker === 'chips') { placeSegment(doc, chips(options, value, onPick), main); return; }
     var el = selectPicker(options, value, onPick);
+    // left of the search row, where the segment control and chips sit
+    el.classList.add('ia-left');
+    placeSegment(doc, el, main);
+    return;
     var row = $(doc, '._filters_1bzm6_122');
     if (!row) {
       var bar = document.createElement('div');

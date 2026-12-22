@@ -24,6 +24,7 @@
 .ia-mode [hidden] { display: none; }
 
 .ia-picker-select.ia-next-to-filter { margin-left: 0; }
+.ia-picker-select.ia-left { margin-left: 0; margin-right: auto; }
 .ia-picker-select input { width: auto; }
 /* prefix icon inset like the Search box's icon (12px), 8px before the text */
 .ia-picker-select .el-input--prefix .el-input__prefix { left: 12px; }
