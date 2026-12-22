@@ -148,13 +148,13 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
 /* dark theme: frames get the DS dark tokens; Proposed also remaps the light pinks to dark tints */
 .pg.theme-dark { --pulse-rgb: 255, 255, 255; --ink: var(--color--neutral-white); --ink-inv: var(--color--neutral-900); }
 .pg.theme-dark.pkd {
-  /* same recipe as the live reminder frame in dark: the brand pink mixed into the surface (oklab) */
-  --color--pink-50: color-mix(in oklab, var(--background--brand) 22%, var(--color--pink-950));
-  --color--pink-100: color-mix(in oklab, var(--background--brand) 30%, var(--color--pink-950));
-  --color--pink-150: color-mix(in oklab, var(--background--brand) 38%, var(--color--pink-950));
-  --color--pink-300: color-mix(in oklab, var(--background--brand) 55%, var(--color--pink-950));
-  --ico-pk: var(--color--pink-400);
+  /* palette steps only (literal values, so the remaps can't loop), rose instead of maroon */
+  --color--pink-50: oklch(59.09% 0.1611 5.09);
+  --color--pink-100: oklch(59.09% 0.1611 5.09);
+  --color--pink-150: oklch(59.09% 0.1611 5.09);
+  --color--pink-300: oklch(68.08% 0.148 5.02);
   --color--pink-600: var(--color--pink-400);
+  --ico-pk: var(--color--pink-400);
   --on-pink: var(--color--neutral-white);
 }
 /* unpublished-workflows reminder frame, from UnpublishedWorkflowsReminderCardHighlight.vue */
@@ -373,7 +373,7 @@ details.more summary { cursor: pointer; color: var(--text-color--subtle); font-s
   <p>Today pink is only on the main create button, switches and the chat send. The proposal makes pink the accent for anything selected, active or on, across the same components. Buttons still follow Button rules: one pink action per screen.</p>
 </header>
 
-<div class="callout dark-note"><span class="msg"><span>Dark theme: every example uses the product's own dark tokens. In Proposed, the light pinks swap for the dark end of the same scale (the brand pink mixed 22–55% into the darkest pink, pink-950, so they stay pink instead of turning brown), edges and rings use pink-400 instead of pink-600 so they stay visible, and text on pink turns white. Pink-500 itself, the brand button, does not change. Captions describe the light theme.</span></span></div>
+<div class="callout dark-note"><span class="msg"><span>Dark theme: every example uses the product's own dark tokens. In Proposed, the light pinks swap for the dark end of the same scale (palette steps only: tints become pink-700, fills pink-600, edges and rings pink-400, so dark stays rose instead of maroon), edges and rings use pink-400 instead of pink-600 so they stay visible, and text on pink turns white. Pink-500 itself, the brand button, does not change. Captions describe the light theme.</span></span></div>
 <div class="sum">
   <div class="row"><span>#</span><span>Component</span><span>Today</span><span>Proposed</span></div>
   <div class="row"><span class="n">1</span><span>Checkbox</span><span class="d">Black when checked</span><span class="d">Pink when checked</span></div>
