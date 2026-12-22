@@ -167,13 +167,15 @@
       { key: 'automations', label: 'Automations' },
       { key: 'resources', label: 'Resources' },
       { key: 'credentials', label: 'Credentials' },
+      { key: 'executions', label: 'Executions' },
       { key: 'settings', label: 'Project settings' }
     ],
     personal: [
       { key: 'automations', label: 'Automations' },
       { key: 'resources', label: 'Resources' },
       { key: 'credentials', label: 'Credentials' },
-      { key: 'settings', label: 'Settings' }
+      { key: 'executions', label: 'Executions' },
+      { key: 'settings', label: 'Project settings' }
     ]
   };
   var RESOURCE_TABS = [
@@ -344,6 +346,12 @@
     return { doc: doc, lists: [projectTabs(doc, project, 'credentials')] };
   }
 
+  function executions(project, parts) {
+    var doc = frag(parts.p_executions);
+    swapHeader(doc, project, parts);
+    return { doc: doc, lists: [projectTabs(doc, project, 'executions')] };
+  }
+
   function settings(project, parts) {
     var doc = frag(parts.t_settings);
     if (project === 'personal') {
@@ -352,8 +360,8 @@
       $$(form, ':scope > *').forEach(function (n) {
         if (n.getAttribute('data-test-id') !== 'project-self-healing') n.remove();
       });
-      $(doc, '._headerRow_12zdg_31 h1').textContent = 'Settings';
-      remove(doc, '._headerButtons_12zdg_38');
+      // Personal has no name, description or members to edit, so no "Project info" row and no Save
+      remove(doc, '._headerRow_12zdg_31');
     }
     return { doc: doc, lists: [projectTabs(doc, project, 'settings')] };
   }
@@ -361,13 +369,7 @@
   function overviewExecutions(parts) {
     var doc = frag(parts.g_executions);
     var tabs = $(doc, tid('project-tabs'));
-    // project filter, the same select Insights uses
-    var sel = $(frag(parts.g_insights), '._projectSelect_1xu2k_86');
-    var right = $(doc, '._execHeaderRight_9tell_145');
-    if (sel && right) {
-      sel.classList.add('ia-project-filter');
-      right.insertBefore(sel, right.firstChild);
-    }
+    // Overview is unchanged in the proposal
     $$(tabs, 'a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
     return { doc: doc, lists: [$(tabs, '[role="tablist"]')] };
   }
@@ -432,6 +434,7 @@
           if (mode === 'today') out = today(project, page, parts);
           else if (page === 'resources') out = resources(project, parts, seg[2] || 'data-tables');
           else if (page === 'credentials') out = credentials(project, parts);
+          else if (page === 'executions') out = executions(project, parts);
           else if (page === 'settings') out = settings(project, parts);
           else out = automations(project, parts, seg[1] === 'automations' && seg[2] ? seg[2] : 'all');
           setSidebar(project);
