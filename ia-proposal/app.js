@@ -222,10 +222,10 @@
       items = RES.filter(not(main)).map(item).concat(['-', ['Automation', null, 'all', AUTOS.map(item)], item('credential')]);
     } else if (page === 'credentials') {
       main = 'credential';
-      items = [['Automation', null, 'all', AUTOS.map(item)], ['Resource', null, 'data-tables', RES.map(item)]];
+      items = [['Automation', null, 'all', AUTOS.map(item)], ['Resource', null, 'all', RES.map(item)]];
     } else {
       main = page === 'automations' && (seg[2] === 'agent' || seg[2] === 'app') ? seg[2] : 'workflow';
-      items = AUTOS.filter(not(main)).map(item).concat([item('folder'), '-', ['Resource', null, 'data-tables', RES.map(item)], item('credential')]);
+      items = AUTOS.filter(not(main)).map(item).concat([item('folder'), '-', ['Resource', null, 'all', RES.map(item)], item('credential')]);
     }
     $(group, tid('add-resource-workflow') + ' span').textContent = CREATE[main][0];
     var trigger = $(group, tid('add-resource') + ' button');
