@@ -573,11 +573,111 @@
     row.insertBefore(seg, row.firstChild);
   }
 
+  /* ---------- lists as tables (Tuukka's Sidebar 2.0 PR #46368: ResourceListRow / ResourceListHeader) ----------
+     Rows are flat: no frame, a hairline divider, a fill on hover. Columns: Name, Type, Last updated, Created,
+     a narrow end column for indicators, and row actions. Sorting moves to the column headings; no pagination. */
+  var TYPE_LABEL = { workflow: 'Workflow', agent: 'Agent', app: 'App', folder: 'Folder', 'data-tables': 'Data table',
+    variables: 'Variable', 'mcp-servers': 'MCP server', skills: 'Skill', credential: 'Credential' };
+  var TXT = 'n8n-text _text-light_1txi9_108 _size-small_1txi9_24 _regular_1txi9_5';
+  function cardType(card) {
+    var tagged = card.closest('[data-ia-type]');
+    if (tagged) return tagged.getAttribute('data-ia-type');
+    if (card.closest(tid('folder-card'))) return 'folder';
+    if (card.closest(tid('data-table-card'))) return 'data-tables';
+    if (card.matches(tid('resources-list-item-credential')) || $(card, tid('credential-card-actions'))) return 'credential';
+    return 'workflow';
+  }
+  function tableize(doc, opts) {
+    opts = opts || {};
+    // cards list, or the credentials page's virtual scroller
+    var items = $(doc, '._listItems_1bzm6_185') || $(doc, tid('resources-list'));
+    if (!items) return;
+    var cards = $$(items, '.card._card_13prg_1');
+    var list = document.createElement('div');
+    list.className = 'ia-table';
+    var span = function (text, cls) { var e = document.createElement('span'); e.className = cls || TXT; e.textContent = text; return e; };
+    var cell = function (cls, child) {
+      var c = document.createElement('div'); c.className = 'ia-cell ' + cls;
+      if (child) c.appendChild(child);
+      return c;
+    };
+    // header: Name (+ count), Type, Last updated (sorted, newest first), Created
+    var head = document.createElement('div');
+    head.className = 'ia-row ia-head';
+    head.setAttribute('data-test-id', 'resources-list-header');
+    var sortBtn = function (label, key, active) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ia-sort' + (active ? ' ia-sort-on' : '');
+      b.setAttribute('data-test-id', 'resources-list-sort-' + key);
+      b.setAttribute('aria-label', active ? label + ', sorted descending' : 'Sort by ' + label);
+      b.appendChild(span(label, 'n8n-text _size-small_1txi9_24 _regular_1txi9_5'));
+      if (active) b.insertAdjacentHTML('beforeend', '<svg class="n8n-icon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.25 1.5h1.5v10.19l3.47-3.47 1.06 1.06L8 14.56 2.72 9.28l1.06-1.06 3.47 3.47z"/></svg>');
+      return b;
+    };
+    var nameHead = cell('ia-fill', sortBtn('Name', 'name'));
+    nameHead.appendChild(span(String(cards.length), 'n8n-text _size-small_1txi9_24 _regular_1txi9_5 ia-count'));
+    head.appendChild(nameHead);
+    head.appendChild(cell('ia-type', span(opts.typeLabel || 'Type')));
+    head.appendChild(cell('ia-date', sortBtn('Last updated', 'updated', true)));
+    head.appendChild(cell('ia-date ia-p3', sortBtn('Created', 'created')));
+    head.appendChild(cell('ia-meta'));
+    head.appendChild(cell('ia-actions'));
+    list.appendChild(head);
+    cards.forEach(function (card) {
+      var type = cardType(card);
+      // read the card text node by node, so "Last updated" and "Created" don't run together
+      var tw = document.createTreeWalker($(card, tid('card-content')) || card, NodeFilter.SHOW_TEXT);
+      var bits = [];
+      while (tw.nextNode()) { var tt = tw.currentNode.nodeValue.trim(); if (tt) bits.push(tt); }
+      var text = bits.join(' ').replace(/\s+/g, ' ');
+      var upd = (text.match(/Last updated (.+?)(?: \||$| Created)/) || [])[1] || '';
+      var cre = (text.match(/Created (.+?)(?: \||$)/) || [])[1] || '';
+      var name = ($(card, 'h2') || {}).textContent || '';
+      var row = document.createElement('div');
+      row.className = 'ia-row ia-item';
+      row.setAttribute('data-ia-type', type);
+      // name: type icon (Bob), name, and the card's own inline indicators (MCP, private credential)
+      var nameCell = cell('ia-fill ia-name');
+      nameCell.appendChild(icon(type === 'credential' ? 'credential' : type, 16, 'ia-row-icon'));
+      nameCell.appendChild(span(name.trim(), 'n8n-text _size-medium_1txi9_19 _bold_1txi9_1 ia-row-name'));
+      $$(card, tid('workflow-card-mcp') + ',' + tid('agent-card-mcp')).forEach(function (m) { nameCell.appendChild(m.cloneNode(true)); });
+      row.appendChild(nameCell);
+      // type: the kind of item; for credentials, the credential type ("Gmail OAuth2 API")
+      var typeText = TYPE_LABEL[type] || '';
+      if (type === 'credential') typeText = text.replace(name, '').split('|')[0].trim();
+      if (type === 'folder') { var sub = (text.match(/(\d+ Workflows?)/) || [])[1]; typeText = 'Folder' + (sub ? ' · ' + sub.toLowerCase() : ''); }
+      row.appendChild(cell('ia-type', span(typeText)));
+      row.appendChild(cell('ia-date', span(upd.trim())));
+      row.appendChild(cell('ia-date ia-p3', span(cre.trim())));
+      // indicators from the card's end (published, dependencies, project), without the type badge and actions
+      var meta = cell('ia-meta');
+      var append = $(card, tid('card-append'));
+      var actions = cell('ia-actions');
+      if (append) {
+        var act = $(append, '.action-toggle');
+        if (act) actions.appendChild((act.closest('.action-toggle') || act).cloneNode(true));
+        $$(append, '.n8n-badge:not(.ia-type-badge), [data-test-id$="publish-indicator"], [data-test-id$="new-chat"]').forEach(function (b) {
+          if (!b.parentElement.closest('.n8n-badge, [data-test-id$="publish-indicator"]')) meta.appendChild(b.cloneNode(true));
+        });
+      }
+      row.appendChild(meta);
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+    items.replaceWith(list);
+    // no pagination: the list loads more on scroll
+    remove(doc, '._listPagination_1bzm6_213');
+    // sorting is in the column headings now
+    var srt = $(doc, tid('resources-list-sort'));
+    if (srt) { var w = srt.closest('._sort-and-filter_1bzm6_140') || srt; w.remove(); }
+  }
+
   function typeBadge(card, label) {
     var actions = $(card, '[data-test-id="card-append"] > div');
     if (!actions) return;
     var b = document.createElement('span');
-    b.className = 'n8n-badge _badge_1gjr7_7 _outline_1gjr7_119 _xsmall_1gjr7_63';
+    b.className = 'n8n-badge _badge_1gjr7_7 _outline_1gjr7_119 _xsmall_1gjr7_63 ia-type-badge';
     b.innerHTML = '<span class="n8n-text _step-2xs_1txi9_46 _bold_1txi9_1 _label_1gjr7_31">' + label + '</span>';
     actions.insertBefore(b, actions.firstChild);
   }
@@ -657,8 +757,7 @@
       pre.appendChild(ic);
       card.insertBefore(pre, $(card, tid('card-content')));
     });
-    var shown = $$(items, '[data-ia-type]').length;
-    $$(doc, tid('pagination-total')).forEach(function (n) { n.textContent = 'Total ' + shown; });
+    tableize(doc);
     swapHeader(doc, project, parts);
     var list = projectTabs(doc, project, 'automations');
     return { doc: doc, lists: [list] };
@@ -719,6 +818,7 @@
     var proto = rows[rows.length - 1];
     var make = function (name, type, badge, when) {
       var r = proto.cloneNode(true);
+      r.setAttribute('data-ia-type', type);
       $(r, tid('data-table-card-name')).textContent = name;
       remove(r, tid('data-table-card-size') + ',' + tid('data-table-card-column-count') + ',' + tid('data-table-card-dependents'));
       $(r, tid('data-table-card-last-updated') + ' span').textContent = when;
@@ -760,6 +860,7 @@
         : emptyState(parts, 'No skills yet', 'Add a skill by hand or upload a SKILL.md file. Agents that have access to the skill can then use it.', 'Create skills'));
       main.appendChild(box);
     }
+    if (sub === 'all' || sub === 'data-tables') tableize(doc);
     // resource type: segment control in the search row (or alone when the page has no search)
     if (picker === 'tab') {
       var frow = $(doc, '._filters_1bzm6_122');
@@ -779,6 +880,7 @@
   function credentials(project, parts) {
     var doc = frag(parts.p_credentials);
     remove(doc, tid('resources-list-filters-applied-info'));
+    tableize(doc);
     swapHeader(doc, project, parts);
     return { doc: doc, lists: [projectTabs(doc, project, 'credentials')] };
   }

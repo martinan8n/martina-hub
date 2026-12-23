@@ -74,3 +74,30 @@
 
 /* submenu trigger: chevron points right, at the item's end */
 .ia-sub-chevron { margin-left: auto; transform: rotate(-90deg); }
+
+/* ---------- lists as tables (Tuukka's Sidebar 2.0 PR: ResourceListRow, ResourceListHeader, flat card rows) ---------- */
+.ia-table { container: resource-list / inline-size; display: flex; flex-direction: column; padding-bottom: var(--spacing--sm, 16px); }
+.ia-row { display: flex; align-items: center; gap: var(--spacing--sm, 16px); min-width: 0;
+  padding: var(--spacing--xs, 12px) var(--spacing--sm, 16px); }
+.ia-head { padding-block: var(--spacing--3xs, 4px); border-bottom: var(--border-width, 1px) solid var(--color--foreground); color: var(--color--text--tint-1); }
+.ia-item { box-shadow: inset 0 -1px 0 var(--color--foreground); cursor: pointer; }
+.ia-item:hover { background-color: var(--color--background--light-1, var(--color--foreground--tint-2)); border-radius: var(--radius, 4px); box-shadow: none; }
+.ia-item:has(+ .ia-item:hover) { box-shadow: none; }
+.ia-cell { display: flex; flex: 0 0 auto; align-items: center; gap: var(--spacing--2xs, 8px); min-width: 0; white-space: nowrap; }
+.ia-fill { flex: 1 1 0; contain: inline-size; }
+.ia-type { width: calc(var(--spacing--4xl, 8rem) + var(--spacing--3xl, 4rem)); }
+.ia-date { width: var(--spacing--4xl, 8rem); }
+.ia-meta { width: calc(var(--spacing--4xl, 8rem) + var(--spacing--xl, 2rem)); justify-content: flex-end; }
+.ia-actions { width: var(--spacing--xl, 2rem); justify-content: flex-end; }
+.ia-cell > span { overflow: hidden; text-overflow: ellipsis; }
+.ia-row-icon { color: var(--color--text--tint-1); flex: none; }
+.ia-row-name { color: var(--color--text--shade-1); overflow: hidden; text-overflow: ellipsis; }
+.ia-count { color: var(--color--text--tint-2); font-variant-numeric: tabular-nums; }
+.ia-sort { all: unset; display: inline-flex; align-items: center; gap: var(--spacing--4xs, 4px); cursor: pointer;
+  margin-inline-start: calc(-1 * var(--spacing--2xs, 8px)); padding: 2px var(--spacing--2xs, 8px); border-radius: var(--radius, 4px); color: var(--color--text--tint-1); }
+.ia-sort:hover, .ia-sort-on { color: var(--color--text); }
+.ia-sort:hover { background-color: var(--color--foreground--tint-2, rgba(0,0,0,.04)); }
+/* row menu shows on hover, like the PR */
+@media (hover: hover) { .ia-item .ia-actions > * { opacity: 0; } .ia-item:hover .ia-actions > *, .ia-item:focus-within .ia-actions > * { opacity: 1; } }
+/* columns hide as the list narrows (priority 3 first) */
+@container resource-list (width < 960px) { .ia-p3 { display: none; } }
