@@ -206,30 +206,39 @@
     'data-tables': ['Create data table', 'data-tables'], variables: ['Create variable', 'variables'],
     'mcp-servers': ['Create MCP server', 'mcp-servers'], skills: ['Create skill', 'skills']
   };
-  function mainCreate(seg) {
-    var page = seg[1] || 'automations';
-    if (page === 'automations') return seg[2] === 'agent' ? 'agent' : seg[2] === 'app' ? 'app' : 'workflow';
-    if (page === 'resources') return !seg[2] || seg[2] === 'all' ? 'data-tables' : seg[2];
-    if (page === 'credentials') return 'credential';
-    return 'workflow';
-  }
+  // one button per section: its own types on top, the other section in a submenu
   function createButton(root) {
     var group = $(root, tid('add-resource-buttons'));
     if (!group) return;
     var seg = location.hash.replace(/^#\/?/, '').split('/');
-    var main = mainCreate(seg);
+    var page = seg[1] || 'automations';
     var todo = function () {};
-    $(group, tid('add-resource-workflow') + ' span').textContent = CREATE[main][0];
     var item = function (k) { return [CREATE[k][0], todo, CREATE[k][1]]; };
-    var auto = ['workflow', 'agent', 'app'].filter(function (k) { return k !== main; }).map(item);
-    if ((seg[1] || 'automations') === 'automations') auto.push(item('folder'));
-    var rest = main === 'credential' ? [] : [item('credential')];
-    var res = ['data-tables', 'variables', 'mcp-servers', 'skills'].filter(function (k) { return k !== main; }).map(item);
-    rest.push(['Create resource', null, 'data-tables', res]);
-    var trigger = $(group, tid('add-resource') + ' button');
-    trigger.addEventListener('click', function (e) {
+    var autos = ['workflow', 'agent', 'app'].map(item);
+    var res = ['data-tables', 'variables', 'mcp-servers', 'skills'].map(item);
+    var label, items;
+    if (page === 'resources') {
+      label = 'Create resource';
+      items = res.concat(['-', ['Create automation', null, 'all', autos], item('credential')]);
+    } else if (page === 'credentials') {
+      label = 'Create credential';
+      items = [item('credential'), '-', ['Create automation', null, 'all', autos], ['Create resource', null, 'data-tables', res]];
+    } else {
+      label = 'Create automation';
+      items = autos.concat([item('folder'), '-', ['Create resource', null, 'data-tables', res], item('credential')]);
+    }
+    // the live brand button, with a chevron: the whole button opens the menu
+    var main = $(group, tid('add-resource-workflow'));
+    var chevron = $(group, tid('add-resource') + ' svg');
+    main.setAttribute('data-test-id', 'create-button');
+    var inner = $(main, '._button-inner_uctyu_254');
+    inner.innerHTML = '<span>' + label + '</span>';
+    if (chevron) inner.appendChild(chevron.cloneNode(true));
+    main.setAttribute('aria-haspopup', 'menu');
+    group.replaceWith(main);
+    main.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      openPopup(trigger, auto.concat(['-'], rest), 'end', group);
+      openPopup(main, items, 'end');
     });
   }
 
