@@ -314,7 +314,7 @@
     });
     return wrap;
   }
-  function openPopup(trigger, items, align, alignEl) {
+  function openPopup(trigger, items, align, alignEl, startEl) {
     if (openMenu) { var same = openMenu.trigger === trigger; closeMenu(); if (same) return; }
     var wrap = document.createElement('div');
     wrap.className = 'ia-popper';
@@ -338,7 +338,8 @@
     var r = trigger.getBoundingClientRect();
     var ae = (alignEl || trigger).getBoundingClientRect();
     wrap.style.top = (r.bottom + 4) + 'px';
-    wrap.style.left = (align === 'start' ? r.left : ae.right - wrap.firstElementChild.offsetWidth) + 'px';
+    wrap.style.left = (align === 'start' ? (startEl || trigger).getBoundingClientRect().left : ae.right - wrap.firstElementChild.offsetWidth) + 'px';
+    if (startEl) wrap.style.top = (startEl.getBoundingClientRect().bottom + 4) + 'px';
     trigger.setAttribute('aria-expanded', 'true');
     trigger.setAttribute('data-state', 'open');
     openMenu = { el: wrap, trigger: trigger };
@@ -646,19 +647,24 @@
     var cur = types.filter(function (t) { return t[0] === value; })[0];
     var label = $(a, '._label_1lyqh_833');
     if (cur && value !== 'all') label.textContent = cur[1];
-    var chev = $(frag(window.__iaParts.p_workflows), tid('add-resource') + ' svg');
-    if (chev) {
-      chev = chev.cloneNode(true);
-      chev.setAttribute('width', '14px'); chev.setAttribute('height', '14px');
-      chev.classList.add('ia-tab-chevron');
-      label.after(chev);
-    }
-    a.setAttribute('aria-haspopup', 'menu');
+    // split tab: the name goes to "All", a divider, then the chevron opens the menu (like the split Create button)
+    var chev = $(frag(window.__iaParts.p_workflows), tid('add-resource') + ' svg').cloneNode(true);
+    chev.setAttribute('width', '14px'); chev.setAttribute('height', '14px');
+    var toggle = document.createElement('span');
+    toggle.className = 'ia-tab-toggle';
+    toggle.setAttribute('role', 'button');
+    toggle.setAttribute('aria-haspopup', 'menu');
+    toggle.setAttribute('aria-label', 'Show ' + key + ' types');
+    toggle.setAttribute('data-test-id', 'tab-menu-' + key);
+    toggle.appendChild(chev);
+    label.after(toggle);
     a.addEventListener('click', function (e) {
       e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
-      openPopup(a, types.map(function (t) {
-        return [t[1], function () { onPick(t[0]); }, t[2]];
-      }), 'start');
+      if (toggle.contains(e.target)) {
+        openPopup(toggle, types.map(function (t) {
+          return [t[1], function () { onPick(t[0]); }, t[2]];
+        }), 'start', null, a);
+      } else onPick('all');
     }, true);
   }
 
