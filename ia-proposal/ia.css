@@ -65,12 +65,12 @@
 
 /* tab with a menu: chevron after the label, same colour as the label */
 .ia-tab-toggle {
-  display: inline-flex; align-items: center; align-self: stretch;
-  margin-left: var(--spacing--2xs, 8px); padding: 0 var(--spacing--4xs, 4px) 0 var(--spacing--2xs, 8px);
-  border-left: var(--border-width, 1px) solid var(--color--foreground);
-  color: var(--color--text--tint-1); cursor: pointer; border-radius: 0 var(--radius, 4px) var(--radius, 4px) 0;
+  /* no divider (Navan, Going): chevron sits right after the label, with its own small hover target */
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; margin-left: var(--spacing--5xs, 2px); border-radius: var(--radius, 4px);
+  color: var(--color--text--tint-1); cursor: pointer;
 }
-.ia-tab-toggle:hover, .ia-tab-toggle[aria-expanded="true"] { color: var(--color--text--shade-1); background-color: var(--color--background--light-1, rgba(0,0,0,.04)); }
+.ia-tab-toggle:hover, .ia-tab-toggle[aria-expanded="true"] { color: var(--color--text--shade-1); background-color: var(--color--foreground--tint-1, rgba(0,0,0,.06)); }
 
 /* submenu trigger: chevron points right, at the item's end */
 .ia-sub-chevron { margin-left: auto; transform: rotate(-90deg); }
