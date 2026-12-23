@@ -547,7 +547,6 @@
       b.setAttribute('data-test-id', 'resource-chip-' + o[0]);
       var inner = document.createElement('div');
       inner.className = '_button-inner_uctyu_254';
-      if (o[2]) inner.appendChild(icon(o[2], 14, ''));
       var sp = document.createElement('span');
       sp.textContent = o[1];
       inner.appendChild(sp);
