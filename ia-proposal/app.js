@@ -332,8 +332,10 @@
     if (picker === 'tab') {
       var seg = location.hash.replace(/^#\/?/, '').split('/');
       var cur = active === 'automations' && seg[2] ? seg[2] : 'all';
-      tabMenu(doc, list, [['all', 'All automations', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']],
+      tabMenu(doc, list, 'automations', [['all', 'All automations', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']],
         cur, function (k) { go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k)); });
+      tabMenu(doc, list, 'resources', RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; }),
+        active === 'resources' ? (seg[2] || 'data-tables') : null, function (k) { go('#/' + project + '/resources/' + k); });
     }
     return list;
   }
@@ -588,12 +590,13 @@
   }
 
   /* tab with a menu (Navan, Podia, Wrike): the Automations tab opens the type list; its label shows the pick */
-  function tabMenu(doc, list, types, value, onPick) {
-    var a = $(list, '#ia-tab-automations a');
+  // key: tab key; value: current pick, or null to keep the tab's own name
+  function tabMenu(doc, list, key, types, value, onPick) {
+    var a = $(list, '#ia-tab-' + key + ' a');
     if (!a) return;
-    var cur = types.filter(function (t) { return t[0] === value; })[0] || types[0];
+    var cur = types.filter(function (t) { return t[0] === value; })[0];
     var label = $(a, '._label_1lyqh_833');
-    label.textContent = value === 'all' ? 'Automations' : cur[1];
+    if (cur && value !== 'all') label.textContent = cur[1];
     var chev = $(frag(window.__iaParts.p_workflows), tid('add-resource') + ' svg');
     if (chev) {
       chev = chev.cloneNode(true);
@@ -637,7 +640,10 @@
       main.appendChild(box);
     }
     // resource type: segment control in the search row (or alone when the page has no search)
-    placeSegment(doc, chips(RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; }), sub, function (k) {
+    if (picker === 'tab') {
+      var frow = $(doc, '._filters_1bzm6_122');
+      if (frow) remove(frow, tid('main-breadcrumbs') + ',' + tid('agent-folder-breadcrumbs'));
+    } else placeSegment(doc, chips(RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; }), sub, function (k) {
       go('#/' + project + '/resources/' + k);
     }), main);
     swapHeader(doc, project, parts);
