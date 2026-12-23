@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Clay avatars</title>
+<style>
+body{margin:0;padding:24px;background:#fff;font:12px system-ui;display:flex;flex-wrap:wrap;gap:16px}
+.cell{width:120px;text-align:center}
+.av{width:120px;height:120px}
+</style>
+<script type="module">
+import { createAvatar, subscribeClayAvailability, clayAvailable, OPTIONS } from './clay/avatar.js';
+const colors = ['pink','tangerine','butter','leaf','mint','sky','iris','ink'];
+const chars = OPTIONS.find(g => g.key === 'character').items;
+function draw() {
+  chars.forEach((c, i) => {
+    const cell = document.createElement('div'); cell.className = 'cell';
+    const av = document.createElement('div'); av.className = 'av';
+    cell.appendChild(av);
+    const l = document.createElement('div'); l.textContent = c.id; cell.appendChild(l);
+    document.body.appendChild(cell);
+    createAvatar(av, { character: c.id, color: colors[i % colors.length], head: 'none', face: 'none', body: 'none', state: 'idle' }, { animated: false });
+  });
+  window.__drawn = chars.length;
+}
+const off = subscribeClayAvailability(() => { if (clayAvailable() && !window.__drawn) draw(); else window.__fail = !clayAvailable(); });
+setTimeout(() => { window.__status = clayAvailable() ? 'ok' : 'unavailable'; }, 4000);
+</script>

@@ -1,0 +1,21 @@
+/* Only what the prototype adds on top of the app styles in assets/. */
+
+/* header avatar: the clay character replaces the gradient tile, the button keeps its size */
+.ag-clay-btn { background: transparent !important; border-color: transparent !important; box-shadow: none !important; overflow: visible; }
+.ag-clay-btn ._button-inner_uctyu_254 { overflow: visible; }
+/* the live tile is a gradient ::after plus a drop shadow on the button */
+.ag-clay-btn::after, .ag-clay-btn::before { display: none !important; }
+.ag-clay-btn { filter: none !important; }
+.ag-clay { position: relative; }
+.ag-clay canvas { display: block; width: 100% !important; height: 100% !important; }
+.ag-clay-header { width: 64px; height: 64px; }
+.ag-clay-empty { width: 72px; height: 72px; margin: 0 auto; }
+
+/* picker cells: same grid as the live icons, a little taller for the 3D characters */
+.ag-grid { flex-wrap: wrap; }
+.ag-char { width: 40px !important; height: 40px !important; padding: 0 !important; }
+.ag-clay-cell { width: 36px; height: 36px; pointer-events: none; }
+.ag-char.ag-on, .ag-swatch.ag-on { box-shadow: inset 0 0 0 2px var(--color--primary, #ff6d5a); border-radius: var(--radius, 6px); }
+.ag-swatch { width: 32px !important; height: 32px !important; padding: 0 !important; place-items: center; }
+.ag-swatch span { justify-self: center; width: 20px !important; max-width: 20px; height: 20px !important; }
+.ag-swatch span { display: block; flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }

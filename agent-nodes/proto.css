@@ -1,0 +1,4 @@
+/* Only what the prototype needs on top of the app styles in assets/. */
+
+/* The snapshot keeps the toolbar markup on every node; live shows it on hover. */
+._canvasNode_cbmai_1.hovered ._canvasNodeToolbarItems_16b1f_18 { opacity: 1; }
