@@ -213,25 +213,25 @@
     var seg = location.hash.replace(/^#\/?/, '').split('/');
     var page = seg[1] || 'automations';
     var todo = function () {};
-    var item = function (k) { return [CREATE[k][0], todo, CREATE[k][1]]; };
+    var item = function (k) { var l = CREATE[k][0].replace(/^Create /, ''); return [l.charAt(0).toUpperCase() + l.slice(1), todo, CREATE[k][1]]; };
     var not = function (main) { return function (k) { return k !== main; }; };
     var AUTOS = ['workflow', 'agent', 'app'], RES = ['data-tables', 'variables', 'mcp-servers', 'skills'];
     var main, items;
     if (page === 'resources') {
       main = !seg[2] || seg[2] === 'all' ? 'data-tables' : seg[2];
-      items = RES.filter(not(main)).map(item).concat(['-', ['Create automation', null, 'all', AUTOS.map(item)], item('credential')]);
+      items = RES.filter(not(main)).map(item).concat(['-', ['Automation', null, 'all', AUTOS.map(item)], item('credential')]);
     } else if (page === 'credentials') {
       main = 'credential';
-      items = [['Create automation', null, 'all', AUTOS.map(item)], ['Create resource', null, 'data-tables', RES.map(item)]];
+      items = [['Automation', null, 'all', AUTOS.map(item)], ['Resource', null, 'data-tables', RES.map(item)]];
     } else {
       main = page === 'automations' && (seg[2] === 'agent' || seg[2] === 'app') ? seg[2] : 'workflow';
-      items = AUTOS.filter(not(main)).map(item).concat([item('folder'), '-', ['Create resource', null, 'data-tables', RES.map(item)], item('credential')]);
+      items = AUTOS.filter(not(main)).map(item).concat([item('folder'), '-', ['Resource', null, 'data-tables', RES.map(item)], item('credential')]);
     }
     $(group, tid('add-resource-workflow') + ' span').textContent = CREATE[main][0];
     var trigger = $(group, tid('add-resource') + ' button');
     trigger.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      openPopup(trigger, items, 'end', group);
+      openPopup(trigger, [['#', 'Create']].concat(items), 'end', group);
     });
   }
 
@@ -279,6 +279,15 @@
     var proto = $(holder, '._wrapper_1hg95_122');
     holder.innerHTML = '';
     items.forEach(function (it) {
+      if (it[0] === '#') {
+        // DropdownMenu section header
+        var h = document.createElement('div');
+        h.className = '_section-header_1hg95_171';
+        h.innerHTML = '<span class="n8n-text _text-light_1txi9_108 _size-small_1txi9_24 _regular_1txi9_5"></span>';
+        h.firstChild.textContent = it[1];
+        holder.appendChild(h);
+        return;
+      }
       if (it === '-') {
         var sep = document.createElement('div');
         sep.className = '_separator_1hg95_293';
