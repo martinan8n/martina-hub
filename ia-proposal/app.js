@@ -168,6 +168,9 @@
       sub = $(frag(parts.p_workflows), tid('project-subtitle'));
       sub.textContent = 'Campaigns, leads and reporting for the marketing team';
     }
+    // copy follows the new tabs: automations (workflows, agents, apps), resources, credentials
+    if (sub && project === 'personal') sub.textContent = 'Workflows, agents, apps, resources and credentials owned by you';
+    if (sub && project === 'overview') sub.textContent = 'All the workflows, agents, apps, resources and credentials you have access to';
     if (sub) { sub.classList.add('ia-subtitle'); details.appendChild(sub); }
     if (project === 'overview') return;
     var row = $(details, '._titleRow_e1k9j_188');
@@ -179,7 +182,7 @@
       row.appendChild(more);
       more.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
-        openPopup(more, [['Project settings', function () { go('#/' + project + '/settings'); }]], 'start');
+        openPopup(more, [['Settings', function () { go('#/' + project + '/settings'); }, 'settings']], 'start');
       });
     }
   }
@@ -196,30 +199,37 @@
     return svg;
   }
 
-  /* ---------- proposal: one "Create automation" button with a menu ---------- */
-  function createAutomationButton(root, project) {
+  /* ---------- proposal: live split button; main action follows the tab, the chevron lists the rest ---------- */
+  var CREATE = {
+    workflow: ['Create workflow', 'workflow'], agent: ['Create agent', 'agent'], app: ['Create app', 'app'],
+    folder: ['Create folder', 'folder'], credential: ['Create credential', 'credential'],
+    'data-tables': ['Create data table', 'data-tables'], variables: ['Create variable', 'variables'],
+    'mcp-servers': ['Create MCP server', 'mcp-servers'], skills: ['Create skill', 'skills']
+  };
+  function mainCreate(seg) {
+    var page = seg[1] || 'automations';
+    if (page === 'automations') return seg[2] === 'agent' ? 'agent' : seg[2] === 'app' ? 'app' : 'workflow';
+    if (page === 'resources') return !seg[2] || seg[2] === 'all' ? 'data-tables' : seg[2];
+    if (page === 'credentials') return 'credential';
+    return 'workflow';
+  }
+  function createButton(root) {
     var group = $(root, tid('add-resource-buttons'));
     if (!group) return;
-    var main = $(group, tid('add-resource-workflow'));
-    var chevron = $(group, tid('add-resource') + ' svg');
-    main.setAttribute('data-test-id', 'add-resource-automation');
-    var inner = $(main, '._button-inner_uctyu_254');
-    inner.innerHTML = '<span>Create automation</span>';
-    if (chevron) inner.appendChild(chevron.cloneNode(true));
-    main.setAttribute('aria-haspopup', 'menu');
-    group.replaceWith(main);
+    var seg = location.hash.replace(/^#\/?/, '').split('/');
+    var main = mainCreate(seg);
     var todo = function () {};
-    main.addEventListener('click', function (e) {
+    $(group, tid('add-resource-workflow') + ' span').textContent = CREATE[main][0];
+    var item = function (k) { return [CREATE[k][0], todo, CREATE[k][1]]; };
+    var auto = ['workflow', 'agent', 'app'].filter(function (k) { return k !== main; }).map(item);
+    if ((seg[1] || 'automations') === 'automations') auto.push(item('folder'));
+    var rest = main === 'credential' ? [] : [item('credential')];
+    var res = ['data-tables', 'variables', 'mcp-servers', 'skills'].filter(function (k) { return k !== main; }).map(item);
+    rest.push(['Create resource', null, 'data-tables', res]);
+    var trigger = $(group, tid('add-resource') + ' button');
+    trigger.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      openPopup(main, [
-        ['Create workflow', todo, 'workflow'],
-        ['Create agent', todo, 'agent'],
-        ['Create app', todo, 'app'],
-        '-',
-        ['Create folder', todo, 'folder'],
-        ['Create credential', todo, 'credential'],
-        ['Create data table', todo, 'data-tables']
-      ], 'end');
+      openPopup(trigger, auto.concat(['-'], rest), 'end', group);
     });
   }
 
@@ -259,12 +269,11 @@
   });
 
   // the live dropdown menu with our own items; align 'start' = left edge of the trigger
-  function openPopup(trigger, items, align) {
-    if (openMenu) { var same = openMenu.trigger === trigger; closeMenu(); if (same) return; }
-    var wrap = document.createElement('div');
-    wrap.className = 'ia-popper';
-    wrap.appendChild(frag(menuHtml));
-    var holder = $(wrap, '[data-menu-items]');
+  // the live dropdown menu with our own items; align 'start' = left edge of the trigger, 'end' = right edge of alignEl
+  // item: [label, onClick, iconKey, children] - children open as a submenu (DropdownMenuSub)
+  function menuEl(items, onSub) {
+    var wrap = frag(menuHtml).firstElementChild;
+    var holder = $(wrap, '[data-menu-items]') || wrap;
     var proto = $(holder, '._wrapper_1hg95_122');
     holder.innerHTML = '';
     items.forEach(function (it) {
@@ -282,15 +291,52 @@
       label.textContent = it[0];
       // DropdownMenuItem leading icon: N8nIcon, text-light, 16px
       if (it[2]) item.insertBefore(icon(it[2], 16, '_item-leading_1hg95_271 _icon_1hg95_205 ia-menu-icon'), label);
-      item.addEventListener('pointerenter', function () { item.setAttribute('data-highlighted', ''); });
-      item.addEventListener('pointerleave', function () { item.removeAttribute('data-highlighted'); });
-      item.addEventListener('click', function () { closeMenu(); it[1](); });
+      if (it[3]) {
+        item.setAttribute('aria-haspopup', 'menu');
+        var chev = $(frag(window.__iaParts.p_workflows), tid('add-resource') + ' svg').cloneNode(true);
+        chev.setAttribute('width', '16px'); chev.setAttribute('height', '16px');
+        chev.setAttribute('class', 'n8n-icon ia-menu-icon ia-sub-chevron');
+        label.after(chev);
+      }
+      item.addEventListener('pointerenter', function () {
+        $$(holder, '[data-highlighted]').forEach(function (x) { x.removeAttribute('data-highlighted'); });
+        item.setAttribute('data-highlighted', '');
+        onSub(it[3] ? item : null, it[3]);
+      });
+      item.addEventListener('pointerleave', function () { if (!it[3]) item.removeAttribute('data-highlighted'); });
+      item.addEventListener('click', function (e) {
+        if (it[3]) { e.stopPropagation(); onSub(item, it[3]); return; }
+        closeMenu(); it[1]();
+      });
       holder.appendChild(w);
     });
+    return wrap;
+  }
+  function openPopup(trigger, items, align, alignEl) {
+    if (openMenu) { var same = openMenu.trigger === trigger; closeMenu(); if (same) return; }
+    var wrap = document.createElement('div');
+    wrap.className = 'ia-popper';
+    var sub = null;
+    function onSub(anchor, children) {
+      if (sub) { sub.remove(); sub = null; }
+      if (!anchor) return;
+      sub = document.createElement('div');
+      sub.className = 'ia-popper';
+      sub.appendChild(menuEl(children, function () {}));
+      wrap.appendChild(sub);
+      var ar = anchor.getBoundingClientRect();
+      var mr = wrap.firstElementChild.getBoundingClientRect();
+      var w = sub.firstElementChild.offsetWidth;
+      // open to the right; flip left when there is no room
+      sub.style.left = (mr.right + w + 4 > window.innerWidth ? mr.left - w - 4 : mr.right + 4) + 'px';
+      sub.style.top = (ar.top - 4) + 'px';
+    }
+    wrap.appendChild(menuEl(items, onSub));
     document.body.appendChild(wrap);
     var r = trigger.getBoundingClientRect();
+    var ae = (alignEl || trigger).getBoundingClientRect();
     wrap.style.top = (r.bottom + 4) + 'px';
-    wrap.style.left = (align === 'start' ? r.left : r.right - wrap.firstElementChild.offsetWidth) + 'px';
+    wrap.style.left = (align === 'start' ? r.left : ae.right - wrap.firstElementChild.offsetWidth) + 'px';
     trigger.setAttribute('aria-expanded', 'true');
     trigger.setAttribute('data-state', 'open');
     openMenu = { el: wrap, trigger: trigger };
@@ -334,8 +380,9 @@
       var cur = active === 'automations' && seg[2] ? seg[2] : 'all';
       tabMenu(doc, list, 'automations', [['all', 'All automations', 'all'], ['workflow', 'Workflows', 'workflow'], ['agent', 'Agents', 'agent'], ['app', 'Apps', 'app']],
         cur, function (k) { go('#/' + project + '/automations' + (k === 'all' ? '' : '/' + k)); });
-      tabMenu(doc, list, 'resources', RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; }),
-        active === 'resources' ? (seg[2] || 'data-tables') : null, function (k) { go('#/' + project + '/resources/' + k); });
+      // same format as Automations: "All resources" first, the tab keeps its name
+      tabMenu(doc, list, 'resources', [['all', 'All resources', 'all']].concat(RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; })),
+        null, function (k) { go('#/' + project + '/resources/' + k); });
     }
     return list;
   }
@@ -625,6 +672,7 @@
   }
 
   function resources(project, parts, sub) {
+    // All resources: this instance only has data tables (variables need the Pro plan; no MCP servers or skills yet)
     var src = sub === 'variables' ? parts.p_variables : parts.p_datatables;
     var doc = frag(src);
     var main = $(doc, '._content_172vb_134');
@@ -643,9 +691,13 @@
     if (picker === 'tab') {
       var frow = $(doc, '._filters_1bzm6_122');
       if (frow) remove(frow, tid('main-breadcrumbs') + ',' + tid('agent-folder-breadcrumbs'));
-    } else placeSegment(doc, chips(RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; }), sub, function (k) {
-      go('#/' + project + '/resources/' + k);
-    }), main);
+    } else {
+      // same picker as Automations in each mode (select, segment, chips), with "All resources" first
+      var pickRes = function (k) { go('#/' + project + '/resources/' + k); };
+      var resOpts = [['all', picker === 'select' ? 'All resources' : 'All', 'all']].concat(RESOURCE_TABS.map(function (t) { return [t.key, t.label, t.key]; }));
+      if (picker === 'chips') placeSegment(doc, chips(resOpts, sub, pickRes), main);
+      else placePicker(doc, resOpts, sub, pickRes, main);
+    }
     swapHeader(doc, project, parts);
     var list = projectTabs(doc, project, 'resources');
     return { doc: doc, lists: [list] };
@@ -772,7 +824,7 @@
             if (w && !w.classList.contains('ia-picker-select')) { w.setAttribute('data-fit', 'Sort by last updated'); w.style.flex = 'none'; }
           });
         }
-        if (mode === 'proposal' && project !== 'insights') createAutomationButton(view, project);
+        if (mode === 'proposal' && project !== 'insights') createButton(view);
         else wireCreateMenu(view);
         fitSelects(view);
         modeSwitch.querySelectorAll('button[value]').forEach(function (b) {
