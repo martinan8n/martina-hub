@@ -206,7 +206,7 @@
     'data-tables': ['Create data table', 'data-tables'], variables: ['Create variable', 'variables'],
     'mcp-servers': ['Create MCP server', 'mcp-servers'], skills: ['Create skill', 'skills']
   };
-  // one button per section: its own types on top, the other section in a submenu
+  // live split button: the main part does one action, the chevron lists the rest (never the main action again)
   function createButton(root) {
     var group = $(root, tid('add-resource-buttons'));
     if (!group) return;
@@ -214,31 +214,24 @@
     var page = seg[1] || 'automations';
     var todo = function () {};
     var item = function (k) { return [CREATE[k][0], todo, CREATE[k][1]]; };
-    var autos = ['workflow', 'agent', 'app'].map(item);
-    var res = ['data-tables', 'variables', 'mcp-servers', 'skills'].map(item);
-    var label, items;
+    var not = function (main) { return function (k) { return k !== main; }; };
+    var AUTOS = ['workflow', 'agent', 'app'], RES = ['data-tables', 'variables', 'mcp-servers', 'skills'];
+    var main, items;
     if (page === 'resources') {
-      label = 'Create resource';
-      items = res.concat(['-', ['Create automation', null, 'all', autos], item('credential')]);
+      main = !seg[2] || seg[2] === 'all' ? 'data-tables' : seg[2];
+      items = RES.filter(not(main)).map(item).concat(['-', ['Create automation', null, 'all', AUTOS.map(item)], item('credential')]);
     } else if (page === 'credentials') {
-      label = 'Create credential';
-      items = [item('credential'), '-', ['Create automation', null, 'all', autos], ['Create resource', null, 'data-tables', res]];
+      main = 'credential';
+      items = [['Create automation', null, 'all', AUTOS.map(item)], ['Create resource', null, 'data-tables', RES.map(item)]];
     } else {
-      label = 'Create automation';
-      items = autos.concat([item('folder'), '-', ['Create resource', null, 'data-tables', res], item('credential')]);
+      main = page === 'automations' && (seg[2] === 'agent' || seg[2] === 'app') ? seg[2] : 'workflow';
+      items = AUTOS.filter(not(main)).map(item).concat([item('folder'), '-', ['Create resource', null, 'data-tables', RES.map(item)], item('credential')]);
     }
-    // the live brand button, with a chevron: the whole button opens the menu
-    var main = $(group, tid('add-resource-workflow'));
-    var chevron = $(group, tid('add-resource') + ' svg');
-    main.setAttribute('data-test-id', 'create-button');
-    var inner = $(main, '._button-inner_uctyu_254');
-    inner.innerHTML = '<span>' + label + '</span>';
-    if (chevron) inner.appendChild(chevron.cloneNode(true));
-    main.setAttribute('aria-haspopup', 'menu');
-    group.replaceWith(main);
-    main.addEventListener('click', function (e) {
+    $(group, tid('add-resource-workflow') + ' span').textContent = CREATE[main][0];
+    var trigger = $(group, tid('add-resource') + ' button');
+    trigger.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      openPopup(main, items, 'end');
+      openPopup(trigger, items, 'end', group);
     });
   }
 
@@ -680,11 +673,51 @@
     return e;
   }
 
+  /* All resources: data tables mixed with variables, MCP servers and skills (sample rows, same card, type badge) */
+  function mixResources(doc) {
+    var items = $(doc, '._listItems_1bzm6_185');
+    if (!items) return;
+    var rows = Array.prototype.slice.call(items.children);
+    // sample "last updated" so the types interleave when sorted by last updated
+    var dtWhen = ['5 days ago', '3 weeks ago', '2 months ago', '4 months ago'];
+    rows.forEach(function (r, i) {
+      typeBadge($(r, tid('data-table-card')), 'Data table');
+      var w = $(r, tid('data-table-card-last-updated') + ' span');
+      if (w && dtWhen[i]) w.textContent = dtWhen[i];
+    });
+    var proto = rows[rows.length - 1];
+    var make = function (name, type, badge, when) {
+      var r = proto.cloneNode(true);
+      $(r, tid('data-table-card-name')).textContent = name;
+      remove(r, tid('data-table-card-size') + ',' + tid('data-table-card-column-count') + ',' + tid('data-table-card-dependents'));
+      $(r, tid('data-table-card-last-updated') + ' span').textContent = when;
+      var old = $(r, tid('data-table-card-icon'));
+      var ni = icon(type, 20, old.getAttribute('class'));
+      ni.setAttribute('data-test-id', 'resource-card-icon');
+      old.replaceWith(ni);
+      $(r, '.n8n-badge ._label_1gjr7_31').textContent = badge;
+      return r;
+    };
+    var extra = [
+      make('Brand voice', 'skills', 'Skill', '2 days ago'),
+      make('Marketing tools', 'mcp-servers', 'MCP server', '3 days ago'),
+      make('SLACK_ALERTS_CHANNEL', 'variables', 'Variable', '1 week ago'),
+      make('Campaign brief', 'skills', 'Skill', '2 weeks ago'),
+      make('HUBSPOT_PORTAL_ID', 'variables', 'Variable', '1 month ago')
+    ];
+    // by last updated: newer sample rows first, the data tables (4 months ago) after
+    var order = [extra[0], extra[1], rows[0], extra[2], extra[3], rows[1], extra[4], rows[2], rows[3]];
+    items.innerHTML = '';
+    order.forEach(function (r) { if (r) items.appendChild(r); });
+    $$(doc, tid('pagination-total')).forEach(function (n) { n.textContent = 'Total ' + items.children.length; });
+  }
+
   function resources(project, parts, sub) {
     // All resources: this instance only has data tables (variables need the Pro plan; no MCP servers or skills yet)
     var src = sub === 'variables' ? parts.p_variables : parts.p_datatables;
     var doc = frag(src);
     var main = $(doc, '._content_172vb_134');
+    if (sub === 'all') mixResources(doc);
     if (sub === 'mcp-servers' || sub === 'skills') {
       main.innerHTML = '';
       var box = document.createElement('div');
