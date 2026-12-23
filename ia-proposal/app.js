@@ -376,7 +376,7 @@
   function projectTabs(doc, project, active) {
     var tabs = $(doc, tid('project-tabs'));
     var list = buildTabs(tabs, PROJECT_TABS[project], active, function (k) {
-      go('#/' + project + '/' + (k === 'resources' ? 'resources/data-tables' : k));
+      go('#/' + project + '/' + (k === 'resources' ? 'resources/all' : k));
     });
     if (picker === 'tab') {
       var seg = location.hash.replace(/^#\/?/, '').split('/');
@@ -853,7 +853,7 @@
           if (project !== 'marketing' && project !== 'overview') project = 'personal';
           var page = seg[1] || (mode === 'today' ? 'workflows' : 'automations');
           if (mode === 'today') out = today(project, page, parts);
-          else if (page === 'resources') out = resources(project, parts, seg[2] || 'data-tables');
+          else if (page === 'resources') out = resources(project, parts, seg[2] || 'all');
           else if (page === 'credentials') out = credentials(project, parts);
           else if (page === 'executions') out = executions(project, parts);
           else if (page === 'settings') out = settings(project, parts);
