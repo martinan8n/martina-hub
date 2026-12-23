@@ -640,6 +640,23 @@
         if (t !== 'folder' && t !== filter) r.remove();
       });
     }
+    // Bob: a type icon on every row, not only the badge (same slot and size as the data table card icon)
+    $$(items, '[data-ia-type]').forEach(function (r) {
+      var t = r.getAttribute('data-ia-type');
+      if (t === 'folder') return;
+      var card = $(r, '.card._card_13prg_1');
+      if (!card || $(card, tid('card-prepend'))) return;
+      var pre = document.createElement('div');
+      pre.className = '_icon_13prg_39';
+      pre.setAttribute('data-test-id', 'card-prepend');
+      // these cards pad their content, not the card: line the icon up with the folder icon, keep the title where it was
+      pre.style.marginLeft = 'var(--spacing--sm, 16px)';
+      pre.style.marginRight = '0'; // the title pads itself 16px, so no extra gap
+      var ic = icon(t, 20, '_card-icon_1i0pw_121');
+      ic.style.setProperty('--icon--stroke-width', '1.5px');
+      pre.appendChild(ic);
+      card.insertBefore(pre, $(card, tid('card-content')));
+    });
     var shown = $$(items, '[data-ia-type]').length;
     $$(doc, tid('pagination-total')).forEach(function (n) { n.textContent = 'Total ' + shown; });
     swapHeader(doc, project, parts);
